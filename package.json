@@ -1,12 +1,24 @@
 {
   "name": "email-tools",
   "version": "0.1.0",
+  "description": "Open-source email utilities workspace featuring real-time single-email verification with syntax, DNS/MX, disposable, role-based, and SMTP mailbox checks.",
+  "license": "MIT",
   "private": true,
+  "homepage": "https://github.com/ajbatac/email-tools#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ajbatac/email-tools.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ajbatac/email-tools/issues"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/lib/email-validator/__tests__/validator.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

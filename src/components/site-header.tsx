@@ -46,9 +46,14 @@ export function SiteHeader() {
       </div>
 
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <span className="rounded-md border px-2 py-0.5 font-medium">
-          Workspace
-        </span>
+        <a
+          href="https://github.com/ajbatac/email-tools"
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-md border px-2 py-0.5 font-medium transition-colors hover:bg-muted hover:text-foreground"
+        >
+          GitHub
+        </a>
       </div>
     </header>
   );

@@ -34,7 +34,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - API endpoint: `src/app/api/email-validator/route.ts` (`GET` returns Turnstile config status; `POST` applies IP rate limit, Turnstile verification, 24h cache lookup, and email verification).
   - Never hardcode secrets or Turnstile keys; use `.env.local` (`.env*` is gitignored except `.env.example`).
 - **Verification Commands**:
-  - `node --test src/lib/email-validator/__tests__/validator.test.ts`
-  - `npx tsc --noEmit`
+  - `npm test` (`node --test src/lib/email-validator/__tests__/validator.test.ts`)
+  - `npm run typecheck` (`npx tsc --noEmit`)
   - `npm run lint`
   - `npm run build`

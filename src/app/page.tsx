@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, Code2, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -17,7 +17,8 @@ export default function MainPage() {
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Main</h1>
         <p className="text-sm text-muted-foreground">
-          Overview and quick launch for Email Tools.
+          Open-source email utilities workspace. Select a tool from the sidebar
+          or launch one below.
         </p>
       </div>
 
@@ -31,7 +32,7 @@ export default function MainPage() {
                 </div>
                 <CardTitle>Email Validator</CardTitle>
               </div>
-              <Badge variant="secondary">Tool #1</Badge>
+              <Badge variant="secondary">Available</Badge>
             </div>
             <CardDescription>
               Verify a single email address in real time without sending a
@@ -41,8 +42,8 @@ export default function MainPage() {
           <CardContent className="text-sm text-muted-foreground">
             Runs RFC syntax &amp; typo detection, DNS &amp; MX lookup,
             open-source disposable provider detection, role-based flagging, and
-            non-intrusive SMTP RCPT TO probing with 24-hour caching and rate
-            limiting.
+            non-intrusive SMTP RCPT TO probing with 24-hour caching, rate
+            limiting, and optional Cloudflare Turnstile protection.
           </CardContent>
           <CardFooter className="justify-between">
             <span className="text-xs text-muted-foreground">
@@ -58,21 +59,46 @@ export default function MainPage() {
           </CardFooter>
         </Card>
 
-        <Card className="flex flex-col justify-between border-dashed">
+        <Card className="flex flex-col justify-between">
           <CardHeader>
-            <CardTitle>More Tools Coming</CardTitle>
+            <div className="flex items-center gap-2">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-foreground">
+                <Code2 className="size-4" />
+              </div>
+              <CardTitle>Extensible Architecture</CardTitle>
+            </div>
             <CardDescription>
-              Additional utilities from your PRD will appear in the left sidebar
-              and here.
+              Self-hostable Next.js workspace with modular tool routes and API
+              handlers.
             </CardDescription>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
-            Use the sidebar toggle or press{" "}
+            Add new utilities by creating a route under{" "}
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+              src/app/
+            </code>{" "}
+            and registering it in{" "}
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+              src/config/navigation.ts
+            </code>
+            . Press{" "}
             <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
               ⌘B
             </kbd>{" "}
-            to collapse or expand the navigation menu.
+            to toggle the sidebar.
           </CardContent>
+          <CardFooter className="justify-between">
+            <span className="text-xs text-muted-foreground">MIT Licensed</span>
+            <a
+              href="https://github.com/ajbatac/email-tools"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            >
+              View on GitHub
+              <ArrowRight className="size-3.5" />
+            </a>
+          </CardFooter>
         </Card>
       </div>
     </section>
