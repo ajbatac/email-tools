@@ -19,5 +19,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: `${CANONICAL_URL}/email-generator`,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${CANONICAL_URL}/temp-mail`,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
   ];
 }

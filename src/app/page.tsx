@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, Code2, MailCheck, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  AtSign,
+  Clock,
+  Code2,
+  MailCheck,
+  ShieldCheck,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -85,6 +92,75 @@ export default function MainPage() {
             </span>
             <Link
               href="/spam-checker"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            >
+              Open tool
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </CardFooter>
+        </Card>
+
+        <Card className="flex flex-col justify-between">
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <AtSign className="size-4" />
+                </div>
+                <CardTitle>Name Generator</CardTitle>
+              </div>
+              <Badge variant="secondary">Available</Badge>
+            </div>
+            <CardDescription>
+              Pick clean business email conventions and check domain
+              availability.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            Groups suggestions into Personal Executive, Departmental/Alias, and
+            Short/Creative formats, queries live DNS &amp; RDAP availability,
+            and exports team naming policies in Markdown or CSV.
+          </CardContent>
+          <CardFooter className="justify-between">
+            <span className="text-xs text-muted-foreground">
+              DNS/RDAP · Markdown/CSV
+            </span>
+            <Link
+              href="/email-generator"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            >
+              Open tool
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </CardFooter>
+        </Card>
+
+        <Card className="flex flex-col justify-between">
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Clock className="size-4" />
+                </div>
+                <CardTitle>Temp Mail</CardTitle>
+              </div>
+              <Badge variant="secondary">Available</Badge>
+            </div>
+            <CardDescription>
+              Instant 30-minute burner inbox with automatic privacy purge.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            Allocates a random alias on load, polls for mail every 5s, strips
+            tracking pixels and scripts in a sandboxed viewer, and highlights
+            OTP codes for 1-click copy.
+          </CardContent>
+          <CardFooter className="justify-between">
+            <span className="text-xs text-muted-foreground">
+              30m Auto-Purge · OTP Extractor
+            </span>
+            <Link
+              href="/temp-mail"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
             >
               Open tool

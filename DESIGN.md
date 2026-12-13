@@ -43,6 +43,22 @@ Status badges communicate verification outcomes unambiguously with both color an
 | **Poor / Fail / Missing / Listed** | Destructive tint (`bg-destructive/15`, `text-destructive`) | Score `< 6.0`, missing/failed auth records, broken links, or DNSBL listing |
 | **Listening** | Outline badge with pulsing emerald `Radio` dot | Seed inbox actively polling `/api/spam-checker/reports/[id]` every 3s |
 
+### Name Generator & Domain Status Badges
+
+| State | Visual Treatment | Meaning |
+| --- | --- | --- |
+| **Available to Buy / Recommended** | Emerald tint (`bg-emerald-500/15`, `text-emerald-700 dark:text-emerald-300`, `border-emerald-500/30`) | No DNS/RDAP registration detected, or recommended naming pattern |
+| **Registered** | Amber tint (`bg-amber-500/15`, `text-amber-700 dark:text-amber-300`, `border-amber-500/30`) | Active DNS records or RDAP registry entry found (shows registrar & expiry) |
+| **Pattern Tag** | Secondary badge in `font-mono` | Displays format template such as `{first}.{last}@` or `{f}{l}@` |
+
+### Temporary Email Privacy & OTP Badges
+
+| Element | Visual Treatment | Meaning |
+| --- | --- | --- |
+| **OTP Code Highlight** | Emerald alert banner + copyable `font-mono` pill buttons | Extracted 4–8 digit verification code ready for 1-click copy |
+| **Auto-Destruct Timer** | Outline badge (`Clock`), switching to amber `<= 5m` and destructive on expiration | Live `MM:SS` countdown before 30-minute purge |
+| **Sandboxed Preview** | `<iframe sandbox="" srcDoc={...} />` + sanitization counter badges | Zero-script, zero-tracker HTML rendering with Plain Text toggle |
+
 ## Brand & Layout Structure
 
 - **Brand Logo**: `BRAND_LOGO_URL` in `src/lib/site-config.ts` (`https://www.emailsig.website/images/email-sig-logo.png`, `714×706` square PNG), rendered in both `AppSidebar` (`32×32`) and `SiteHeader` (`22×22`) using `next/image`.

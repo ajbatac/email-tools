@@ -41,8 +41,14 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - Report persistence (`store.ts`) retains reports for 7 days via in-memory TTL store or optional `SPAM_REPORTS_KV` Cloudflare KV binding (imported dynamically so both `next build` and `vite build` succeed).
   - Companion deployment files: `workers/email-routing-inbound.ts` (Cloudflare Email Routing Worker) and `docker/spamassassin/` (containerized `spamd` HTTP bridge for `SPAMASSASSIN_URL`).
   - Dynamic route `src/app/spam-checker/report/[id]/page.tsx` wraps `await params` inside `<Suspense>` to satisfy `cacheComponents: true`.
+- **Business Email Name Generator (`src/lib/email-generator/`)**:
+  - Modules: `types.ts`, `generator.ts` (pattern categorization into `personal_executive`, `departmental_alias`, `short_creative` + Markdown/CSV policy export), `domain-check.ts` (DNS + `rdap.org` availability check with 15-min cache).
+  - API route: `src/app/api/email-generator/domain/route.ts` (`POST` rate-limited domain availability lookup).
+- **Temporary Disposable Email Engine (`src/lib/temp-mail/`)**:
+  - Modules: `types.ts`, `alias.ts`, `otp.ts` (4–8 digit verification code extractor), `sanitizer.ts` (strips scripts, tracking pixels, remote images, event handlers, and blocks unsafe attachments), `ingest.ts`, `store.ts` (30-minute auto-destruct TTL store supporting in-memory, optional `TEMP_MAIL_KV`, and optional Upstash Redis REST).
+  - API routes: `/api/temp-mail/inbox`, `/api/temp-mail/inbox/[id]` (`GET`/`POST`/`DELETE`), and `/api/temp-mail/inbound` (routed from `workers/email-routing-inbound.ts`).
 - **Verification Commands**:
-  - `npm test` (`node --test src/lib/email-validator/__tests__/validator.test.ts src/lib/spam-checker/__tests__/spam-checker.test.ts`)
+  - `npm test` (`node --test src/lib/email-validator/__tests__/validator.test.ts src/lib/spam-checker/__tests__/spam-checker.test.ts src/lib/email-generator/__tests__/generator.test.ts src/lib/temp-mail/__tests__/temp-mail.test.ts`)
   - `npm run typecheck` (`next typegen && tsc --noEmit`)
   - `npm run lint`
   - `npm run build`

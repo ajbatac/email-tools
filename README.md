@@ -62,6 +62,27 @@ Send a real test email to a generated seed address and receive an actionable **0
 | **Blacklist (DNSBL) Check** | Queries the originating IPv4 against major public DNSBLs (`zen.spamhaus.org`, `b.barracudacentral.org`, `bl.spamcop.net`, `cbl.abuseat.org`, `dnsbl.sorbs.net`). |
 | **Shareable Report URL** | Persists scorecards for 7 days (in-memory or optional `SPAM_REPORTS_KV` Cloudflare KV binding) at `/spam-checker/report/[id]`. |
 
+### 4. Business Email Name Generator (`/email-generator`)
+Generate clean, professional team email conventions and check live domain availability:
+
+| Feature | What It Does |
+| --- | --- |
+| **Smart Input Form** | Accepts first name, last name, company/brand or domain, and department/role focus (`Founder`, `Support`, `Sales`, `Billing`). |
+| **Pattern Categorization** | Groups suggestions into **Personal Executive** (`alex@`, `alex.rivera@`), **Departmental / Alias** (`hello@`, `team@`, `support@`), and **Short / Creative** (`a.rivera@`, `ar@`). |
+| **Live Domain Check** | Queries DNS (`NS`/`MX`/`A`/`AAAA`) and RDAP (`rdap.org`) with 15-minute caching and IP rate limiting to report if the brand domain is registered or available to buy. |
+| **One-Click Copy & Policy Export** | Copies individual email addresses or exports the full team naming convention policy in **Markdown** (`.md`) and **CSV** (`.csv`). |
+
+### 5. Temporary / Disposable Email (`/temp-mail`)
+Zero-signup 30-minute burner inbox that auto-purges messages for privacy:
+
+| Feature | What It Does |
+| --- | --- |
+| **Instant Address Allocation** | Generates a random alias (e.g., `swift.fox82@tools.emailsig.website`) on load with **Copy**, **New Address**, and **Refresh** buttons. |
+| **Real-Time Inbox Feed** | Polls every 5 seconds for incoming messages (via `POST /api/temp-mail/inbound` + [Cloudflare Email Routing Worker](workers/email-routing-inbound.ts)), displaying sender, subject, and timestamp. |
+| **Sandboxed Message Viewer** | Strips scripts, event handlers, `javascript:` URIs, tracking pixels, external images, and dangerous attachments (`.exe`, `.svg`, etc.); renders safe HTML in `<iframe sandbox="">` alongside a Plain Text toggle. |
+| **Auto-Destruct Timer** | Live `30:00` countdown timer backed by 1,800s TTL purge (in-memory, optional `TEMP_MAIL_KV`, or optional Upstash Redis REST). |
+| **OTP Code Extractor** | Automatically detects 4–8 digit verification codes and pins them at the top of the message viewer for 1-click copy. |
+
 ---
 
 ## Quick Start
@@ -96,6 +117,10 @@ cp .env.example .env.local
 | `SPAM_CHECKER_WEBHOOK_SECRET` | Optional | Bearer / `x-webhook-secret` required on `POST /api/spam-checker/inbound`. |
 | `SPAMASSASSIN_URL` | Optional | URL of the containerized SpamAssassin HTTP bridge (`docker/spamassassin/`). |
 | `SPAMASSASSIN_SECRET` | Optional | Bearer token sent to `SPAMASSASSIN_URL`. |
+| `TEMP_MAIL_DOMAIN` | Optional | Domain used for generated burner aliases (defaults to `CANONICAL_HOSTNAME`). |
+| `TEMP_MAIL_WEBHOOK_SECRET` | Optional | Bearer / `x-webhook-secret` required on `POST /api/temp-mail/inbound` (falls back to `SPAM_CHECKER_WEBHOOK_SECRET`). |
+| `UPSTASH_REDIS_REST_URL` | Optional | Upstash Redis REST endpoint for shared 30-minute auto-destruct inbox storage. |
+| `UPSTASH_REDIS_REST_TOKEN` | Optional | Upstash Redis REST bearer token. |
 
 > **Note on Cloudflare Workers & Port 25:** Cloudflare Workers block outbound TCP port 25 to prevent spam. Syntax, typo detection, DNS/MX lookups (`node:dns` via DoH), disposable detection, role flagging, caching, rate limiting, and Turnstile all run natively on Workers. If `SMTP_PROBE_URL` is not configured, SMTP probing gracefully falls back to `Unknown` with a plain-English explanation.
 
@@ -148,6 +173,15 @@ Automated inbox webhook accepting raw `message/rfc822` or `{ to, rawEmail, sourc
 ### `GET /api/spam-checker/reports/[id]`
 Returns the pending or completed 0–10 deliverability scorecard JSON (retained 7 days).
 
+### `POST /api/email-generator/domain`
+Checks domain availability via DNS (`NS`/`MX`/`A`/`AAAA`) and RDAP (`rdap.org`) with IP rate limiting and 15-minute caching (`{ domain }`).
+
+### `POST /api/temp-mail/inbox` & `GET / DELETE /api/temp-mail/inbox/[id]`
+Allocates, polls, or manually purges a 30-minute temporary inbox (`POST` on `[id]` also supports local sample delivery).
+
+### `POST /api/temp-mail/inbound`
+Inbound webhook accepting raw `message/rfc822` or `{ to, rawEmail }` JSON for active burner aliases, stripping trackers/scripts and extracting OTP codes.
+
 ---
 
 ## Project Structure
@@ -159,30 +193,38 @@ docker/spamassassin/                       # Containerized SpamAssassin daemon +
 workers/email-routing-inbound.ts           # Cloudflare Email Routing Worker forwarding to /inbound
 src/
 ├── app/
-│   ├── api/email-validator/route.ts       # Rate-limited verification API + Turnstile siteverify
-│   ├── api/spam-checker/                  # seed, inbound webhook, and reports/[id] API routes
-│   ├── email-validator/page.tsx           # Email Validator route
-│   ├── spam-checker/page.tsx              # Spam & Deliverability Checker route
-│   ├── spam-checker/report/[id]/page.tsx  # 7-day shareable deliverability report route
-│   ├── layout.tsx                         # Root layout with AppShell & canonical metadata
-│   ├── page.tsx                           # Main landing page
-│   ├── robots.ts                          # Dynamic robots.txt for canonical domain
-│   └── sitemap.ts                         # XML sitemap for canonical URLs
+│   ├── api/email-generator/domain/route.ts # Rate-limited DNS/RDAP domain availability API
+│   ├── api/email-validator/route.ts        # Rate-limited verification API + Turnstile siteverify
+│   ├── api/spam-checker/                   # seed, inbound webhook, and reports/[id] API routes
+│   ├── api/temp-mail/                      # inbox allocation/polling/purge and inbound webhook routes
+│   ├── email-generator/page.tsx            # Business Email Name Generator route
+│   ├── email-validator/page.tsx            # Email Validator route
+│   ├── spam-checker/page.tsx               # Spam & Deliverability Checker route
+│   ├── spam-checker/report/[id]/page.tsx   # 7-day shareable deliverability report route
+│   ├── temp-mail/page.tsx                  # Temporary Disposable Email route
+│   ├── layout.tsx                          # Root layout with AppShell & canonical metadata
+│   ├── page.tsx                            # Main landing page
+│   ├── robots.ts                           # Dynamic robots.txt for canonical domain
+│   └── sitemap.ts                          # XML sitemap for canonical URLs
 ├── components/
-│   ├── ui/                                # shadcn/ui primitives (base-nova)
-│   ├── app-shell.tsx                      # SidebarProvider + header/content/footer layout
-│   ├── app-sidebar.tsx                    # Collapsible left navigation menu
-│   ├── site-header.tsx                    # Sticky global header with breadcrumbs
-│   ├── site-footer.tsx                    # Global footer
-│   ├── email-validator-tool.tsx           # Email Validator UI + Turnstile widget
-│   ├── spam-checker-tool.tsx              # Seed address generator + live polling tool
-│   └── spam-report-view.tsx               # 0–10 scorecard, audit breakdowns, raw headers
+│   ├── ui/                                 # shadcn/ui primitives (base-nova)
+│   ├── app-shell.tsx                       # SidebarProvider + header/content/footer layout
+│   ├── app-sidebar.tsx                     # Collapsible left navigation menu
+│   ├── site-header.tsx                     # Sticky global header with breadcrumbs
+│   ├── site-footer.tsx                     # Global footer
+│   ├── email-generator-tool.tsx            # Name Generator UI, domain check & policy export
+│   ├── email-validator-tool.tsx            # Email Validator UI + Turnstile widget
+│   ├── spam-checker-tool.tsx               # Seed address generator + live polling tool
+│   ├── spam-report-view.tsx                # 0–10 scorecard, audit breakdowns, raw headers
+│   └── temp-mail-tool.tsx                  # Burner inbox, 30m timer, OTP & sandboxed viewer
 ├── config/
-│   └── navigation.ts                      # Single source of truth for sidebar & breadcrumbs
+│   └── navigation.ts                       # Single source of truth for sidebar & breadcrumbs
 └── lib/
-    ├── site-config.ts                     # Canonical URL configuration (tools.emailsig.website)
-    ├── email-validator/                   # Syntax, DNS/MX, disposable, role, SMTP, cache, rate limit
-    └── spam-checker/                      # RFC 5322 parser, SPF/DKIM/DMARC/PTR, DNSBL, hygiene, SA, 7d store
+    ├── site-config.ts                      # Canonical URL & logo URL configuration
+    ├── email-generator/                    # Name patterns, Markdown/CSV policy export, RDAP/DNS check
+    ├── email-validator/                    # Syntax, DNS/MX, disposable, role, SMTP, cache, rate limit
+    ├── spam-checker/                       # RFC 5322 parser, SPF/DKIM/DMARC/PTR, DNSBL, hygiene, SA, 7d store
+    └── temp-mail/                          # Alias generator, OTP extractor, HTML sanitizer, 30m TTL store
 ```
 
 ---
@@ -198,7 +240,7 @@ src/
 | `npm run build:vinext` | Build Cloudflare Worker bundle via `vite build` |
 | `npm run start:vinext` | Preview built Cloudflare Worker locally |
 | `npm run deploy:vinext` | Deploy Worker to Cloudflare via `vinext-cloudflare deploy` |
-| `npm test` | Run Email Validator unit tests (`node --test`) |
+| `npm test` | Run unit tests (`node --test`) |
 | `npm run typecheck` | Run TypeScript compiler checks (`tsc --noEmit`) |
 | `npm run lint` | Run ESLint |
 
