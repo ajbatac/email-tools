@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   AtSign,
   Clock,
+  Filter,
   Home,
   Link2,
   MailCheck,
@@ -64,6 +65,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Link2,
     description:
       "Build percent-encoded mailto URIs, HTML anchor snippets, and inline-CSS buttons.",
+  },
+  {
+    title: "Email Extractor",
+    href: "/email-extractor",
+    icon: Filter,
+    description:
+      "Extract, deduplicate, sort, and filter emails from messy text, HTML, CSVs, or logs in-browser.",
   },
 ];
 

@@ -4,6 +4,7 @@ import {
   AtSign,
   Clock,
   Code2,
+  Filter,
   Link2,
   MailCheck,
   ShieldCheck,
@@ -231,6 +232,40 @@ export default function MainPage() {
             </span>
             <Link
               href="/mailto-generator"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            >
+              Open tool
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </CardFooter>
+        </Card>
+
+        <Card className="flex flex-col justify-between">
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Filter className="size-4" />
+                </div>
+                <CardTitle>Email Extractor</CardTitle>
+              </div>
+              <Badge variant="secondary">Available</Badge>
+            </div>
+            <CardDescription>
+              Harvest and clean emails from messy text, HTML, CSVs, or logs.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            Runs 100% locally via FileReader, deduplicates, sorts, excludes role
+            inboxes, filters domains, and exports comma/semicolon/newline/CSV
+            with top-domain stats.
+          </CardContent>
+          <CardFooter className="justify-between">
+            <span className="text-xs text-muted-foreground">
+              Client-Side · Top Domains
+            </span>
+            <Link
+              href="/email-extractor"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
             >
               Open tool

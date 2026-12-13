@@ -103,6 +103,16 @@ Eliminate manual URL-encoding errors when creating pre-filled HTML email links:
 | **Dual Output + Live Test** | Outputs both the raw `mailto:` URI and escaped `<a href="mailto:...">` HTML snippet, plus a **Test Link** button for local mail clients. |
 | **Inline CSS Button Builder** | Customizes background color, text color, padding, border radius, and font weight with a live preview and email-safe inline-CSS snippet. |
 
+### 8. Email Extractor (`/email-extractor`)
+Cleanly harvest, deduplicate, and filter email addresses from messy text dumps 100% in the browser:
+
+| Feature | What It Does |
+| --- | --- |
+| **Paste & File Drop Zone** | Supports raw text, HTML source, CSVs, and drag-and-drop `.txt`/`.log`/`.csv` files read locally via `FileReader` (never uploaded). |
+| **Extraction & Domain Controls** | Toggle deduplication, alphabetical sorting, lowercasing, role-account exclusion, and include/exclude domain filters. |
+| **Export Options** | Copy comma-separated, semicolon-separated (for Outlook), newline-separated, or download as CSV. |
+| **Summary & Top Domains** | Side-by-side breakdown showing raw matches, duplicates removed, role exclusions, and top extracted domains. |
+
 ---
 
 ## Quick Start
@@ -221,6 +231,7 @@ src/
 │   ├── api/email-validator/batch/route.ts  # Batch verification endpoint for permutator handoff
 │   ├── api/spam-checker/                   # seed, inbound webhook, and reports/[id] API routes
 │   ├── api/temp-mail/                      # inbox allocation/polling/purge and inbound webhook routes
+│   ├── email-extractor/page.tsx            # Client-side Email Extractor route
 │   ├── email-generator/page.tsx            # Business Email Name Generator route
 │   ├── email-permutator/page.tsx           # Email Permutator / Address Guesser route
 │   ├── email-validator/page.tsx            # Email Validator route
@@ -238,6 +249,7 @@ src/
 │   ├── app-sidebar.tsx                     # Collapsible left navigation menu
 │   ├── site-header.tsx                     # Sticky global header with breadcrumbs
 │   ├── site-footer.tsx                     # Global footer
+│   ├── email-extractor-tool.tsx            # Email Extractor drop zone, filters & summary
 │   ├── email-generator-tool.tsx            # Name Generator UI, domain check & policy export
 │   ├── email-permutator-tool.tsx           # Email Permutator UI, multi-domain & Verify These handoff
 │   ├── email-validator-tool.tsx            # Email Validator UI, batch queue & Turnstile widget
@@ -249,6 +261,7 @@ src/
 │   └── navigation.ts                       # Single source of truth for sidebar & breadcrumbs
 └── lib/
     ├── site-config.ts                      # Canonical URL & logo URL configuration
+    ├── email-extractor/                    # Client-side regex extractor, role/domain filters & CSV
     ├── email-generator/                    # Name patterns, Markdown/CSV policy export, RDAP/DNS check
     ├── email-permutator/                   # B2B pattern generator (30+ formats, 3 domains) & CSV export
     ├── email-validator/                    # Syntax, DNS/MX, disposable, role, SMTP, cache, rate limit

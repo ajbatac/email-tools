@@ -73,6 +73,13 @@ Status badges communicate verification outcomes unambiguously with both color an
 | **Test Link CTA** | Primary button (`ExternalLink`) + character count badge (amber warning `> 2000` chars) | Opens generated `mailto:` URI directly in the user's default mail client |
 | **Inline CSS Preview** | Centered dashed preview well rendering live `<a style="...">` | Shows exact email-safe inline-CSS button output alongside copyable HTML |
 
+### Email Extractor & Breakdown
+
+| Element | Visual Treatment | Meaning |
+| --- | --- | --- |
+| **Client-Side Privacy Badge** | Outline badge with emerald `Lock` icon | Confirms text/file extraction runs locally in the browser via `FileReader` |
+| **Side-by-Side Breakdown** | 8/4 responsive grid pairing textarea + toggles with live metric rows and top-domain progress bars | Surfaces raw matches, duplicates removed, role exclusions, and domain share |
+
 ## Brand & Layout Structure
 
 - **Brand Logo**: `BRAND_LOGO_URL` in `src/lib/site-config.ts` (`https://www.emailsig.website/images/email-sig-logo.png`, `714×706` square PNG), rendered in both `AppSidebar` (`32×32`) and `SiteHeader` (`22×22`) using `next/image`.
