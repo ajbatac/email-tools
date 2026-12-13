@@ -19,6 +19,7 @@ const { checkDisposableDomain, checkRoleBasedLocalPart } = require(
 const { checkIpRateLimit, extractClientIp } = require(
   "../rate-limit.ts",
 ) as typeof RateLimitModule;
+const { pingSmtpMailbox } = require("../smtp.ts") as typeof import("../smtp");
 const { checkEmailSyntax } = require("../syntax.ts") as typeof SyntaxModule;
 const { verifyTurnstileToken } = require(
   "../turnstile.ts",
@@ -153,5 +154,48 @@ test("verifyTurnstileToken fails closed when secret is set and token/hostnames m
     else process.env.TURNSTILE_SECRET = prevSecret;
     if (prevHosts === undefined) delete process.env.TURNSTILE_HOSTNAMES;
     else process.env.TURNSTILE_HOSTNAMES = prevHosts;
+  }
+});
+
+test("pingSmtpMailbox delegates to SMTP_PROBE_URL when configured", async () => {
+  const prevUrl = process.env.SMTP_PROBE_URL;
+  const prevSecret = process.env.SMTP_PROBE_SECRET;
+  const prevFetch = globalThis.fetch;
+
+  try {
+    process.env.SMTP_PROBE_URL = "https://probe.example.com/smtp";
+    process.env.SMTP_PROBE_SECRET = "probe-secret";
+
+    let capturedAuth: string | null = null;
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const headers = new Headers(init?.headers);
+      capturedAuth = headers.get("authorization");
+      return new Response(
+        JSON.stringify({
+          state: "accepted",
+          mxHost: "mx.example.com",
+          code: 250,
+          response: "250 2.1.5 OK",
+          catchAll: false,
+          reason: "Confirmed by external SMTP probe.",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }) as typeof fetch;
+
+    const result = await pingSmtpMailbox("user@example.com", "example.com", [
+      { exchange: "mx.example.com", priority: 10 },
+    ]);
+
+    assert.equal(capturedAuth, "Bearer probe-secret");
+    assert.equal(result.state, "accepted");
+    assert.equal(result.mxHost, "mx.example.com");
+    assert.equal(result.code, 250);
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevUrl === undefined) delete process.env.SMTP_PROBE_URL;
+    else process.env.SMTP_PROBE_URL = prevUrl;
+    if (prevSecret === undefined) delete process.env.SMTP_PROBE_SECRET;
+    else process.env.SMTP_PROBE_SECRET = prevSecret;
   }
 });

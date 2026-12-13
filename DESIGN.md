@@ -32,7 +32,7 @@ Status badges communicate verification outcomes unambiguously with both color an
 | **Valid** | Emerald tint (`bg-emerald-500/15`, `text-emerald-700 dark:text-emerald-300`, `border-emerald-500/30`) + `CheckCircle2` | Syntax, MX, non-disposable, non-role, and SMTP checks passed |
 | **Invalid** | Destructive tint (`bg-destructive/15`, `text-destructive`) + `XCircle` | Syntax failure, nonexistent/missing MX domain, disposable provider, or SMTP `5xx` mailbox rejection |
 | **Risky** | Amber tint (`bg-amber-500/15`, `text-amber-700 dark:text-amber-300`, `border-amber-500/30`) + `AlertTriangle` | Deliverable risk: Catch-All server, role-based prefix, or probable domain typo |
-| **Unknown** | Neutral muted (`bg-muted`, `text-muted-foreground`) + `HelpCircle` | DNS/MX active, but SMTP could not confirm (port 25 timeout/restriction, greylisting, or policy block) |
+| **Unknown** | Neutral muted (`bg-muted`, `text-muted-foreground`) + `HelpCircle` | DNS/MX active, but SMTP could not confirm (port 25 timeout/Workers restriction without `SMTP_PROBE_URL`, greylisting, or policy block) |
 
 ## Layout Structure
 
@@ -45,12 +45,12 @@ The global shell (`src/components/app-shell.tsx`) is shared across every route:
 2. **Global Header (`SiteHeader`)**:
    - Sticky top bar (`h-14`) inside `SidebarInset` with translucent backdrop blur.
    - Left: `SidebarTrigger`, vertical `Separator`, and dynamic `Breadcrumb` (`Email Tools` → active route title).
-   - Right: Workspace status indicator / future global actions slot.
+   - Right: External `GitHub` repository link.
 3. **Right Content Area**:
    - Flexible main region (`flex-1 p-6`) centering tool containers (`max-w-4xl` / `max-w-5xl`).
    - Uses `Card` sections for primary inputs, summaries, and itemized diagnostic rows.
 4. **Global Footer (`SiteFooter`)**:
-   - Anchored at the bottom of `SidebarInset` with a subtle top border and responsive two-column metadata row.
+   - Anchored at the bottom of `SidebarInset` with a subtle top border and responsive row displaying `Email Tools`, `MIT License`, and `Source on GitHub`.
 
 ## Interaction & Component Guidelines
 

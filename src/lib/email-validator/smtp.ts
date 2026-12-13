@@ -51,6 +51,7 @@ function isPolicyOrIpBlock(reply: SmtpReply): boolean {
 }
 
 class SmtpClientSession {
+  private readonly host: string;
   private socket: net.Socket;
   private buffer = "";
   private lines: string[] = [];
@@ -59,7 +60,8 @@ class SmtpClientSession {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private closed = false;
 
-  constructor(private readonly host: string) {
+  constructor(host: string) {
+    this.host = host;
     this.socket = new net.Socket();
   }
 
@@ -303,24 +305,104 @@ async function pingSingleMx(
     };
   } catch (error) {
     const code = (error as NodeJS.ErrnoException)?.code;
-    const message = (error as Error)?.message;
+    const message = (error as Error)?.message ?? "";
     const timedOut =
       message === "SMTP_CONNECT_TIMEOUT" ||
       message === "SMTP_COMMAND_TIMEOUT" ||
       code === "ETIMEDOUT";
+    const port25Restricted =
+      code === "EACCES" ||
+      /port\s*25|not\s+allowed|forbidden|disallowed|connect\s+blocked/i.test(
+        message,
+      );
 
     return {
       state: "unknown",
       mxHost,
       code: null,
-      response: code ?? message ?? null,
+      response: code ?? (message || null),
       catchAll: null,
-      reason: timedOut
-        ? `SMTP handshake to ${mxHost}:25 timed out (outbound port 25 may be restricted by your network/host).`
-        : `Could not complete SMTP handshake with ${mxHost}:25 (${code ?? message ?? "connection error"}).`,
+      reason: port25Restricted
+        ? `Outbound port 25 to ${mxHost} is restricted by the hosting runtime (e.g., Cloudflare Workers). Configure SMTP_PROBE_URL to delegate RCPT TO checks.`
+        : timedOut
+          ? `SMTP handshake to ${mxHost}:25 timed out (outbound port 25 may be restricted by your network/host).`
+          : `Could not complete SMTP handshake with ${mxHost}:25 (${code ?? (message || "connection error")}).`,
     };
   } finally {
     session.close();
+  }
+}
+
+async function pingViaExternalProbe(
+  probeUrl: string,
+  email: string,
+  domain: string,
+  mxRecords: MxRecordInfo[],
+): Promise<SmtpCheckResult> {
+  const probeSecret = process.env.SMTP_PROBE_SECRET?.trim();
+  try {
+    const response = await fetch(probeUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(probeSecret ? { Authorization: `Bearer ${probeSecret}` } : {}),
+      },
+      signal: AbortSignal.timeout(8000),
+      body: JSON.stringify({ email, domain, mxRecords }),
+    });
+
+    if (!response.ok) {
+      return {
+        state: "unknown",
+        mxHost: mxRecords[0]?.exchange ?? null,
+        code: response.status,
+        response: null,
+        catchAll: null,
+        reason: `External SMTP probe endpoint returned HTTP ${response.status}.`,
+      };
+    }
+
+    const data = (await response.json()) as Partial<SmtpCheckResult>;
+    const validStates = new Set([
+      "accepted",
+      "rejected",
+      "catch_all",
+      "unknown",
+      "skipped",
+    ]);
+
+    if (!data.state || !validStates.has(data.state)) {
+      return {
+        state: "unknown",
+        mxHost: mxRecords[0]?.exchange ?? null,
+        code: null,
+        response: null,
+        catchAll: null,
+        reason: "External SMTP probe endpoint returned an invalid payload.",
+      };
+    }
+
+    return {
+      state: data.state,
+      mxHost: data.mxHost ?? mxRecords[0]?.exchange ?? null,
+      code: typeof data.code === "number" ? data.code : null,
+      response: typeof data.response === "string" ? data.response : null,
+      catchAll: typeof data.catchAll === "boolean" ? data.catchAll : null,
+      reason:
+        typeof data.reason === "string" && data.reason
+          ? data.reason
+          : "Verified via external SMTP probe relay.",
+    };
+  } catch (error) {
+    const message = (error as Error)?.message ?? "request failed";
+    return {
+      state: "unknown",
+      mxHost: mxRecords[0]?.exchange ?? null,
+      code: null,
+      response: null,
+      catchAll: null,
+      reason: `External SMTP probe request failed (${message}).`,
+    };
   }
 }
 
@@ -338,6 +420,11 @@ export async function pingSmtpMailbox(
       catchAll: null,
       reason: "Skipped SMTP ping because no active MX servers were found.",
     };
+  }
+
+  const probeUrl = process.env.SMTP_PROBE_URL?.trim();
+  if (probeUrl) {
+    return pingViaExternalProbe(probeUrl, email, domain, mxRecords);
   }
 
   const candidates = mxRecords.slice(0, 2);

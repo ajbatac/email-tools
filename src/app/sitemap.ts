@@ -1,0 +1,18 @@
+import type { MetadataRoute } from "next";
+
+import { CANONICAL_URL } from "@/lib/site-config";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    {
+      url: `${CANONICAL_URL}/`,
+      changeFrequency: "weekly",
+      priority: 1,
+    },
+    {
+      url: `${CANONICAL_URL}/email-validator`,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+  ];
+}

@@ -18,7 +18,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Project Architecture & Conventions
 
-- **Package & Runtime**: Next.js `16.5.1` (`cacheComponents: true`, `partialPrefetching: true`, `reactCompiler: true`) with React `19.3.1`, TypeScript, and Tailwind CSS v4 (`@tailwindcss/turbopack`).
+- **Package & Runtime**: Next.js `16.5.1` (`cacheComponents: true`, `partialPrefetching: true`, `reactCompiler: true`) with React `19.3.1`, TypeScript, Tailwind CSS v4 (`@tailwindcss/turbopack`), and Cloudflare Workers deployment via `vinext` (`vite.config.ts`, `cloudflare.config.ts`).
+- **Canonical URL & SEO**: Defined in `src/lib/site-config.ts` (defaults to `https://tools.emailsig.website`), wired into `src/app/layout.tsx`, `src/app/email-validator/page.tsx`, `src/app/sitemap.ts`, and `src/app/robots.ts`.
 - **Cache Components Rules**:
   - Any Client Component calling `usePathname()`, `useSearchParams()`, `useParams()`, or `useSelectedLayoutSegment(s)` must be wrapped in `<Suspense>` with a deterministic fallback (see `src/components/app-sidebar.tsx` and `src/components/site-header.tsx`).
   - Do not call `Date.now()` or `new Date()` directly in prerendered Server Components.
@@ -31,6 +32,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - Register new tools in `src/config/navigation.ts` (`NAV_ITEMS`) so the sidebar menu and header breadcrumbs stay synchronized.
 - **Email Validator Engine (`src/lib/email-validator/`)**:
   - Server-only modules: `syntax.ts`, `dns.ts`, `disposable-and-role.ts`, `smtp.ts`, `verify.ts`, `cache.ts`, `rate-limit.ts`, `turnstile.ts`.
+  - Cloudflare Workers block outbound TCP port 25; `smtp.ts` supports delegating via `SMTP_PROBE_URL` (+ optional `SMTP_PROBE_SECRET`) and otherwise degrades gracefully to `unknown`.
   - API endpoint: `src/app/api/email-validator/route.ts` (`GET` returns Turnstile config status; `POST` applies IP rate limit, Turnstile verification, 24h cache lookup, and email verification).
   - Never hardcode secrets or Turnstile keys; use `.env.local` (`.env*` is gitignored except `.env.example`).
 - **Verification Commands**:
@@ -38,3 +40,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - `npm run typecheck` (`npx tsc --noEmit`)
   - `npm run lint`
   - `npm run build`
+  - `npm run build:vinext`

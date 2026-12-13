@@ -153,8 +153,13 @@ export function EmailValidatorTool() {
   useEffect(() => {
     let active = true;
     fetch("/api/email-validator")
-      .then((res) => res.json())
-      .then((data: { turnstile?: { configured?: boolean; siteKey?: string | null } }) => {
+      .then(
+        (res) =>
+          res.json() as Promise<{
+            turnstile?: { configured?: boolean; siteKey?: string | null };
+          }>,
+      )
+      .then((data) => {
         if (!active) return;
         setTurnstileConfig({
           loaded: true,
