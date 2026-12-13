@@ -83,6 +83,16 @@ Zero-signup 30-minute burner inbox that auto-purges messages for privacy:
 | **Auto-Destruct Timer** | Live `30:00` countdown timer backed by 1,800s TTL purge (in-memory, optional `TEMP_MAIL_KV`, or optional Upstash Redis REST). |
 | **OTP Code Extractor** | Automatically detects 4–8 digit verification codes and pins them at the top of the message viewer for 1-click copy. |
 
+### 6. Email Permutator (`/email-permutator`)
+Generate standard corporate B2B email patterns for lead generation and verification:
+
+| Feature | What It Does |
+| --- | --- |
+| **Multi-Field & Multi-Domain Input** | Accepts first name, optional middle initial, last name, and up to **3 company domains** simultaneously. |
+| **30+ Pattern Combinations** | Outputs 34 base patterns (`first@`, `first.last@`, `flast@`, `firstl@`, `last.first@`, `first_last@`, etc.) plus middle-initial variants (47 patterns total when middle initial is supplied). |
+| **1-Click "Verify These"** | Passes generated addresses directly into [Email Validator (`/email-validator`)](/email-validator) for single-pass batch verification (`POST /api/email-validator/batch`). |
+| **Bulk Export** | Copies all addresses newline-separated or downloads a single-column `.csv` file. |
+
 ---
 
 ## Quick Start
@@ -164,6 +174,9 @@ Verifies a single email address with IP rate limiting, optional Turnstile verifi
 }
 ```
 
+### `POST /api/email-validator/batch`
+Verifies a queued batch of email permutations (up to 150) using IP rate limiting, optional Turnstile verification, and 24-hour caching (`{ emails, turnstileToken? }`).
+
 ### `POST /api/spam-checker/seed`
 Generates a unique `check-<id>` seed address and initializes a 7-day pending report.
 
@@ -195,9 +208,11 @@ src/
 ├── app/
 │   ├── api/email-generator/domain/route.ts # Rate-limited DNS/RDAP domain availability API
 │   ├── api/email-validator/route.ts        # Rate-limited verification API + Turnstile siteverify
+│   ├── api/email-validator/batch/route.ts  # Batch verification endpoint for permutator handoff
 │   ├── api/spam-checker/                   # seed, inbound webhook, and reports/[id] API routes
 │   ├── api/temp-mail/                      # inbox allocation/polling/purge and inbound webhook routes
 │   ├── email-generator/page.tsx            # Business Email Name Generator route
+│   ├── email-permutator/page.tsx           # Email Permutator / Address Guesser route
 │   ├── email-validator/page.tsx            # Email Validator route
 │   ├── spam-checker/page.tsx               # Spam & Deliverability Checker route
 │   ├── spam-checker/report/[id]/page.tsx   # 7-day shareable deliverability report route
@@ -213,7 +228,8 @@ src/
 │   ├── site-header.tsx                     # Sticky global header with breadcrumbs
 │   ├── site-footer.tsx                     # Global footer
 │   ├── email-generator-tool.tsx            # Name Generator UI, domain check & policy export
-│   ├── email-validator-tool.tsx            # Email Validator UI + Turnstile widget
+│   ├── email-permutator-tool.tsx           # Email Permutator UI, multi-domain & Verify These handoff
+│   ├── email-validator-tool.tsx            # Email Validator UI, batch queue & Turnstile widget
 │   ├── spam-checker-tool.tsx               # Seed address generator + live polling tool
 │   ├── spam-report-view.tsx                # 0–10 scorecard, audit breakdowns, raw headers
 │   └── temp-mail-tool.tsx                  # Burner inbox, 30m timer, OTP & sandboxed viewer
@@ -222,6 +238,7 @@ src/
 └── lib/
     ├── site-config.ts                      # Canonical URL & logo URL configuration
     ├── email-generator/                    # Name patterns, Markdown/CSV policy export, RDAP/DNS check
+    ├── email-permutator/                   # B2B pattern generator (30+ formats, 3 domains) & CSV export
     ├── email-validator/                    # Syntax, DNS/MX, disposable, role, SMTP, cache, rate limit
     ├── spam-checker/                       # RFC 5322 parser, SPF/DKIM/DMARC/PTR, DNSBL, hygiene, SA, 7d store
     └── temp-mail/                          # Alias generator, OTP extractor, HTML sanitizer, 30m TTL store

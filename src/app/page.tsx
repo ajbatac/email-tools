@@ -6,6 +6,7 @@ import {
   Code2,
   MailCheck,
   ShieldCheck,
+  Shuffle,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -161,6 +162,40 @@ export default function MainPage() {
             </span>
             <Link
               href="/temp-mail"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            >
+              Open tool
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </CardFooter>
+        </Card>
+
+        <Card className="flex flex-col justify-between">
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Shuffle className="size-4" />
+                </div>
+                <CardTitle>Email Permutator</CardTitle>
+              </div>
+              <Badge variant="secondary">Available</Badge>
+            </div>
+            <CardDescription>
+              Generate 30+ corporate B2B email combinations and verify them.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            Accepts first name, optional middle initial, last name, and up to 3
+            company domains; exports newline lists or CSV; and sends patterns
+            directly to Email Validator.
+          </CardContent>
+          <CardFooter className="justify-between">
+            <span className="text-xs text-muted-foreground">
+              30+ Patterns · 3 Domains
+            </span>
+            <Link
+              href="/email-permutator"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
             >
               Open tool

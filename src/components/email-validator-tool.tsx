@@ -2,16 +2,19 @@
 
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Script from "next/script";
+import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   CheckCircle2,
   Clock,
   HelpCircle,
+  ListChecks,
   Loader2,
   Mail,
   Server,
   ShieldAlert,
   Sparkles,
+  Trash2,
   UserCheck,
   XCircle,
 } from "lucide-react";
@@ -130,13 +133,34 @@ function CheckRow({
   );
 }
 
+export const EMAIL_VALIDATOR_BATCH_KEY = "email_validator_batch";
+
+interface BatchVerificationSummary {
+  total: number;
+  valid: number;
+  risky: number;
+  unknown: number;
+  invalid: number;
+}
+
 export function EmailValidatorTool() {
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<EmailValidationResult | null>(null);
   const [rateLimitRemaining, setRateLimitRemaining] = useState<number | null>(
     null,
+  );
+
+  const [queuedEmails, setQueuedEmails] = useState<string[]>([]);
+  const [batchLoading, setBatchLoading] = useState(false);
+  const [batchError, setBatchError] = useState<string | null>(null);
+  const [batchResults, setBatchResults] = useState<EmailValidationResult[]>([]);
+  const [batchSummary, setBatchSummary] =
+    useState<BatchVerificationSummary | null>(null);
+  const [batchFilter, setBatchFilter] = useState<"all" | VerificationStatus>(
+    "all",
   );
 
   const [turnstileConfig, setTurnstileConfig] = useState<TurnstileClientConfig>(
@@ -180,6 +204,48 @@ export function EmailValidatorTool() {
       active = false;
     };
   }, []);
+
+  // Load queued addresses passed from Email Permutator (?batch=permutator or ?emails=...)
+  useEffect(() => {
+    const singleParam = searchParams.get("email")?.trim();
+    const emailsParam = searchParams.get("emails")?.trim();
+    const batchSource = searchParams.get("batch")?.trim();
+
+    Promise.resolve().then(() => {
+      if (singleParam) {
+        setEmail(singleParam);
+      }
+
+      let nextQueue: string[] = [];
+      if (emailsParam) {
+        nextQueue = emailsParam
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
+      } else if (batchSource === "permutator") {
+        try {
+          const raw = window.sessionStorage.getItem(EMAIL_VALIDATOR_BATCH_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw) as unknown;
+            if (Array.isArray(parsed)) {
+              nextQueue = parsed.filter(
+                (item): item is string =>
+                  typeof item === "string" && item.trim().length > 0,
+              );
+            }
+          }
+        } catch {
+          // Ignore sessionStorage errors
+        }
+      }
+
+      if (nextQueue.length > 0) {
+        setQueuedEmails(nextQueue);
+        setBatchResults([]);
+        setBatchSummary(null);
+      }
+    });
+  }, [searchParams]);
 
   const renderTurnstileWidget = useCallback(() => {
     if (
@@ -259,6 +325,71 @@ export function EmailValidatorTool() {
     if (!email.trim()) return;
     await submitVerification(email.trim());
   }
+
+  async function handleRunBatch() {
+    if (queuedEmails.length === 0) return;
+    setBatchError(null);
+    setBatchLoading(true);
+
+    try {
+      const response = await fetch("/api/email-validator/batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          emails: queuedEmails,
+          turnstileToken: turnstileToken || undefined,
+        }),
+      });
+
+      const remainingHeader = response.headers.get("X-RateLimit-Remaining");
+      if (remainingHeader !== null) {
+        const parsed = Number.parseInt(remainingHeader, 10);
+        if (!Number.isNaN(parsed)) setRateLimitRemaining(parsed);
+      }
+
+      const payload = (await response.json()) as {
+        results?: EmailValidationResult[];
+        summary?: BatchVerificationSummary;
+        error?: string;
+      };
+
+      if (!response.ok || !payload.results || !payload.summary) {
+        throw new Error(
+          payload.error || "Batch verification request failed.",
+        );
+      }
+
+      setBatchResults(payload.results);
+      setBatchSummary(payload.summary);
+    } catch (err) {
+      setBatchError(
+        err instanceof Error ? err.message : "Failed to verify batch.",
+      );
+    } finally {
+      setBatchLoading(false);
+      if (widgetIdRef.current !== null && window.turnstile) {
+        window.turnstile.reset(widgetIdRef.current);
+        setTurnstileToken("");
+      }
+    }
+  }
+
+  function handleClearBatch() {
+    setQueuedEmails([]);
+    setBatchResults([]);
+    setBatchSummary(null);
+    setBatchError(null);
+    try {
+      window.sessionStorage.removeItem(EMAIL_VALIDATOR_BATCH_KEY);
+    } catch {
+      // ignore
+    }
+  }
+
+  const filteredBatchResults =
+    batchFilter === "all"
+      ? batchResults
+      : batchResults.filter((item) => item.status === batchFilter);
 
   const requiresTurnstile = turnstileConfig.configured;
   const submitDisabled =
@@ -375,6 +506,146 @@ export function EmailValidatorTool() {
           )}
         </CardContent>
       </Card>
+
+      {queuedEmails.length > 0 && (
+        <Card>
+          <CardHeader>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <ListChecks className="size-4 text-primary" />
+                  <CardTitle>
+                    Batch Verification Queue ({queuedEmails.length})
+                  </CardTitle>
+                </div>
+                <CardDescription>
+                  Loaded from Email Permutator. Run verification across all
+                  queued corporate addresses in one pass.
+                </CardDescription>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  disabled={
+                    batchLoading ||
+                    !turnstileConfig.loaded ||
+                    (requiresTurnstile && !turnstileToken)
+                  }
+                  onClick={() => void handleRunBatch()}
+                >
+                  {batchLoading ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      Verifying {queuedEmails.length}...
+                    </>
+                  ) : (
+                    `Verify All (${queuedEmails.length})`
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleClearBatch}
+                >
+                  <Trash2 className="size-4" />
+                  Clear
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+
+          <CardContent className="space-y-4">
+            {batchError && (
+              <Alert variant="destructive">
+                <XCircle className="size-4" />
+                <AlertTitle>Batch Verification Error</AlertTitle>
+                <AlertDescription>{batchError}</AlertDescription>
+              </Alert>
+            )}
+
+            {batchSummary ? (
+              <>
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      ["all", `All (${batchSummary.total})`],
+                      ["valid", `Valid (${batchSummary.valid})`],
+                      ["risky", `Risky (${batchSummary.risky})`],
+                      ["unknown", `Unknown (${batchSummary.unknown})`],
+                      ["invalid", `Invalid (${batchSummary.invalid})`],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <Button
+                      key={key}
+                      type="button"
+                      size="sm"
+                      variant={batchFilter === key ? "default" : "outline"}
+                      onClick={() => setBatchFilter(key)}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+
+                <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
+                  {filteredBatchResults.map((item) => {
+                    const meta = STATUS_META[item.status];
+                    return (
+                      <div
+                        key={item.email}
+                        className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="truncate font-mono text-sm font-medium">
+                              {item.email}
+                            </span>
+                            <Badge variant="outline" className={meta.badgeClass}>
+                              {meta.label}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            {item.summary}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="shrink-0"
+                          onClick={() => {
+                            setEmail(item.email);
+                            setResult(item);
+                          }}
+                        >
+                          Inspect
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {queuedEmails.slice(0, 12).map((addr) => (
+                  <Badge
+                    key={addr}
+                    variant="secondary"
+                    className="font-mono text-[11px]"
+                  >
+                    {addr}
+                  </Badge>
+                ))}
+                {queuedEmails.length > 12 && (
+                  <Badge variant="outline" className="text-[11px]">
+                    +{queuedEmails.length - 12} more
+                  </Badge>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {result && statusMeta && (
         <Card>

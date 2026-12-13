@@ -1,5 +1,12 @@
 import type { LucideIcon } from "lucide-react";
-import { AtSign, Clock, Home, MailCheck, ShieldCheck } from "lucide-react";
+import {
+  AtSign,
+  Clock,
+  Home,
+  MailCheck,
+  ShieldCheck,
+  Shuffle,
+} from "lucide-react";
 
 export interface NavItem {
   title: string;
@@ -20,7 +27,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/email-validator",
     icon: ShieldCheck,
     description:
-      "Instant single-email verification with syntax, DNS/MX, disposable, role, and SMTP checks.",
+      "Instant single & batch email verification with syntax, DNS/MX, disposable, role, and SMTP checks.",
   },
   {
     title: "Spam Checker",
@@ -42,6 +49,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Clock,
     description:
       "Zero-signup 30-minute burner inbox with tracker stripping and OTP extraction.",
+  },
+  {
+    title: "Email Permutator",
+    href: "/email-permutator",
+    icon: Shuffle,
+    description:
+      "Generate 30+ corporate B2B email patterns across up to 3 domains and verify in 1 click.",
   },
 ];
 

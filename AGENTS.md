@@ -19,7 +19,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Project Architecture & Conventions
 
 - **Package & Runtime**: Next.js `16.5.1` (`cacheComponents: true`, `partialPrefetching: true`, `reactCompiler: true`) with React `19.3.1`, TypeScript, Tailwind CSS v4 (`@tailwindcss/turbopack`), and Cloudflare Workers deployment via `vinext` (`vite.config.ts`, `cloudflare.config.ts`).
-- **Canonical URL & Branding**: Defined in `src/lib/site-config.ts` (`CANONICAL_URL` defaults to `https://tools.emailsig.website`; `BRAND_LOGO_URL` points to `https://www.emailsig.website/images/email-sig-logo.png`), wired into `next.config.ts` (`images.remotePatterns`), `src/app/layout.tsx`, `src/components/site-header.tsx`, `src/components/app-sidebar.tsx`, `src/app/email-validator/page.tsx`, `src/app/spam-checker/page.tsx`, `src/app/email-generator/page.tsx`, `src/app/temp-mail/page.tsx`, `src/app/sitemap.ts`, and `src/app/robots.ts`.
+- **Canonical URL & Branding**: Defined in `src/lib/site-config.ts` (`CANONICAL_URL` defaults to `https://tools.emailsig.website`; `BRAND_LOGO_URL` points to `https://www.emailsig.website/images/email-sig-logo.png`), wired into `next.config.ts` (`images.remotePatterns`), `src/app/layout.tsx`, `src/components/site-header.tsx`, `src/components/app-sidebar.tsx`, `src/app/email-validator/page.tsx`, `src/app/spam-checker/page.tsx`, `src/app/email-generator/page.tsx`, `src/app/temp-mail/page.tsx`, `src/app/email-permutator/page.tsx`, `src/app/sitemap.ts`, and `src/app/robots.ts`.
 - **Cache Components Rules**:
   - Any Client Component calling `usePathname()`, `useSearchParams()`, `useParams()`, or `useSelectedLayoutSegment(s)` must be wrapped in `<Suspense>` with a deterministic fallback (see `src/components/app-sidebar.tsx` and `src/components/site-header.tsx`).
   - Do not call `Date.now()` or `new Date()` directly in prerendered Server Components.
@@ -33,7 +33,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - **Email Validator Engine (`src/lib/email-validator/`)**:
   - Server-only modules: `syntax.ts`, `dns.ts`, `disposable-and-role.ts`, `smtp.ts`, `verify.ts`, `cache.ts`, `rate-limit.ts`, `turnstile.ts`.
   - Cloudflare Workers block outbound TCP port 25; `smtp.ts` supports delegating via `SMTP_PROBE_URL` (+ optional `SMTP_PROBE_SECRET`) and otherwise degrades gracefully to `unknown`.
-  - API endpoint: `src/app/api/email-validator/route.ts` (`GET` returns Turnstile config status; `POST` applies IP rate limit, Turnstile verification, 24h cache lookup, and email verification).
+  - API endpoint: `src/app/api/email-validator/route.ts` (`GET` returns Turnstile config status; `POST` applies IP rate limit, Turnstile verification, 24h cache lookup, and email verification) plus `src/app/api/email-validator/batch/route.ts` (`POST` batch verification for up to 150 addresses).
   - Never hardcode secrets or Turnstile keys; use `.env.local` (`.env*` is gitignored except `.env.example`).
 - **Spam & Deliverability Checker Engine (`src/lib/spam-checker/`)**:
   - Server-only modules: `types.ts`, `parser.ts`, `auth-audit.ts`, `blacklist.ts`, `content-hygiene.ts`, `spamassassin.ts`, `scorecard.ts`, `store.ts`.
@@ -47,8 +47,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - **Temporary Disposable Email Engine (`src/lib/temp-mail/`)**:
   - Modules: `types.ts`, `alias.ts`, `otp.ts` (4–8 digit verification code extractor), `sanitizer.ts` (strips scripts, tracking pixels, remote images, event handlers, and blocks unsafe attachments), `ingest.ts`, `store.ts` (30-minute auto-destruct TTL store supporting in-memory, optional `TEMP_MAIL_KV`, and optional Upstash Redis REST).
   - API routes: `/api/temp-mail/inbox`, `/api/temp-mail/inbox/[id]` (`GET`/`POST`/`DELETE`), and `/api/temp-mail/inbound` (routed from `workers/email-routing-inbound.ts`).
+- **Email Permutator (`src/lib/email-permutator/`)**:
+  - Modules: `types.ts`, `permutator.ts` (34+ base corporate patterns and 47+ with middle initial, up to 3 domains, newline & single-column CSV export).
+  - Handoff to Email Validator: `src/components/email-permutator-tool.tsx` passes generated addresses via `sessionStorage` (`EMAIL_VALIDATOR_BATCH_KEY`) to `/email-validator?batch=permutator` (wrapped in `<Suspense>` in `src/app/email-validator/page.tsx`).
 - **Verification Commands**:
-  - `npm test` (`node --test src/lib/email-validator/__tests__/validator.test.ts src/lib/spam-checker/__tests__/spam-checker.test.ts src/lib/email-generator/__tests__/generator.test.ts src/lib/temp-mail/__tests__/temp-mail.test.ts`)
+  - `npm test` (`node --test src/lib/email-validator/__tests__/validator.test.ts src/lib/spam-checker/__tests__/spam-checker.test.ts src/lib/email-generator/__tests__/generator.test.ts src/lib/temp-mail/__tests__/temp-mail.test.ts src/lib/email-permutator/__tests__/permutator.test.ts`)
   - `npm run typecheck` (`next typegen && tsc --noEmit`)
   - `npm run lint`
   - `npm run build`

@@ -59,6 +59,13 @@ Status badges communicate verification outcomes unambiguously with both color an
 | **Auto-Destruct Timer** | Outline badge (`Clock`), switching to amber `<= 5m` and destructive on expiration | Live `MM:SS` countdown before 30-minute purge |
 | **Sandboxed Preview** | `<iframe sandbox="" srcDoc={...} />` + sanitization counter badges | Zero-script, zero-tracker HTML rendering with Plain Text toggle |
 
+### Email Permutator & Batch Verification
+
+| Element | Visual Treatment | Meaning |
+| --- | --- | --- |
+| **Verify These CTA** | Primary button (`ShieldCheck`) | Passes generated permutations straight into Email Validator's Batch Queue |
+| **Group & Domain Chips** | Toggleable `Button` filter pills (`All`, `Standard`, `Initials`, `Reversed`, `Middle Initial`, per-domain) | Filters 30+ generated patterns or batch verification results by status |
+
 ## Brand & Layout Structure
 
 - **Brand Logo**: `BRAND_LOGO_URL` in `src/lib/site-config.ts` (`https://www.emailsig.website/images/email-sig-logo.png`, `714×706` square PNG), rendered in both `AppSidebar` (`32×32`) and `SiteHeader` (`22×22`) using `next/image`.
