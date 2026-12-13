@@ -3,6 +3,7 @@ import {
   AtSign,
   Clock,
   Home,
+  Link2,
   MailCheck,
   ShieldCheck,
   Shuffle,
@@ -56,6 +57,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Shuffle,
     description:
       "Generate 30+ corporate B2B email patterns across up to 3 domains and verify in 1 click.",
+  },
+  {
+    title: "Mailto Generator",
+    href: "/mailto-generator",
+    icon: Link2,
+    description:
+      "Build percent-encoded mailto URIs, HTML anchor snippets, and inline-CSS buttons.",
   },
 ];
 

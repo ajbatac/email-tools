@@ -66,6 +66,13 @@ Status badges communicate verification outcomes unambiguously with both color an
 | **Verify These CTA** | Primary button (`ShieldCheck`) | Passes generated permutations straight into Email Validator's Batch Queue |
 | **Group & Domain Chips** | Toggleable `Button` filter pills (`All`, `Standard`, `Initials`, `Reversed`, `Middle Initial`, per-domain) | Filters 30+ generated patterns or batch verification results by status |
 
+### Mailto Link & Button Builder
+
+| Element | Visual Treatment | Meaning |
+| --- | --- | --- |
+| **Test Link CTA** | Primary button (`ExternalLink`) + character count badge (amber warning `> 2000` chars) | Opens generated `mailto:` URI directly in the user's default mail client |
+| **Inline CSS Preview** | Centered dashed preview well rendering live `<a style="...">` | Shows exact email-safe inline-CSS button output alongside copyable HTML |
+
 ## Brand & Layout Structure
 
 - **Brand Logo**: `BRAND_LOGO_URL` in `src/lib/site-config.ts` (`https://www.emailsig.website/images/email-sig-logo.png`, `714×706` square PNG), rendered in both `AppSidebar` (`32×32`) and `SiteHeader` (`22×22`) using `next/image`.

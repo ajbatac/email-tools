@@ -18,7 +18,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test src/lib/email-validator/__tests__/validator.test.ts src/lib/spam-checker/__tests__/spam-checker.test.ts src/lib/email-generator/__tests__/generator.test.ts src/lib/temp-mail/__tests__/temp-mail.test.ts src/lib/email-permutator/__tests__/permutator.test.ts",
+    "test": "node --test src/lib/email-validator/__tests__/validator.test.ts src/lib/spam-checker/__tests__/spam-checker.test.ts src/lib/email-generator/__tests__/generator.test.ts src/lib/temp-mail/__tests__/temp-mail.test.ts src/lib/email-permutator/__tests__/permutator.test.ts src/lib/mailto/__tests__/mailto.test.ts",
     "dev:vinext": "vite dev --port 3001",
     "build:vinext": "vite build",
     "start:vinext": "vite preview",

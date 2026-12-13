@@ -93,6 +93,16 @@ Generate standard corporate B2B email patterns for lead generation and verificat
 | **1-Click "Verify These"** | Passes generated addresses directly into [Email Validator (`/email-validator`)](/email-validator) for single-pass batch verification (`POST /api/email-validator/batch`). |
 | **Bulk Export** | Copies all addresses newline-separated or downloads a single-column `.csv` file. |
 
+### 7. Mailto Link Generator (`/mailto-generator`)
+Eliminate manual URL-encoding errors when creating pre-filled HTML email links:
+
+| Feature | What It Does |
+| --- | --- |
+| **Full Parameter Form** | Supports To (single or comma-separated), CC, BCC, Subject, multi-line Body, and Link/Button label. |
+| **RFC 6068 Percent-Encoding** | Encodes spaces as `%20`, line breaks as `%0D%0A`, and `&`, `?`, `+` safely. |
+| **Dual Output + Live Test** | Outputs both the raw `mailto:` URI and escaped `<a href="mailto:...">` HTML snippet, plus a **Test Link** button for local mail clients. |
+| **Inline CSS Button Builder** | Customizes background color, text color, padding, border radius, and font weight with a live preview and email-safe inline-CSS snippet. |
+
 ---
 
 ## Quick Start
@@ -214,6 +224,7 @@ src/
 │   ├── email-generator/page.tsx            # Business Email Name Generator route
 │   ├── email-permutator/page.tsx           # Email Permutator / Address Guesser route
 │   ├── email-validator/page.tsx            # Email Validator route
+│   ├── mailto-generator/page.tsx           # Mailto Link Generator route
 │   ├── spam-checker/page.tsx               # Spam & Deliverability Checker route
 │   ├── spam-checker/report/[id]/page.tsx   # 7-day shareable deliverability report route
 │   ├── temp-mail/page.tsx                  # Temporary Disposable Email route
@@ -230,6 +241,7 @@ src/
 │   ├── email-generator-tool.tsx            # Name Generator UI, domain check & policy export
 │   ├── email-permutator-tool.tsx           # Email Permutator UI, multi-domain & Verify These handoff
 │   ├── email-validator-tool.tsx            # Email Validator UI, batch queue & Turnstile widget
+│   ├── mailto-generator-tool.tsx           # Mailto URI, HTML tag & inline-CSS button builder
 │   ├── spam-checker-tool.tsx               # Seed address generator + live polling tool
 │   ├── spam-report-view.tsx                # 0–10 scorecard, audit breakdowns, raw headers
 │   └── temp-mail-tool.tsx                  # Burner inbox, 30m timer, OTP & sandboxed viewer
@@ -240,6 +252,7 @@ src/
     ├── email-generator/                    # Name patterns, Markdown/CSV policy export, RDAP/DNS check
     ├── email-permutator/                   # B2B pattern generator (30+ formats, 3 domains) & CSV export
     ├── email-validator/                    # Syntax, DNS/MX, disposable, role, SMTP, cache, rate limit
+    ├── mailto/                             # RFC 6068 percent-encoder, HTML tag & inline-CSS builder
     ├── spam-checker/                       # RFC 5322 parser, SPF/DKIM/DMARC/PTR, DNSBL, hygiene, SA, 7d store
     └── temp-mail/                          # Alias generator, OTP extractor, HTML sanitizer, 30m TTL store
 ```

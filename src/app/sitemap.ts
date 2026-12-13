@@ -34,5 +34,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: `${CANONICAL_URL}/mailto-generator`,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
   ];
 }

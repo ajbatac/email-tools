@@ -4,6 +4,7 @@ import {
   AtSign,
   Clock,
   Code2,
+  Link2,
   MailCheck,
   ShieldCheck,
   Shuffle,
@@ -196,6 +197,40 @@ export default function MainPage() {
             </span>
             <Link
               href="/email-permutator"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            >
+              Open tool
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </CardFooter>
+        </Card>
+
+        <Card className="flex flex-col justify-between">
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Link2 className="size-4" />
+                </div>
+                <CardTitle>Mailto Generator</CardTitle>
+              </div>
+              <Badge variant="secondary">Available</Badge>
+            </div>
+            <CardDescription>
+              Generate percent-encoded mailto URIs, HTML tags, and CSS buttons.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            Safely encodes To, CC, BCC, Subject, and multi-line Body (%20,
+            %0D%0A), lets you test in your mail client, and builds inline-CSS
+            button snippets.
+          </CardContent>
+          <CardFooter className="justify-between">
+            <span className="text-xs text-muted-foreground">
+              RFC 6068 · Inline CSS
+            </span>
+            <Link
+              href="/mailto-generator"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
             >
               Open tool
