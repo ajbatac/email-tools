@@ -19,6 +19,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { GitHubIcon } from "@/components/icons/github-icon";
 import { ToolHero } from "@/components/tool-hero";
 import { buildPageMetadata } from "@/lib/site-config";
 
@@ -515,8 +516,9 @@ npm run deploy:vinext  # Deploy Worker + KV bindings + custom domain via cf`}
                 href="https://github.com/ajbatac/email-tools"
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-full bg-[#111827] px-3 py-1.5 font-semibold text-white hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#111827] px-3 py-1.5 font-semibold text-white hover:opacity-90"
               >
+                <GitHubIcon className="size-3.5 shrink-0" />
                 GitHub Repo
               </a>
             </div>

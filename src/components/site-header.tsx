@@ -6,6 +6,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Wand } from "lucide-react";
 
+import { GitHubIcon } from "@/components/icons/github-icon";
+
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -83,8 +85,9 @@ export function SiteHeader() {
           href="https://github.com/ajbatac/email-tools"
           target="_blank"
           rel="noreferrer"
-          className="spring-transition rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:border-[#7C3AED]/40 hover:bg-muted"
+          className="spring-transition inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:border-[#7C3AED]/40 hover:bg-muted"
         >
+          <GitHubIcon className="size-3.5 shrink-0" />
           GitHub
         </a>
       </div>

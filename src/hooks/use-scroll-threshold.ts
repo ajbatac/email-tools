@@ -8,6 +8,18 @@ export interface ScrollMetrics {
   clientHeight: number;
 }
 
+export interface ScrollAdapter {
+  subscribe: (onChange: () => void) => () => void;
+  getMetrics: () => ScrollMetrics;
+  scrollToTop: () => void;
+}
+
+const ZERO_METRICS: ScrollMetrics = {
+  scrollY: 0,
+  scrollHeight: 0,
+  clientHeight: 0,
+};
+
 export function isBeyondScrollThreshold(
   metrics: ScrollMetrics,
   thresholdPx: number,
@@ -17,53 +29,54 @@ export function isBeyondScrollThreshold(
   return isLongPage && metrics.scrollY >= thresholdPx;
 }
 
-export function scrollViewportToTop(): void {
-  if (typeof window === "undefined") return;
-  const prefersReducedMotion =
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const windowScrollAdapter: ScrollAdapter = {
+  subscribe(onChange) {
+    if (typeof window === "undefined") {
+      return () => {};
+    }
 
-  window.scrollTo({
-    top: 0,
-    behavior: prefersReducedMotion ? "auto" : "smooth",
-  });
-}
+    window.addEventListener("scroll", onChange, { passive: true });
+    window.addEventListener("resize", onChange, { passive: true });
 
-function subscribeToScroll(onStoreChange: () => void): () => void {
-  if (typeof window === "undefined") {
-    return () => {};
-  }
+    return () => {
+      window.removeEventListener("scroll", onChange);
+      window.removeEventListener("resize", onChange);
+    };
+  },
+  getMetrics() {
+    if (typeof window === "undefined" || typeof document === "undefined") {
+      return ZERO_METRICS;
+    }
 
-  window.addEventListener("scroll", onStoreChange, { passive: true });
-  window.addEventListener("resize", onStoreChange, { passive: true });
+    return {
+      scrollY: window.scrollY || document.documentElement.scrollTop || 0,
+      scrollHeight: document.documentElement.scrollHeight,
+      clientHeight: window.innerHeight,
+    };
+  },
+  scrollToTop() {
+    if (typeof window === "undefined") return;
+    const prefersReducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  return () => {
-    window.removeEventListener("scroll", onStoreChange);
-    window.removeEventListener("resize", onStoreChange);
-  };
-}
-
-function getWindowScrollMetrics(): ScrollMetrics {
-  if (typeof window === "undefined" || typeof document === "undefined") {
-    return { scrollY: 0, scrollHeight: 0, clientHeight: 0 };
-  }
-
-  return {
-    scrollY: window.scrollY || document.documentElement.scrollTop || 0,
-    scrollHeight: document.documentElement.scrollHeight,
-    clientHeight: window.innerHeight,
-  };
-}
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+  },
+};
 
 export function useScrollThreshold(
   thresholdPx = 280,
   minOverflowPx = 120,
+  adapter: ScrollAdapter = windowScrollAdapter,
 ): boolean {
   return useSyncExternalStore(
-    subscribeToScroll,
+    adapter.subscribe,
     () =>
       isBeyondScrollThreshold(
-        getWindowScrollMetrics(),
+        adapter.getMetrics(),
         thresholdPx,
         minOverflowPx,
       ),

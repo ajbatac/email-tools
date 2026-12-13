@@ -2,6 +2,7 @@ import Link from "next/link";
 import { HelpCircle } from "lucide-react";
 
 import { FaqAccordion, type FaqItem } from "@/components/faq-accordion";
+import { GitHubIcon } from "@/components/icons/github-icon";
 import { Card, CardContent } from "@/components/ui/card";
 import { ToolHero } from "@/components/tool-hero";
 import { buildPageMetadata } from "@/lib/site-config";
@@ -153,8 +154,9 @@ export default function FaqPage() {
               href="https://github.com/ajbatac/email-tools/issues"
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-border bg-background px-4 py-1.5 font-semibold text-foreground hover:bg-muted"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-4 py-1.5 font-semibold text-foreground hover:bg-muted"
             >
+              <GitHubIcon className="size-3.5 shrink-0" />
               Ask on GitHub Issues
             </a>
           </div>

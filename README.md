@@ -253,6 +253,7 @@ src/
 │   ├── robots.ts
 │   └── sitemap.ts
 ├── components/
+│   ├── icons/github-icon.tsx               # Reusable GitHub Octocat SVG icon component
 │   ├── ui/                                 # shadcn/ui primitives (base-nova)
 │   ├── app-shell.tsx                       # Root shell with ambient glow & global BackToTop trigger
 │   ├── back-to-top.tsx                     # XSmall circular gradient Back-to-Top button with stacked B&W chevrons

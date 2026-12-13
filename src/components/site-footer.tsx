@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { GitHubIcon } from "@/components/icons/github-icon";
 import { LEGAL_ITEMS, RESOURCE_ITEMS } from "@/config/navigation";
 
 export function SiteFooter() {
@@ -58,8 +59,9 @@ export function SiteFooter() {
                   href="https://github.com/ajbatac/email-tools"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-medium underline-offset-4 hover:text-foreground hover:underline"
+                  className="inline-flex items-center gap-1.5 font-medium underline-offset-4 hover:text-foreground hover:underline"
                 >
+                  <GitHubIcon className="size-3.5 shrink-0" />
                   Source on GitHub
                 </a>
               </li>

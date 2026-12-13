@@ -113,7 +113,8 @@ The global shell (`src/components/app-shell.tsx`) is shared across every route, 
    - Uses `rounded-3xl` `Card` sections for primary inputs, summaries, and itemized diagnostic rows.
 5. **Global Footer (`SiteFooter`), `BackToTop` & Static Resource / Legal Pages**:
    - Anchored at the bottom of `SidebarInset` with a 4-column responsive layout: brand identity (`Email Tools`, `MIT License`), `Resources` (`Documentation`, `FAQ`, `emailsig.website`, `Source on GitHub`), and `LEGAL` links (`Terms of Service`, `Privacy Policy`, `DMCA Policy`, `Cookie Policy`, `Disclaimer`, `UGC Disclaimer`) with zero dynamic dates.
-   - `BackToTop` (`src/components/back-to-top.tsx`, powered by `useScrollThreshold` in `src/hooks/use-scroll-threshold.ts`) renders cleanly across every long scrolled page as an xsmall (`size-8`) lower-right emerald-to-violet circle ringed with high-contrast white + hairline dark borders and dual stacked black-and-white `ChevronsUp` layers so it stays legible over both dark and light surfaces.
+   - `BackToTop` (`src/components/back-to-top.tsx`, powered by `useScrollThreshold` + `ScrollAdapter` DI in `src/hooks/use-scroll-threshold.ts`) renders cleanly across every long scrolled page as an xsmall (`size-8`) lower-right emerald-sky-violet circle framed by a dual contrast border (`border-2 border-[#111827] ring-2 ring-white`) and vertical stacked black-and-white `ChevronUp` icons (`StackedDualChevronUp`) so it never blends against light or dark surfaces.
+   - Brand & external repo links pair crisp labels with `GitHubIcon` (`src/components/icons/github-icon.tsx`).
    - Legal pages share `LegalPageShell` (`src/components/legal-page-shell.tsx`) with `ToolHero` and cross-navigation pills; `/docs` and `/faq` use `ToolHero` with anchor jump-pills and searchable accordion cards (`FaqAccordion`).
 
 ## Interaction & Component Guidelines
