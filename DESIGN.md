@@ -34,17 +34,28 @@ Status badges communicate verification outcomes unambiguously with both color an
 | **Risky** | Amber tint (`bg-amber-500/15`, `text-amber-700 dark:text-amber-300`, `border-amber-500/30`) + `AlertTriangle` | Deliverable risk: Catch-All server, role-based prefix, or probable domain typo |
 | **Unknown** | Neutral muted (`bg-muted`, `text-muted-foreground`) + `HelpCircle` | DNS/MX active, but SMTP could not confirm (port 25 timeout/Workers restriction without `SMTP_PROBE_URL`, greylisting, or policy block) |
 
-## Layout Structure
+### Spam & Deliverability Scorecard Badges
+
+| Verdict / Audit | Visual Treatment | Meaning |
+| --- | --- | --- |
+| **Excellent / Pass / Clean** | Emerald tint (`bg-emerald-500/15`, `text-emerald-700 dark:text-emerald-300`, `border-emerald-500/30`) | Score `8.5–10.0`, valid SPF/DKIM/DMARC/PTR, or clean DNSBL |
+| **Needs Attention / Warning** | Amber tint (`bg-amber-500/15`, `text-amber-700 dark:text-amber-300`, `border-amber-500/30`) | Score `6.0–8.4`, `p=none` DMARC, partial SPF/PTR alignment, or content warnings |
+| **Poor / Fail / Missing / Listed** | Destructive tint (`bg-destructive/15`, `text-destructive`) | Score `< 6.0`, missing/failed auth records, broken links, or DNSBL listing |
+| **Listening** | Outline badge with pulsing emerald `Radio` dot | Seed inbox actively polling `/api/spam-checker/reports/[id]` every 3s |
+
+## Brand & Layout Structure
+
+- **Brand Logo**: `BRAND_LOGO_URL` in `src/lib/site-config.ts` (`https://www.emailsig.website/images/email-sig-logo.png`, `714×706` square PNG), rendered in both `AppSidebar` (`32×32`) and `SiteHeader` (`22×22`) using `next/image`.
 
 The global shell (`src/components/app-shell.tsx`) is shared across every route:
 
 1. **Left Sidebar (`AppSidebar`)**:
    - Collapsible icon rail (`collapsible="icon"`, shortcut `⌘B`, drag/click `SidebarRail`, mobile `Sheet` drawer).
-   - Brand lockup (`Mail` icon + `Email Tools` / `Workspace`) in `SidebarHeader`.
+   - Brand lockup (brand logo + `Email Tools` / `Workspace`) in `SidebarHeader`.
    - Navigation links driven by `NAV_ITEMS` (`Main` first, followed by individual tools).
 2. **Global Header (`SiteHeader`)**:
    - Sticky top bar (`h-14`) inside `SidebarInset` with translucent backdrop blur.
-   - Left: `SidebarTrigger`, vertical `Separator`, and dynamic `Breadcrumb` (`Email Tools` → active route title).
+   - Left: `SidebarTrigger`, vertical `Separator`, and dynamic `Breadcrumb` (brand logo + `Email Tools` → active route title).
    - Right: External `GitHub` repository link.
 3. **Right Content Area**:
    - Flexible main region (`flex-1 p-6`) centering tool containers (`max-w-4xl` / `max-w-5xl`).

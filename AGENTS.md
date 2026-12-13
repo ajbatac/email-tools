@@ -19,7 +19,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Project Architecture & Conventions
 
 - **Package & Runtime**: Next.js `16.5.1` (`cacheComponents: true`, `partialPrefetching: true`, `reactCompiler: true`) with React `19.3.1`, TypeScript, Tailwind CSS v4 (`@tailwindcss/turbopack`), and Cloudflare Workers deployment via `vinext` (`vite.config.ts`, `cloudflare.config.ts`).
-- **Canonical URL & SEO**: Defined in `src/lib/site-config.ts` (defaults to `https://tools.emailsig.website`), wired into `src/app/layout.tsx`, `src/app/email-validator/page.tsx`, `src/app/sitemap.ts`, and `src/app/robots.ts`.
+- **Canonical URL & Branding**: Defined in `src/lib/site-config.ts` (`CANONICAL_URL` defaults to `https://tools.emailsig.website`; `BRAND_LOGO_URL` points to `https://www.emailsig.website/images/email-sig-logo.png`), wired into `next.config.ts` (`images.remotePatterns`), `src/app/layout.tsx`, `src/components/site-header.tsx`, `src/components/app-sidebar.tsx`, `src/app/email-validator/page.tsx`, `src/app/spam-checker/page.tsx`, `src/app/sitemap.ts`, and `src/app/robots.ts`.
 - **Cache Components Rules**:
   - Any Client Component calling `usePathname()`, `useSearchParams()`, `useParams()`, or `useSelectedLayoutSegment(s)` must be wrapped in `<Suspense>` with a deterministic fallback (see `src/components/app-sidebar.tsx` and `src/components/site-header.tsx`).
   - Do not call `Date.now()` or `new Date()` directly in prerendered Server Components.
@@ -35,9 +35,15 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - Cloudflare Workers block outbound TCP port 25; `smtp.ts` supports delegating via `SMTP_PROBE_URL` (+ optional `SMTP_PROBE_SECRET`) and otherwise degrades gracefully to `unknown`.
   - API endpoint: `src/app/api/email-validator/route.ts` (`GET` returns Turnstile config status; `POST` applies IP rate limit, Turnstile verification, 24h cache lookup, and email verification).
   - Never hardcode secrets or Turnstile keys; use `.env.local` (`.env*` is gitignored except `.env.example`).
+- **Spam & Deliverability Checker Engine (`src/lib/spam-checker/`)**:
+  - Server-only modules: `types.ts`, `parser.ts`, `auth-audit.ts`, `blacklist.ts`, `content-hygiene.ts`, `spamassassin.ts`, `scorecard.ts`, `store.ts`.
+  - API routes: `/api/spam-checker/seed`, `/api/spam-checker/inbound` (authenticated via optional `SPAM_CHECKER_WEBHOOK_SECRET`), and `/api/spam-checker/reports/[id]`.
+  - Report persistence (`store.ts`) retains reports for 7 days via in-memory TTL store or optional `SPAM_REPORTS_KV` Cloudflare KV binding (imported dynamically so both `next build` and `vite build` succeed).
+  - Companion deployment files: `workers/email-routing-inbound.ts` (Cloudflare Email Routing Worker) and `docker/spamassassin/` (containerized `spamd` HTTP bridge for `SPAMASSASSIN_URL`).
+  - Dynamic route `src/app/spam-checker/report/[id]/page.tsx` wraps `await params` inside `<Suspense>` to satisfy `cacheComponents: true`.
 - **Verification Commands**:
-  - `npm test` (`node --test src/lib/email-validator/__tests__/validator.test.ts`)
-  - `npm run typecheck` (`npx tsc --noEmit`)
+  - `npm test` (`node --test src/lib/email-validator/__tests__/validator.test.ts src/lib/spam-checker/__tests__/spam-checker.test.ts`)
+  - `npm run typecheck` (`next typegen && tsc --noEmit`)
   - `npm run lint`
   - `npm run build`
   - `npm run build:vinext`

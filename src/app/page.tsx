@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Code2, ShieldCheck } from "lucide-react";
+import { ArrowRight, Code2, MailCheck, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -22,7 +22,7 @@ export default function MainPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card className="flex flex-col justify-between">
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
@@ -51,6 +51,40 @@ export default function MainPage() {
             </span>
             <Link
               href="/email-validator"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            >
+              Open tool
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </CardFooter>
+        </Card>
+
+        <Card className="flex flex-col justify-between">
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <MailCheck className="size-4" />
+                </div>
+                <CardTitle>Spam Checker</CardTitle>
+              </div>
+              <Badge variant="secondary">Available</Badge>
+            </div>
+            <CardDescription>
+              Score real test emails on a 0–10 deliverability scorecard.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            Generates a unique seed address, catches inbound mail, audits SPF,
+            DKIM, DMARC, and PTR, queries public DNSBLs, checks content/link
+            hygiene, and saves shareable reports for 7 days.
+          </CardContent>
+          <CardFooter className="justify-between">
+            <span className="text-xs text-muted-foreground">
+              0–10 Scorecard · 7d Reports
+            </span>
+            <Link
+              href="/spam-checker"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
             >
               Open tool

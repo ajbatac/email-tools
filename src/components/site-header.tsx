@@ -1,11 +1,14 @@
 "use client";
 
 import { Suspense } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import {
   Breadcrumb,
   BreadcrumbItem,
+  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
@@ -13,6 +16,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { getActiveNavItem } from "@/config/navigation";
+import { BRAND_LOGO_URL } from "@/lib/site-config";
 
 function CurrentPageTitle() {
   const pathname = usePathname();
@@ -32,10 +36,23 @@ export function SiteHeader() {
         />
         <Breadcrumb>
           <BreadcrumbList>
-            <BreadcrumbItem className="hidden sm:inline-flex">
-              <span>Email Tools</span>
+            <BreadcrumbItem>
+              <BreadcrumbLink
+                className="inline-flex items-center gap-2 font-medium text-foreground"
+                render={<Link href="/" />}
+              >
+                <Image
+                  src={BRAND_LOGO_URL}
+                  alt="Email Tools logo"
+                  width={22}
+                  height={22}
+                  unoptimized
+                  className="size-5.5 rounded-sm object-contain"
+                />
+                <span className="hidden sm:inline">Email Tools</span>
+              </BreadcrumbLink>
             </BreadcrumbItem>
-            <BreadcrumbSeparator className="hidden sm:inline-flex" />
+            <BreadcrumbSeparator />
             <BreadcrumbItem>
               <Suspense fallback={<BreadcrumbPage>Main</BreadcrumbPage>}>
                 <CurrentPageTitle />

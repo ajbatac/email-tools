@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Home, ShieldCheck } from "lucide-react";
+import { Home, MailCheck, ShieldCheck } from "lucide-react";
 
 export interface NavItem {
   title: string;
@@ -21,6 +21,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: ShieldCheck,
     description:
       "Instant single-email verification with syntax, DNS/MX, disposable, role, and SMTP checks.",
+  },
+  {
+    title: "Spam Checker",
+    href: "/spam-checker",
+    icon: MailCheck,
+    description:
+      "Send a real test email to a unique seed address for a 0–10 deliverability scorecard.",
   },
 ];
 

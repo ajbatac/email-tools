@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="https://www.emailsig.website/images/email-sig-logo.png" alt="Email Tools Logo" width="72" height="72" />
+
 # Email Tools
 
 **An open-source Next.js workspace for email utilities and real-time address verification — deployed at [`tools.emailsig.website`](https://tools.emailsig.website).**
@@ -47,6 +49,19 @@ Instant single-email verification without sending an actual email:
 | **Risky** | Deliverable risk detected: Catch-All server, shared role-based account, or probable domain typo. |
 | **Unknown** | Syntax and MX checks passed, but SMTP could not confirm (port 25 blocked/timed out, greylisting, or policy block). |
 
+### 3. Spam & Deliverability Checker (`/spam-checker`)
+Send a real test email to a generated seed address and receive an actionable **0–10 deliverability scorecard** retained for **7 days** at a shareable URL (`/spam-checker/report/[id]`):
+
+| Feature | What It Does |
+| --- | --- |
+| **Unique Seed Address Generator** | Generates temporary `check-<id>@tools.emailsig.website` addresses with a one-click copy button and automatic 3-second polling. |
+| **Automated Inbox Listener** | Webhook (`POST /api/spam-checker/inbound`) + [Cloudflare Email Routing Worker](workers/email-routing-inbound.ts) catches incoming messages and parses raw RFC 5322 headers, MIME parts, and sending IP. |
+| **Authentication Audit** | Queries live DNS and headers for **SPF**, **DKIM** (`<selector>._domainkey`), **DMARC** (`_dmarc`), and **Reverse DNS (PTR)** with forward confirmation. |
+| **SpamAssassin Score** | Integrates with a containerized SpamAssassin HTTP bridge ([`docker/spamassassin/`](docker/spamassassin/docker-compose.yml)) via `SPAMASSASSIN_URL` to report numeric scores and triggered rule weights. |
+| **Content & Link Hygiene** | Flags spam-trigger phrases, ALL-CAPS subject lines, missing `text/plain` MIME fallbacks, and broken URLs. |
+| **Blacklist (DNSBL) Check** | Queries the originating IPv4 against major public DNSBLs (`zen.spamhaus.org`, `b.barracudacentral.org`, `bl.spamcop.net`, `cbl.abuseat.org`, `dnsbl.sorbs.net`). |
+| **Shareable Report URL** | Persists scorecards for 7 days (in-memory or optional `SPAM_REPORTS_KV` Cloudflare KV binding) at `/spam-checker/report/[id]`. |
+
 ---
 
 ## Quick Start
@@ -77,6 +92,10 @@ cp .env.example .env.local
 | `SMTP_PROBE_SECRET` | Optional | Bearer token sent in `Authorization: Bearer <secret>` to `SMTP_PROBE_URL`. |
 | `SMTP_HELO_DOMAIN` | Optional | Custom domain sent in direct SMTP `EHLO` on Node hosts (defaults to `localhost`). |
 | `SMTP_PROBE_FROM` | Optional | Custom envelope sender for `MAIL FROM` on Node hosts (defaults to `verify@<SMTP_HELO_DOMAIN>`). |
+| `SPAM_CHECKER_SEED_DOMAIN` | Optional | Domain used when generating `check-*` seed addresses (defaults to `CANONICAL_HOSTNAME`). |
+| `SPAM_CHECKER_WEBHOOK_SECRET` | Optional | Bearer / `x-webhook-secret` required on `POST /api/spam-checker/inbound`. |
+| `SPAMASSASSIN_URL` | Optional | URL of the containerized SpamAssassin HTTP bridge (`docker/spamassassin/`). |
+| `SPAMASSASSIN_SECRET` | Optional | Bearer token sent to `SPAMASSASSIN_URL`. |
 
 > **Note on Cloudflare Workers & Port 25:** Cloudflare Workers block outbound TCP port 25 to prevent spam. Syntax, typo detection, DNS/MX lookups (`node:dns` via DoH), disposable detection, role flagging, caching, rate limiting, and Turnstile all run natively on Workers. If `SMTP_PROBE_URL` is not configured, SMTP probing gracefully falls back to `Unknown` with a plain-English explanation.
 
@@ -120,33 +139,50 @@ Verifies a single email address with IP rate limiting, optional Turnstile verifi
 }
 ```
 
+### `POST /api/spam-checker/seed`
+Generates a unique `check-<id>` seed address and initializes a 7-day pending report.
+
+### `POST /api/spam-checker/inbound`
+Automated inbox webhook accepting raw `message/rfc822` or `{ to, rawEmail, sourceIp }` JSON (protected by `SPAM_CHECKER_WEBHOOK_SECRET`), running auth, DNSBL, content/link, and SpamAssassin audits.
+
+### `GET /api/spam-checker/reports/[id]`
+Returns the pending or completed 0–10 deliverability scorecard JSON (retained 7 days).
+
 ---
 
 ## Project Structure
 
 ```text
-cloudflare.config.ts                   # Cloudflare Workers binding & asset routing config
-vite.config.ts                         # Vite + vinext + @cloudflare/vite-plugin config
+cloudflare.config.ts                       # Cloudflare Workers binding & asset routing config
+vite.config.ts                             # Vite + vinext + @cloudflare/vite-plugin config
+docker/spamassassin/                       # Containerized SpamAssassin daemon + HTTP bridge
+workers/email-routing-inbound.ts           # Cloudflare Email Routing Worker forwarding to /inbound
 src/
 ├── app/
-│   ├── api/email-validator/route.ts   # Rate-limited verification API + Turnstile siteverify
-│   ├── email-validator/page.tsx       # Email Validator route
-│   ├── layout.tsx                     # Root layout with AppShell & canonical metadata
-│   ├── page.tsx                       # Main landing page
-│   ├── robots.ts                      # Dynamic robots.txt for canonical domain
-│   └── sitemap.ts                     # XML sitemap for canonical URLs
+│   ├── api/email-validator/route.ts       # Rate-limited verification API + Turnstile siteverify
+│   ├── api/spam-checker/                  # seed, inbound webhook, and reports/[id] API routes
+│   ├── email-validator/page.tsx           # Email Validator route
+│   ├── spam-checker/page.tsx              # Spam & Deliverability Checker route
+│   ├── spam-checker/report/[id]/page.tsx  # 7-day shareable deliverability report route
+│   ├── layout.tsx                         # Root layout with AppShell & canonical metadata
+│   ├── page.tsx                           # Main landing page
+│   ├── robots.ts                          # Dynamic robots.txt for canonical domain
+│   └── sitemap.ts                         # XML sitemap for canonical URLs
 ├── components/
-│   ├── ui/                            # shadcn/ui primitives (base-nova)
-│   ├── app-shell.tsx                  # SidebarProvider + header/content/footer layout
-│   ├── app-sidebar.tsx                # Collapsible left navigation menu
-│   ├── site-header.tsx                # Sticky global header with breadcrumbs
-│   ├── site-footer.tsx                # Global footer
-│   └── email-validator-tool.tsx       # Email Validator UI + Turnstile widget
+│   ├── ui/                                # shadcn/ui primitives (base-nova)
+│   ├── app-shell.tsx                      # SidebarProvider + header/content/footer layout
+│   ├── app-sidebar.tsx                    # Collapsible left navigation menu
+│   ├── site-header.tsx                    # Sticky global header with breadcrumbs
+│   ├── site-footer.tsx                    # Global footer
+│   ├── email-validator-tool.tsx           # Email Validator UI + Turnstile widget
+│   ├── spam-checker-tool.tsx              # Seed address generator + live polling tool
+│   └── spam-report-view.tsx               # 0–10 scorecard, audit breakdowns, raw headers
 ├── config/
-│   └── navigation.ts                  # Single source of truth for sidebar & breadcrumbs
+│   └── navigation.ts                      # Single source of truth for sidebar & breadcrumbs
 └── lib/
-    ├── site-config.ts                 # Canonical URL configuration (tools.emailsig.website)
-    └── email-validator/               # Syntax, DNS/MX, disposable, role, SMTP, cache, rate limit
+    ├── site-config.ts                     # Canonical URL configuration (tools.emailsig.website)
+    ├── email-validator/                   # Syntax, DNS/MX, disposable, role, SMTP, cache, rate limit
+    └── spam-checker/                      # RFC 5322 parser, SPF/DKIM/DMARC/PTR, DNSBL, hygiene, SA, 7d store
 ```
 
 ---

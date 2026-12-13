@@ -1,9 +1,11 @@
 "use client";
 
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Mail } from "lucide-react";
+
+import { BRAND_LOGO_URL } from "@/lib/site-config";
 
 import {
   Sidebar,
@@ -62,8 +64,15 @@ export function AppSidebar() {
               tooltip="Email Tools"
               render={<Link href="/" />}
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <Mail className="size-4" />
+              <div className="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg bg-muted/40">
+                <Image
+                  src={BRAND_LOGO_URL}
+                  alt="Email Tools logo"
+                  width={32}
+                  height={32}
+                  unoptimized
+                  className="size-8 object-contain"
+                />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">Email Tools</span>

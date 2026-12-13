@@ -3,3 +3,6 @@ export const CANONICAL_URL = (
 ).replace(/\/+$/, "");
 
 export const CANONICAL_HOSTNAME = new URL(CANONICAL_URL).hostname;
+
+export const BRAND_LOGO_URL =
+  "https://www.emailsig.website/images/email-sig-logo.png";
