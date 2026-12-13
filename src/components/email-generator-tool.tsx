@@ -14,8 +14,8 @@ import {
   Globe,
   HelpCircle,
   Loader2,
-  Sparkles,
   User,
+  Wand,
   XCircle,
 } from "lucide-react";
 
@@ -531,7 +531,7 @@ export function EmailGeneratorTool() {
         <AddressListCard
           title="Short / Creative"
           description="Compact initial-based and conversational addresses for founders and freelancers."
-          icon={Sparkles}
+          icon={Wand}
           items={groups.shortCreative}
           copiedEmail={copiedEmail}
           onCopy={(email) => void handleCopyEmail(email)}

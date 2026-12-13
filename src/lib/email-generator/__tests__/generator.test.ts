@@ -49,7 +49,7 @@ test("policy export builds clean Markdown and RFC-4180 CSV", () => {
   const groups = generateBusinessEmails(input);
 
   const md = buildNamingPolicyMarkdown(input, groups);
-  assert.match(md, /# Acme "Pro", Inc\. — Team Email Naming Convention Policy/);
+  assert.match(md, /# Acme "Pro", Inc\., Team Email Naming Convention Policy/);
   assert.match(md, /\| Personal Executive \| `alex\.rivera@acmeproinc\.com`/);
   assert.match(md, /billing@acmeproinc\.com/);
 

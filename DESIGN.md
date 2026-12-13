@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Email Tools** (`tools.emailsig.website`) extends the parent **EMAILSIG.WEBSITE** brand aesthetic — vibrant, engaging, utility-first interfaces built on `shadcn/ui` (`base-nova` style) and Tailwind CSS v4. The system pairs bold Inter typography, colorful gradient icon medallions, smooth spring micro-interactions, and an asymmetrical 12-column bento grid with clear status hierarchy.
+**Email Tools** (`tools.emailsig.website`) extends the parent **EMAILSIG.WEBSITE** brand aesthetic, pairing vibrant, engaging, utility-first interfaces built on `shadcn/ui` (`base-nova` style) and Tailwind CSS v4. The system pairs bold Inter typography, colorful gradient icon medallions, smooth spring micro-interactions, and an asymmetrical 12-column bento grid with clear status hierarchy.
 
 ## Typography
 
@@ -100,7 +100,7 @@ The global shell (`src/components/app-shell.tsx`) is shared across every route, 
    - Collapsible icon rail (`collapsible="icon"`, shortcut `⌘B`, drag/click `SidebarRail`, mobile `Sheet` drawer).
    - Brand lockup (brand logo + `Email Tools` / `by emailsig.website`) in `SidebarHeader`.
    - Navigation links driven by `NAV_ITEMS` (`Main` first, followed by individual tools), each paired with its signature colorful gradient icon medallion (`size-7` rounded-lg badge) and active gradient highlight.
-   - Bottom `emailsig.website` CTA card when expanded.
+   - Bottom `SidebarFooter` featuring the Ko-fi (`Buy Me a Coffee at ko-fi.com`), Buy Me A Coffee (`default-yellow`), and `emailsig.website` CTA links when expanded.
 2. **Global Header (`SiteHeader`)**:
    - Sticky top bar (`h-16`) inside `SidebarInset` with translucent backdrop blur.
    - Left: `SidebarTrigger`, vertical `Separator`, and dynamic `Breadcrumb` (brand logo + `Email Tools` → active route title).
@@ -117,5 +117,5 @@ The global shell (`src/components/app-shell.tsx`) is shared across every route, 
 ## Interaction & Component Guidelines
 
 - Prefer `shadcn/ui` primitives in `src/components/ui/` (`Button`, `Card`, `Badge`, `Alert`, `Input`, `Breadcrumb`, `Sidebar`, `Tooltip`).
-- Never communicate state by color alone — pair status tints with explicit text labels and `lucide-react` icons.
+- Never communicate state by color alone, always pair status tints with explicit text labels and `lucide-react` icons.
 - Provide actionable recovery in forms (e.g., one-click `"Use suggested"` domain typo correction and explicit loading/disabled states while verifying or awaiting Turnstile tokens).

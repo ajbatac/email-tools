@@ -115,7 +115,40 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border/70 p-3 group-data-[collapsible=icon]:hidden">
+      <SidebarFooter className="gap-2.5 border-t border-sidebar-border/70 p-3 group-data-[collapsible=icon]:hidden">
+        <div className="flex flex-col items-start gap-2">
+          <a
+            href="https://ko-fi.com/N4N11N420X"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="spring-transition hover:scale-[1.02]"
+          >
+            <Image
+              src="https://storage.ko-fi.com/cdn/kofi6.png?v=6"
+              alt="Buy Me a Coffee at ko-fi.com"
+              width={143}
+              height={36}
+              unoptimized
+              className="h-9 w-auto"
+            />
+          </a>
+          <a
+            href="https://www.buymeacoffee.com/emailsig"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="spring-transition hover:scale-[1.02]"
+          >
+            <Image
+              src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png"
+              alt="Buy Me A Coffee"
+              width={217}
+              height={60}
+              unoptimized
+              className="h-10 w-auto"
+            />
+          </a>
+        </div>
+
         <a
           href="https://www.emailsig.website"
           target="_blank"

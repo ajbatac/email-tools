@@ -15,8 +15,8 @@ import {
   Loader2,
   Server,
   ShieldAlert,
-  Sparkles,
   Trash2,
+  Wand,
   XCircle,
 } from "lucide-react";
 
@@ -145,7 +145,7 @@ const AUTH_STATUS_META: Record<
 };
 
 function formatDuration(seconds: number | null): string {
-  if (seconds === null) return "—";
+  if (seconds === null) return "-";
   if (seconds < 60) return `${seconds}s`;
   const mins = Math.floor(seconds / 60);
   const rem = seconds % 60;
@@ -230,7 +230,7 @@ export function EmailHeaderAnalyzerTool() {
               <CardDescription>
                 Parsed completely in your browser for privacy. Full{" "}
                 <code className="font-mono text-xs">.eml</code> messages also
-                work — the body is ignored automatically.
+                work, and the body is ignored automatically.
               </CardDescription>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -240,7 +240,7 @@ export function EmailHeaderAnalyzerTool() {
                 size="sm"
                 onClick={() => loadSample(SAMPLE_ISSUE_HEADERS)}
               >
-                <Sparkles className="size-3.5" />
+                <Wand className="size-3.5" />
                 Slow + Auth Fail Sample
               </Button>
               <Button
@@ -620,7 +620,7 @@ export function EmailHeaderAnalyzerTool() {
                         Subject
                       </th>
                       <td className="px-4 py-3 font-medium">
-                        {analysis.metadata.subject ?? "—"}
+                        {analysis.metadata.subject ?? "-"}
                       </td>
                     </tr>
                     <tr>
@@ -628,7 +628,7 @@ export function EmailHeaderAnalyzerTool() {
                         From
                       </th>
                       <td className="px-4 py-3 font-mono text-xs break-all">
-                        {analysis.metadata.from ?? "—"}
+                        {analysis.metadata.from ?? "-"}
                       </td>
                     </tr>
                     <tr className="bg-muted/20">
@@ -637,7 +637,7 @@ export function EmailHeaderAnalyzerTool() {
                       </th>
                       <td className="px-4 py-3 font-mono text-xs break-all">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span>{analysis.metadata.returnPath ?? "—"}</span>
+                          <span>{analysis.metadata.returnPath ?? "-"}</span>
                           {analysis.metadata.returnPathMismatch && (
                             <Badge
                               variant="outline"
@@ -672,7 +672,7 @@ export function EmailHeaderAnalyzerTool() {
                         Message-ID
                       </th>
                       <td className="px-4 py-3 font-mono text-xs break-all">
-                        {analysis.metadata.messageId ?? "—"}
+                        {analysis.metadata.messageId ?? "-"}
                       </td>
                     </tr>
                     <tr>
@@ -680,7 +680,7 @@ export function EmailHeaderAnalyzerTool() {
                         X-Mailer / Client
                       </th>
                       <td className="px-4 py-3 font-mono text-xs">
-                        {analysis.metadata.mailer ?? "—"}
+                        {analysis.metadata.mailer ?? "-"}
                       </td>
                     </tr>
                     <tr className="bg-muted/20">
@@ -689,7 +689,7 @@ export function EmailHeaderAnalyzerTool() {
                       </th>
                       <td className="px-4 py-3 font-mono text-xs">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span>{analysis.metadata.originatingIp ?? "—"}</span>
+                          <span>{analysis.metadata.originatingIp ?? "-"}</span>
                           {analysis.metadata.originatingIp &&
                             geoMap[analysis.metadata.originatingIp] &&
                             !geoMap[analysis.metadata.originatingIp].isPrivate &&

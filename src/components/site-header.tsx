@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import { Wand } from "lucide-react";
 
 import {
   Breadcrumb,
@@ -76,7 +76,7 @@ export function SiteHeader() {
           rel="noreferrer"
           className="spring-transition hidden items-center gap-1.5 rounded-full bg-[#FFDD00] px-3 py-1.5 text-xs font-bold text-[#111827] shadow-xs hover:scale-[1.03] sm:inline-flex"
         >
-          <Sparkles className="size-3.5" />
+          <Wand className="size-3.5" />
           emailsig.website
         </a>
         <a

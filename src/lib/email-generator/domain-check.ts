@@ -216,7 +216,7 @@ export async function checkDomainAvailability(
       : `Domain '${domain}' is already registered in DNS/RDAP.`;
   } else if (rdap.outcome === "not_found" && !dns.hasDnsRecords) {
     status = "available";
-    reason = `Domain '${domain}' has no active DNS records and no RDAP registration — it appears available to register.`;
+    reason = `Domain '${domain}' has no active DNS records and no RDAP registration, so it appears available to register.`;
   } else {
     status = "unknown";
     reason = `No DNS records found for '${domain}', but the RDAP/WHOIS registry could not confirm availability.`;

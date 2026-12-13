@@ -11,6 +11,16 @@ const nextConfig: NextConfig = {
         hostname: "www.emailsig.website",
         pathname: "/images/**",
       },
+      {
+        protocol: "https",
+        hostname: "storage.ko-fi.com",
+        pathname: "/cdn/**",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.buymeacoffee.com",
+        pathname: "/buttons/**",
+      },
     ],
   },
   turbopack: {

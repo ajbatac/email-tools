@@ -4,7 +4,7 @@
 
 # Email Tools
 
-**An open-source Next.js workspace for email utilities and real-time address verification — deployed at [`tools.emailsig.website`](https://tools.emailsig.website).**
+**An open-source Next.js workspace for email utilities and real-time address verification, deployed at [`tools.emailsig.website`](https://tools.emailsig.website).**
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.5-black?logo=next.js)](https://nextjs.org/)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-vinext-f38020?logo=cloudflare)](https://workers.cloudflare.com/)

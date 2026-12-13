@@ -9,8 +9,8 @@ import {
   FileUp,
   Filter,
   Lock,
-  Sparkles,
   Trash2,
+  Wand,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -191,7 +191,7 @@ export function EmailExtractorTool() {
                       setLoadedFileName(null);
                     }}
                   >
-                    <Sparkles className="size-3.5" />
+                    <Wand className="size-3.5" />
                     Sample
                   </Button>
                   {rawText && (

@@ -14,9 +14,9 @@ import {
   Server,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Trash2,
   UserCheck,
+  Wand,
   XCircle,
 } from "lucide-react";
 
@@ -677,7 +677,7 @@ export function EmailValidatorTool() {
           <CardContent className="space-y-3">
             {result.suggestion && (
               <Alert>
-                <Sparkles className="size-4" />
+                <Wand className="size-4" />
                 <AlertTitle>Possible domain typo detected</AlertTitle>
                 <AlertDescription className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <span>

@@ -14,8 +14,8 @@ import {
   Paperclip,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   Trash2,
+  Wand,
 } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -439,7 +439,7 @@ export function TempMailTool() {
                   {sendingTest ? (
                     <Loader2 className="size-3.5 animate-spin" />
                   ) : (
-                    <Sparkles className="size-3.5" />
+                    <Wand className="size-3.5" />
                   )}
                   Send Sample OTP Email
                 </Button>

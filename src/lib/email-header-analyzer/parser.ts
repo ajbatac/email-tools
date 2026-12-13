@@ -419,7 +419,7 @@ export function analyzeEmailHeaders(rawInput: string): HeaderAnalysisResult {
   if (replyToAddress && fromAddress && replyToAddress !== fromAddress) {
     if (replyToDomain && fromDomain && replyToDomain !== fromDomain) {
       replyToMismatch = true;
-      replyToMismatchReason = `Reply-To domain (@${replyToDomain}) differs from From domain (@${fromDomain}) — common spoofing/BEC red flag.`;
+      replyToMismatchReason = `Reply-To domain (@${replyToDomain}) differs from From domain (@${fromDomain}), a common spoofing/BEC red flag.`;
     } else {
       replyToMismatch = true;
       replyToMismatchReason = `Reply-To address (${replyToAddress}) differs from From address (${fromAddress}).`;

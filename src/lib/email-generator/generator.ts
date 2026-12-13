@@ -424,7 +424,7 @@ export function buildNamingPolicyMarkdown(
     .join("\n");
 
   return [
-    `# ${brandLabel} — Team Email Naming Convention Policy`,
+    `# ${brandLabel}, Team Email Naming Convention Policy`,
     "",
     `- **Primary Domain**: \`${groups.domain}\``,
     `- **Selected Role Focus**: ${roleLabel}`,
@@ -432,7 +432,7 @@ export function buildNamingPolicyMarkdown(
     "",
     "## Policy Rules",
     "1. Always use lowercase ASCII characters (`a-z`, `0-9`, `.`, `-`); strip diacritics/accents.",
-    "2. Never assign shared role prefixes (`support@`, `billing@`, `sales@`, `hello@`) as primary personal mailboxes — route them as shared aliases or groups.",
+    "2. Never assign shared role prefixes (`support@`, `billing@`, `sales@`, `hello@`) as primary personal mailboxes, route them as shared aliases or groups.",
     "3. Reserve `+tag` subaddressing (e.g., `alex+billing@...`) for vendor signups and filtering.",
     "4. Deactivate individual mailboxes upon offboarding and forward only when required.",
     "",

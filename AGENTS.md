@@ -26,7 +26,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - **UI Primitives (`shadcn/ui` `base-nova`)**:
   - Components live in `src/components/ui/` and use `@base-ui/react` primitives. Prefer Base UI's `render` prop (e.g., `render={<Link href="..." />}`) instead of Radix `asChild`.
   - Class merging uses `import { cn } from "cn"`.
-  - React 19 ESLint (`react-hooks/set-state-in-effect`) disallows synchronous `setState` inside `useEffect` — use `useSyncExternalStore` for browser subscriptions (see `src/hooks/use-mobile.ts`).
+  - React 19 ESLint (`react-hooks/set-state-in-effect`) disallows synchronous `setState` inside `useEffect`, use `useSyncExternalStore` for browser subscriptions (see `src/hooks/use-mobile.ts`).
 - **App Shell & Navigation**:
   - Root shell lives in `src/components/app-shell.tsx` (`TooltipProvider` → `SidebarProvider` → `AppSidebar` + `SidebarInset` with `SiteHeader`, content area, and `SiteFooter`).
   - Individual tool headers use the shared `ToolHero` component (`src/components/tool-hero.tsx`) styled with `Inter` and the `EMAILSIG.WEBSITE` palette (`#10B981`, `#7C3AED`, `#FFDD00`, `#111827`).
