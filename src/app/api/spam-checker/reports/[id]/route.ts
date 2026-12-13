@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import {
+  buildRateLimitHeaders,
   checkIpRateLimit,
   extractClientIp,
 } from "@/lib/email-validator/rate-limit";
@@ -10,20 +11,41 @@ import { getReport, saveReport } from "@/lib/spam-checker/store";
 const MAX_RAW_EMAIL_BYTES = 512 * 1024; // 512 KB
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  const clientIp = extractClientIp(request.headers);
+  const rateLimit = checkIpRateLimit(`spam-report-read:${clientIp}`, {
+    limit: 60,
+  });
+  const rateHeaders = buildRateLimitHeaders(rateLimit);
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        error: `Rate limit exceeded. Please wait ${rateLimit.retryAfterSeconds}s before polling again.`,
+      },
+      {
+        status: 429,
+        headers: {
+          ...rateHeaders,
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+        },
+      },
+    );
+  }
+
   const { id } = await context.params;
   const report = await getReport(id);
 
   if (!report) {
     return NextResponse.json(
       { error: "Deliverability report not found or expired (7-day retention)." },
-      { status: 404 },
+      { status: 404, headers: rateHeaders },
     );
   }
 
-  return NextResponse.json(report);
+  return NextResponse.json(report, { headers: rateHeaders });
 }
 
 export async function POST(

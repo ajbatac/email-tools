@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 
 import {
+  buildRateLimitHeaders,
+  checkIpRateLimit,
+  extractClientIp,
+} from "@/lib/email-validator/rate-limit";
+import {
   buildSanitizedMessageFromRaw,
   extractLocalPartFromAddress,
 } from "@/lib/temp-mail/ingest";
@@ -30,8 +35,32 @@ function verifyWebhookAuth(request: Request): boolean {
 }
 
 export async function POST(request: Request) {
+  const clientIp = extractClientIp(request.headers);
+  const rateLimit = checkIpRateLimit(`temp-mail-inbound:${clientIp}`, {
+    limit: 30,
+  });
+  const rateHeaders = buildRateLimitHeaders(rateLimit);
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        error: `Rate limit exceeded. Please wait ${rateLimit.retryAfterSeconds}s.`,
+      },
+      {
+        status: 429,
+        headers: {
+          ...rateHeaders,
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+        },
+      },
+    );
+  }
+
   if (!verifyWebhookAuth(request)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401, headers: rateHeaders },
+    );
   }
 
   const contentType = (request.headers.get("content-type") ?? "").toLowerCase();

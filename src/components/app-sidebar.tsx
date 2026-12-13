@@ -40,7 +40,7 @@ function SidebarNavList({ pathname }: { pathname: string }) {
               className={cn(
                 "spring-transition h-11 rounded-xl px-2.5",
                 isActive
-                  ? "bg-gradient-to-r from-[#10B981]/15 to-[#7C3AED]/15 font-semibold text-foreground ring-1 ring-[#10B981]/40"
+                  ? "bg-gradient-to-r from-primary/15 to-chart-2/15 font-semibold text-foreground ring-1 ring-primary/45"
                   : "hover:bg-muted/80",
               )}
               render={<Link href={item.href} />}
@@ -77,7 +77,7 @@ function SidebarResourcesList({ pathname }: { pathname: string }) {
               className={cn(
                 "spring-transition h-10 rounded-xl px-2.5",
                 isActive
-                  ? "bg-gradient-to-r from-[#10B981]/15 to-[#7C3AED]/15 font-semibold text-foreground ring-1 ring-[#10B981]/40"
+                  ? "bg-gradient-to-r from-primary/15 to-chart-2/15 font-semibold text-foreground ring-1 ring-primary/45"
                   : "hover:bg-muted/80",
               )}
               render={<Link href={item.href} />}
@@ -121,21 +121,19 @@ export function AppSidebar() {
               className="h-auto rounded-2xl py-2 group-data-[collapsible=icon]:h-8! group-data-[collapsible=icon]:py-0!"
               render={<Link href="/" />}
             >
-              <div className="flex aspect-square size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#10B981]/20 to-[#7C3AED]/20 ring-1 ring-[#10B981]/30 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:rounded-lg!">
-                <Image
-                  src={BRAND_LOGO_URL}
-                  alt="Email Tools logo"
-                  width={56}
-                  height={56}
-                  unoptimized
-                  className="size-12 object-contain group-data-[collapsible=icon]:size-6!"
-                />
-              </div>
+              <Image
+                src={BRAND_LOGO_URL}
+                alt="Email Tools logo"
+                width={52}
+                height={52}
+                unoptimized
+                className="size-13 shrink-0 object-contain group-data-[collapsible=icon]:size-7!"
+              />
               <div className="grid flex-1 text-left leading-tight">
                 <span className="truncate text-base font-extrabold tracking-tight">
                   Email Tools
                 </span>
-                <span className="truncate text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                <span className="truncate text-xs font-medium text-primary">
                   by emailsig.website
                 </span>
               </div>
@@ -206,10 +204,10 @@ export function AppSidebar() {
           href="https://www.emailsig.website"
           target="_blank"
           rel="noreferrer"
-          className="spring-transition flex items-center justify-between rounded-xl bg-gradient-to-r from-[#10B981] to-[#7C3AED] px-3 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95"
+          className="spring-transition flex items-center justify-between rounded-xl bg-gradient-to-r from-primary to-chart-2 px-3 py-2 text-xs font-bold text-primary-foreground shadow-sm hover:opacity-95"
         >
           <span>emailsig.website</span>
-          <span className="rounded-md bg-[#FFDD00] px-1.5 py-0.5 text-[10px] font-extrabold text-[#111827]">
+          <span className="rounded-md bg-background/90 px-1.5 py-0.5 text-[10px] font-extrabold text-foreground">
             HOME
           </span>
         </a>

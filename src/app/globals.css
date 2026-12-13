@@ -150,3 +150,32 @@
   transition-duration: 350ms;
   transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
+
+/* Basic preset effect-removal contract */
+html[data-basic-theme],
+html[data-basic-theme] *,
+html[data-basic-theme] *::before,
+html[data-basic-theme] *::after {
+  border-radius: 0 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+html[data-basic-theme] body,
+html[data-basic-theme] body * {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+
+html[data-basic-theme] main a:not([role="button"]):not([class*="bg-"]) {
+  color: #0645ad !important;
+  text-decoration: underline !important;
+}
+
+html[data-basic-theme] main a:not([role="button"]):not([class*="bg-"]):visited {
+  color: #551a8b !important;
+}

@@ -3,6 +3,8 @@ import { ArrowUpRight } from "lucide-react";
 import { cn } from "cn";
 
 import { Badge } from "@/components/ui/badge";
+import { ColorThemeSelector } from "@/components/ui/color-theme-selector";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { NAV_ITEMS } from "@/config/navigation";
 
 const TOOL_ITEMS = NAV_ITEMS.filter((item) => item.href !== "/");
@@ -21,25 +23,25 @@ const BENTO_SPANS: Record<string, string> = {
 export default function MainPage() {
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10">
-      {/* Double-bezel vibrant emerald-to-violet hero */}
-      <div className="rounded-[2rem] bg-gradient-to-br from-[#10B981]/20 via-[#7C3AED]/20 to-[#FFDD00]/25 p-2 shadow-[0_24px_60px_-24px_rgba(124,58,237,0.35)] ring-1 ring-black/5 dark:ring-white/10">
-        <div className="relative overflow-hidden rounded-[calc(2rem-0.5rem)] bg-gradient-to-br from-[#065F46] via-[#047857] to-[#5B21B6] p-7 text-white sm:p-10 lg:p-12">
+      {/* Double-bezel theme-reactive hero */}
+      <div className="rounded-[2rem] bg-gradient-to-br from-primary/25 via-chart-2/25 to-accent/30 p-2 shadow-xl ring-1 ring-border/70">
+        <div className="relative overflow-hidden rounded-[calc(2rem-0.5rem)] bg-primary p-7 text-primary-foreground sm:p-10 lg:p-12">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-16 size-80 rounded-full bg-[#FFDD00]/20 blur-3xl"
+            className="pointer-events-none absolute -top-24 -right-16 size-80 rounded-full bg-chart-2/35 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-1/3 size-72 rounded-full bg-[#10B981]/30 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 left-1/3 size-72 rounded-full bg-accent/35 blur-3xl"
           />
 
           <div className="relative grid items-center gap-10 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-7">
-              <h1 className="text-4xl leading-[1.02] font-black tracking-[-0.04em] text-white sm:text-6xl lg:text-[4.5rem]">
+              <h1 className="text-4xl leading-[1.02] font-black tracking-[-0.04em] sm:text-6xl lg:text-[4.5rem]">
                 Email tools built to ship &amp; land.
               </h1>
 
-              <p className="max-w-xl text-base leading-relaxed text-emerald-50/90 sm:text-lg">
+              <p className="max-w-xl text-base leading-relaxed opacity-90 sm:text-lg">
                 Verify addresses before they bounce, audit spam &amp; DMARC
                 scores, spin up 30-minute OTP burner inboxes, and extract clean
                 lead lists in seconds.
@@ -48,20 +50,20 @@ export default function MainPage() {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href="/email-validator"
-                  className="spring-transition group inline-flex items-center gap-3 rounded-full bg-[#FFDD00] py-2 pr-2 pl-6 text-sm font-extrabold text-[#111827] shadow-lg hover:scale-[1.02] active:scale-[0.98]"
+                  className="spring-transition group inline-flex items-center gap-3 rounded-full bg-background py-2 pr-2 pl-6 text-sm font-extrabold text-foreground shadow-lg hover:scale-[1.02] active:scale-[0.98]"
                 >
                   <span>Validate an Email</span>
-                  <span className="spring-transition flex size-9 items-center justify-center rounded-full bg-[#111827] text-[#FFDD00] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <span className="spring-transition flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                     <ArrowUpRight className="size-4" />
                   </span>
                 </Link>
 
                 <Link
                   href="/spam-checker"
-                  className="spring-transition group inline-flex items-center gap-3 rounded-full bg-[#111827]/90 py-2 pr-2 pl-6 text-sm font-bold text-white ring-1 ring-white/20 hover:bg-[#111827] active:scale-[0.98]"
+                  className="spring-transition group inline-flex items-center gap-3 rounded-full bg-card/90 py-2 pr-2 pl-6 text-sm font-bold text-foreground ring-1 ring-border hover:bg-card active:scale-[0.98]"
                 >
                   <span>Check Spam Score</span>
-                  <span className="spring-transition flex size-9 items-center justify-center rounded-full bg-[#7C3AED] text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <span className="spring-transition flex size-9 items-center justify-center rounded-full bg-accent text-accent-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                     <ArrowUpRight className="size-4" />
                   </span>
                 </Link>
@@ -76,7 +78,7 @@ export default function MainPage() {
                   href={tool.href}
                   title={tool.title}
                   className={cn(
-                    "spring-transition group flex flex-col items-center justify-center gap-2 rounded-2xl bg-white/10 p-4 text-center ring-1 ring-white/20 hover:-translate-y-1.5 hover:bg-white/20",
+                    "spring-transition group flex flex-col items-center justify-center gap-2 rounded-2xl bg-background/85 p-4 text-center text-foreground ring-1 ring-border/70 backdrop-blur-xs hover:-translate-y-1.5 hover:bg-background",
                     index % 2 === 1 && "sm:translate-y-2",
                   )}
                 >
@@ -88,7 +90,7 @@ export default function MainPage() {
                   >
                     <tool.icon className="size-7 sm:size-8" strokeWidth={2.2} />
                   </div>
-                  <span className="line-clamp-1 text-xs font-bold text-white">
+                  <span className="line-clamp-1 text-xs font-bold text-foreground">
                     {tool.title}
                   </span>
                 </Link>
@@ -100,13 +102,19 @@ export default function MainPage() {
 
       {/* Asymmetric Bento Tool Grid */}
       <div className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            Pick a Tool &amp; Jump Right In
-          </h2>
-          <span className="text-xs font-bold tracking-wider uppercase text-muted-foreground">
-            8 Free Utilities · Zero Signup
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+              Pick a Tool &amp; Jump Right In
+            </h2>
+            <span className="text-xs font-bold tracking-wider uppercase text-muted-foreground">
+              8 Free Utilities · Zero Signup
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <ColorThemeSelector />
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
@@ -115,7 +123,7 @@ export default function MainPage() {
               key={tool.href}
               href={tool.href}
               className={cn(
-                "spring-transition group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 shadow-[0_12px_32px_-18px_rgba(17,24,39,0.16)] hover:-translate-y-1 hover:border-[#10B981]/50 hover:shadow-[0_24px_48px_-16px_rgba(16,185,129,0.25)]",
+                "spring-transition group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 shadow-sm hover:-translate-y-1 hover:border-primary/60 hover:shadow-md",
                 BENTO_SPANS[tool.href] ?? "md:col-span-4",
               )}
             >
@@ -156,7 +164,7 @@ export default function MainPage() {
                 </span>
                 <span className="spring-transition inline-flex items-center gap-2 text-sm font-bold text-foreground">
                   <span>Open</span>
-                  <span className="spring-transition flex size-8 items-center justify-center rounded-full bg-muted text-foreground group-hover:bg-[#10B981] group-hover:text-[#052E16]">
+                  <span className="spring-transition flex size-8 items-center justify-center rounded-full bg-muted text-foreground group-hover:bg-primary group-hover:text-primary-foreground">
                     <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </span>

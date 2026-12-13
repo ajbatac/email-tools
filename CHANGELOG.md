@@ -1,0 +1,96 @@
+# Internal Engineering Changelog
+
+> Internal technical release ledger for maintainers and contributors.
+> For the public, non-technical release log without file paths or implementation details, see `/changelog`, `/changelog/rss`, and `/rss.xml`.
+
+---
+
+## [0.2.0] - 2026-12-13
+
+### Theme System, Light Mode Palettes & Base UI Fixes
+
+- Added the 21-preset color theme engine across both light and dark modes (`catppuccin` through `basic`, plus stylesheet default `null`):
+  - `src/config/themes.ts`: Defines `COLOR_THEMES`, `MANAGED_CSS_PROPERTIES`, `getColorThemeById()`, `getVarsForMode()`, and `buildThemeCssPropertyMap()`.
+  - `src/lib/colorTheme.ts`: Writes 31 inline HSL CSS custom properties to `document.documentElement.style`, persists selection to `localStorage` under `"color-theme"`, toggles `data-basic-theme="true"` for unstyled mode (`basic`), and runs a `MutationObserver` watching `class` changes on `<html>`:
+
+```ts
+const vars = getVarsForMode(theme, isDarkModeActive());
+const propMap = buildThemeCssPropertyMap(vars);
+for (const prop of MANAGED_CSS_PROPERTIES) {
+  root.style.setProperty(prop, propMap[prop]);
+}
+```
+
+  - `src/hooks/useColorTheme.ts`, `src/components/theme-provider.tsx`, `src/components/ui/theme-toggle.tsx`, and `src/components/ui/color-theme-selector.tsx`: Reactive client subscription via `useSyncExternalStore`, Light/Dark toggle, and swatch dropdown in `src/components/site-header.tsx`.
+  - Fixed Base UI `MenuGroupContext is missing` runtime crash in `src/components/ui/color-theme-selector.tsx` by wrapping `DropdownMenuLabel`, `DropdownMenuSeparator`, and items inside `<DropdownMenuGroup>`.
+  - Updated `src/app/globals.css`, `src/app/page.tsx`, `src/components/app-shell.tsx`, `src/components/app-sidebar.tsx`, `src/components/site-footer.tsx`, `src/components/site-header.tsx`, `src/components/tool-hero.tsx`, and `src/app/layout.tsx` to derive surfaces from semantic theme tokens (`bg-primary`, `bg-card`, `text-foreground`, `bg-muted`, `border-border`) so presets render distinctly in light mode too.
+- Cleaned up `src/components/app-sidebar.tsx` header branding by removing any circular background wrapper around the sidebar logo (`BRAND_LOGO_URL`).
+
+### Custom 404 Bounce Page
+
+- Added `src/app/not-found.tsx` styled around an oversized `SMTP 550 · HTTP 404` bounce metaphor with `MailX`, `Plane`, quick rescue tool cards (`RESCUE_TOOLS`), and a prominent `Back to home` link to `/`, setting `robots: { index: false, follow: false }`.
+
+### Security Hardening: Cross-Endpoint IP Rate Limiting & CSP
+
+- Extended IP rate limiting from `src/lib/email-validator/rate-limit.ts` (`extractClientIp`, `checkIpRateLimit`, `buildRateLimitHeaders`) to all interactive API routes so every endpoint returns HTTP `429` with `X-RateLimit-*` and `Retry-After` headers when exceeded:
+  - `src/app/api/email-validator/route.ts` (`validator:...`)
+  - `src/app/api/email-validator/batch/route.ts`
+  - `src/app/api/email-generator/domain/route.ts`
+  - `src/app/api/email-header-analyzer/geoip/route.ts`
+  - `src/app/api/spam-checker/seed/route.ts` (`spam-seed:${clientIp}`)
+  - `src/app/api/spam-checker/inbound/route.ts` (`spam-inbound:${clientIp}`, limit `30`)
+  - `src/app/api/spam-checker/reports/[id]/route.ts`
+  - `src/app/api/temp-mail/inbox/route.ts` (`temp-mail-create:${clientIp}`)
+  - `src/app/api/temp-mail/inbox/[id]/route.ts`
+  - `src/app/api/temp-mail/inbound/route.ts`
+- Hardened response headers in `next.config.ts` (`SECURITY_HEADERS` applied to `"/(.*)"`):
+
+```ts
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://www.emailsig.website https://storage.ko-fi.com https://cdn.buymeacoffee.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://challenges.cloudflare.com",
+  "frame-src 'self' https://challenges.cloudflare.com",
+].join("; ");
+```
+
+  - Paired with `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Strict-Transport-Security`, and `Link: </llms.txt>; rel="describedby"`.
+
+### AI Discovery (`llms.txt`), Public Changelog & RSS Feeds
+
+- Added [`llmstxt.org`](https://llmstxt.org/) v2.1 support:
+  - `src/lib/llms-txt.ts`: Exports `buildLlmsTxt(baseUrl, parentSiteUrl)` with H1 title, blockquote summary, `Base URL: .../`, preamble H3 subheadings, and H2 link sections (`## Tools`, `## Documentation & Reference`, `## REST APIs`, `## External Resources`, `## Optional`).
+  - `src/app/llms.txt/route.ts`: Serves `GET /llms.txt` as `text/plain; charset=utf-8` with 1h/24h cache headers.
+  - `src/lib/__tests__/llms-txt.test.ts`: Tests v2.1 headings, links, URL normalization, and zero em-dashes (`package.json` `test` script updated).
+- Added public Changelog & RSS 2.0 endpoints:
+  - `src/lib/changelog.ts`: Stores append-only `CHANGELOG_RELEASES` and `buildChangelogRssXml(baseUrl, selfPath)` rendering full un-truncated bulleted HTML inside `<description>`.
+  - `src/app/changelog/page.tsx`: Displays public release notes (omitting file paths and code symbols for security) plus the `#FFDD00` `"Subscribe to this feed"` badge linking to `/changelog/rss`.
+  - `src/app/changelog/rss/route.ts` and `src/app/rss.xml/route.ts`: Both serve validated `application/rss+xml; charset=utf-8` feeds.
+- Incremented `package.json` `"version"` to `"0.2.0"`, added clickable `v0.2.0` and `Changelog` links alongside `llms.txt` in `src/components/site-footer.tsx`, and added `/changelog`, `/changelog/rss`, `/rss.xml`, and `/llms.txt` to `src/app/sitemap.ts` and `src/app/robots.ts`.
+
+---
+
+## [0.1.0] - 2026-12-13
+
+### Initial 8-Tool Suite & Platform Architecture
+
+- **Framework & Cloudflare Deployment (`fa72b88`, `db8e718`, `9dac494`)**:
+  - Scaffolded Next.js `16.5.1` (`cacheComponents: true`, `partialPrefetching: true`, `reactCompiler: true`), React `19.3.1`, Tailwind CSS v4, `shadcn/ui` (`base-nova`), and Cloudflare Workers via `vinext` (`vite.config.ts`, `cloudflare.config.ts`, `src/lib/site-config.ts`).
+- **8 Email Utilities Built & Tested**:
+  1. **Email Validator** (`src/lib/email-validator/{syntax,dns,disposable-and-role,smtp,verify,cache,rate-limit,turnstile}.ts`, `src/app/email-validator/page.tsx`, `src/app/api/email-validator/{route,batch/route}.ts`): RFC checks, typo hints, MX lookup, disposable/role flagging, optional `SMTP_PROBE_URL` handshake, Turnstile gate, 24h cache, and 150-email batch mode.
+  2. **Spam & Deliverability Checker** (`src/lib/spam-checker/*.ts`, `src/app/spam-checker/**`, `workers/email-routing-inbound.ts`, `docker/spamassassin/`): Seed addresses, SPF/DKIM/DMARC/PTR audits, DNSBL checks, content hygiene, SpamAssassin scoring, and 7-day KV-backed report URLs (`SPAM_REPORTS_KV`).
+  3. **Business Email Name Generator** (`src/lib/email-generator/*.ts`, `src/app/api/email-generator/domain/route.ts`): Pattern categorization + 15-min cached DNS/RDAP domain checks + Markdown/CSV export.
+  4. **Temporary Disposable Email** (`src/lib/temp-mail/*.ts`, `src/app/api/temp-mail/**`): 30-min burner inbox (`TEMP_MAIL_KV` or Upstash Redis), HTML/pixel sanitization, attachment blocking, and 4-8 digit OTP extraction.
+  5. **Email Permutator** (`src/lib/email-permutator/permutator.ts`, `src/components/email-permutator-tool.tsx`): 34+ B2B patterns (47+ with middle initial) across up to 3 domains + `sessionStorage` handoff to `/email-validator?batch=permutator`.
+  6. **Mailto Link Generator** (`src/lib/mailto/builder.ts`, `src/components/mailto-generator-tool.tsx`): RFC 6068 percent-encoding (`%20`, `%0D%0A`), escaped `<a>` snippets, and inline-CSS button builder.
+  7. **Email Extractor** (`src/lib/email-extractor/extractor.ts`, `src/components/email-extractor-tool.tsx`): Browser-only `FileReader` parsing, asset filtering, dedup/sort, domain filters, and CSV/delimiter exports.
+  8. **Email Header Analyzer** (`src/lib/email-header-analyzer/{parser,geoip}.ts`, `src/app/api/email-header-analyzer/geoip/route.ts`): Unfolded RFC 5322 parsing, hop latency chain, SPF/DKIM/DMARC/ARC table, mismatch alerts, and 24h cached batch GeoIP/ASN lookup.
+- **Navigation, Documentation, Legal, Meta & Polish (`c2d5005`, `b44f426`, `c2339f6`, `f490544`, `91e3337`, `e3a10e2`, `bb4e06c`)**:
+  - Registered unified tool metadata in `src/config/navigation.ts`, added Ko-fi / Buy Me a Coffee sidebar CTAs (`src/components/app-sidebar.tsx`), added `/docs` (`src/app/docs/page.tsx`), `/faq` (`src/app/faq/page.tsx`, `src/components/faq-accordion.tsx`), 6 static legal pages (`src/components/legal-page-shell.tsx`), `BackToTop` (`src/components/back-to-top.tsx`, `src/hooks/use-scroll-threshold.ts`), `GitHubIcon` (`src/components/icons/github-icon.tsx`), and parent branding/favicon/manifest (`src/app/manifest.ts`, `src/app/layout.tsx`).

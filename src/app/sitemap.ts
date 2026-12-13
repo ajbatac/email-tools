@@ -60,6 +60,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${CANONICAL_URL}/changelog`,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
+      url: `${CANONICAL_URL}/changelog/rss`,
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
+    {
+      url: `${CANONICAL_URL}/rss.xml`,
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
+    {
+      url: `${CANONICAL_URL}/llms.txt`,
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
+    {
       url: `${CANONICAL_URL}/terms`,
       changeFrequency: "monthly",
       priority: 0.4,

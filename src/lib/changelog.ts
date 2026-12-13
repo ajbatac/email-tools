@@ -1,0 +1,160 @@
+export interface ChangelogSection {
+  heading: "New Features" | "Improvements" | "Security & Fixes";
+  items: string[];
+}
+
+export interface ChangelogRelease {
+  version: string;
+  date: string;
+  isoDate: string;
+  title: string;
+  sections: ChangelogSection[];
+}
+
+const DEFAULT_SITE_URL = "https://tools.emailsig.website";
+
+/**
+ * Append-only public release history shown on /changelog and /changelog/rss.
+ * Keep entries non-technical: omit internal file paths, filenames, and symbol names.
+ */
+export const CHANGELOG_RELEASES: ChangelogRelease[] = [
+  {
+    version: "0.2.0",
+    date: "December 13, 2026",
+    isoDate: "2026-12-13T15:13:00Z",
+    title: "21 Color Themes, Stricter Security Headers, Rate Limits & Public Discovery",
+    sections: [
+      {
+        heading: "New Features",
+        items: [
+          "Added 21 selectable color theme presets in the top bar, giving users full visual customization across both light and dark modes.",
+          "Added a custom bounce-themed 404 error page with direct navigation links back to home and popular email tools.",
+          "Added this public Changelog page along with full-text RSS feeds so users and subscribers can track every update.",
+          "Published a structured AI assistant discovery guide linked directly from the site footer.",
+          "Added an accessible Back to Top button that stands out clearly against light, dark, and colorful themes.",
+        ],
+      },
+      {
+        heading: "Improvements",
+        items: [
+          "Redesigned light-mode theme palettes so surfaces, borders, sidebars, and accent highlights adapt vividly when switching presets.",
+          "Removed the decorative circular backdrop behind the sidebar brand logo for a cleaner, crisper header lockup.",
+          "Expanded Documentation, Frequently Asked Questions, social preview metadata, and static legal pages.",
+        ],
+      },
+      {
+        heading: "Security & Fixes",
+        items: [
+          "Added consistent per-visitor request rate limiting across all interactive lookup, inbox, and diagnostic services.",
+          "Enabled Content Security Policy and hardened HTTP security headers sitewide to block unauthorized scripts, object embeds, and framing.",
+          "Fixed a runtime dropdown menu grouping issue in the theme selector so opening the palette switcher always works reliably.",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.1.0",
+    date: "December 13, 2026",
+    isoDate: "2026-12-13T12:00:00Z",
+    title: "Initial Launch of the 8-Tool Email Toolkit",
+    sections: [
+      {
+        heading: "New Features",
+        items: [
+          "Launched Email Validator for real-time syntax, domain typo, mail server, disposable provider, role account, and batch verification checks.",
+          "Launched Spam & Deliverability Checker with temporary seed addresses, authentication audits, blacklist checks, content hygiene scoring, and 7-day shareable reports.",
+          "Launched Business Email Name Generator with executive, team alias, and creative suggestions plus live domain availability checks.",
+          "Launched Temporary Disposable Email providing instant 30-minute privacy inboxes with script/tracker stripping and automatic OTP code extraction.",
+          "Launched Email Permutator generating 30+ corporate patterns across up to three domains with one-click batch validation handoff.",
+          "Launched Mailto Link Generator with safe percent-encoding, HTML tags, live mail client testing, and styled email button previews.",
+          "Launched Email Extractor to harvest, deduplicate, sort, and domain-filter addresses directly inside your browser from pasted text or dropped files.",
+          "Launched Email Header Analyzer with step-by-step delivery timelines, latency bottleneck highlights, authentication summaries, and GeoIP server lookups.",
+        ],
+      },
+      {
+        heading: "Improvements",
+        items: [
+          "Built a cohesive workspace with a collapsible navigation sidebar, vibrant tool heroes, interactive homepage playground, and footer resources.",
+          "Included quick-support links alongside clear privacy-first processing boundaries across every tool.",
+        ],
+      },
+    ],
+  },
+];
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+/**
+ * Formats the exact bulleted HTML body matching /changelog for RSS <description>
+ * so subscribers receive the complete release notes without truncation.
+ */
+export function buildReleaseDescriptionHtml(release: ChangelogRelease): string {
+  const blocks: string[] = [
+    `<p><strong>Version ${escapeXml(release.version)} - ${escapeXml(release.date)}: ${escapeXml(release.title)}</strong></p>`,
+  ];
+
+  for (const section of release.sections) {
+    blocks.push(`<p><strong>${escapeXml(section.heading)}</strong></p>`);
+    blocks.push("<ul>");
+    for (const item of section.items) {
+      blocks.push(`<li>${escapeXml(item)}</li>`);
+    }
+    blocks.push("</ul>");
+  }
+
+  return blocks.join("");
+}
+
+/**
+ * Generates a validated RSS 2.0 XML document for /changelog/rss and /rss.xml.
+ */
+export function buildChangelogRssXml(
+  baseUrl: string = DEFAULT_SITE_URL,
+  selfPath: "/changelog/rss" | "/rss.xml" = "/changelog/rss",
+): string {
+  const normalizedBase = baseUrl.trim().replace(/\/+$/, "");
+  const channelLink = `${normalizedBase}/changelog`;
+  const selfUrl = `${normalizedBase}${selfPath}`;
+  const latestPubDate = new Date(
+    CHANGELOG_RELEASES[0]?.isoDate ?? "2026-12-13T15:13:00Z",
+  ).toUTCString();
+
+  const itemsXml = CHANGELOG_RELEASES.map((release) => {
+    const itemUrl = `${channelLink}#v${release.version}`;
+    const pubDate = new Date(release.isoDate).toUTCString();
+    const descriptionHtml = buildReleaseDescriptionHtml(release);
+
+    return [
+      "    <item>",
+      `      <title>${escapeXml(`v${release.version} - ${release.title}`)}</title>`,
+      `      <link>${escapeXml(itemUrl)}</link>`,
+      `      <guid isPermaLink="true">${escapeXml(itemUrl)}</guid>`,
+      `      <pubDate>${escapeXml(pubDate)}</pubDate>`,
+      `      <description>${escapeXml(descriptionHtml)}</description>`,
+      "    </item>",
+    ].join("\n");
+  }).join("\n");
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    "  <channel>",
+    "    <title>Email Tools Changelog</title>",
+    `    <link>${escapeXml(channelLink)}</link>`,
+    `    <description>${escapeXml("Release notes, new features, improvements, and security updates for Email Tools by emailsig.website.")}</description>`,
+    "    <language>en-us</language>",
+    `    <lastBuildDate>${escapeXml(latestPubDate)}</lastBuildDate>`,
+    `    <atom:link href="${escapeXml(selfUrl)}" rel="self" type="application/rss+xml" />`,
+    itemsXml,
+    "  </channel>",
+    "</rss>",
+    "",
+  ].join("\n");
+}

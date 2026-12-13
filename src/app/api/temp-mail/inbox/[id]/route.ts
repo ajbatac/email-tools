@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import {
+  buildRateLimitHeaders,
   checkIpRateLimit,
   extractClientIp,
 } from "@/lib/email-validator/rate-limit";
@@ -14,29 +15,71 @@ import {
 const MAX_TEST_EMAIL_BYTES = 256 * 1024;
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  const clientIp = extractClientIp(request.headers);
+  const rateLimit = checkIpRateLimit(`temp-mail-read:${clientIp}`, {
+    limit: 60,
+  });
+  const rateHeaders = buildRateLimitHeaders(rateLimit);
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        error: `Rate limit exceeded. Please wait ${rateLimit.retryAfterSeconds}s before polling again.`,
+      },
+      {
+        status: 429,
+        headers: {
+          ...rateHeaders,
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+        },
+      },
+    );
+  }
+
   const { id } = await context.params;
   const inbox = await getTempInbox(id);
 
   if (!inbox) {
     return NextResponse.json(
       { error: "Temporary inbox expired or purged." },
-      { status: 404 },
+      { status: 404, headers: rateHeaders },
     );
   }
 
-  return NextResponse.json(inbox);
+  return NextResponse.json(inbox, { headers: rateHeaders });
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  const clientIp = extractClientIp(request.headers);
+  const rateLimit = checkIpRateLimit(`temp-mail-delete:${clientIp}`, {
+    limit: 30,
+  });
+  const rateHeaders = buildRateLimitHeaders(rateLimit);
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        error: `Rate limit exceeded. Please wait ${rateLimit.retryAfterSeconds}s.`,
+      },
+      {
+        status: 429,
+        headers: {
+          ...rateHeaders,
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+        },
+      },
+    );
+  }
+
   const { id } = await context.params;
   await deleteTempInbox(id);
-  return NextResponse.json({ ok: true, purged: true });
+  return NextResponse.json({ ok: true, purged: true }, { headers: rateHeaders });
 }
 
 export async function POST(

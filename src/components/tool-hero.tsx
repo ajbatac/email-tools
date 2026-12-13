@@ -21,10 +21,10 @@ export function ToolHero({
   extra,
 }: ToolHeroProps) {
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-card p-6 shadow-[0_20px_50px_-20px_rgba(16,185,129,0.22)] sm:p-8">
+    <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-card p-6 shadow-sm sm:p-8">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-gradient-to-br from-[#10B981]/15 via-[#7C3AED]/15 to-[#FFDD00]/15 blur-2xl"
+        className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-gradient-to-br from-primary/20 via-chart-2/20 to-accent/20 blur-2xl"
       />
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -43,7 +43,7 @@ export function ToolHero({
                 {title}
               </h1>
               {badgeText && (
-                <Badge className="bg-[#FFDD00] px-2.5 py-0.5 text-xs font-bold text-[#111827]">
+                <Badge className="bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">
                   {badgeText}
                 </Badge>
               )}

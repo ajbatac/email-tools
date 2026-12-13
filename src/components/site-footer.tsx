@@ -10,7 +10,7 @@ export function SiteFooter() {
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-2.5 lg:col-span-2">
             <p className="flex items-center gap-2 text-sm font-extrabold text-foreground">
-              <span className="inline-block size-2.5 rounded-full bg-gradient-to-r from-[#10B981] to-[#7C3AED]" />
+              <span className="inline-block size-2.5 rounded-full bg-gradient-to-r from-primary to-chart-2" />
               Email Tools
             </p>
             <p className="max-w-md leading-relaxed">
@@ -25,7 +25,14 @@ export function SiteFooter() {
                 className="underline-offset-4 hover:underline"
               >
                 tools.emailsig.website
-              </a>
+              </a>{" "}
+              ·{" "}
+              <Link
+                href="/changelog"
+                className="font-mono font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                v0.2.0
+              </Link>
             </p>
           </div>
 
@@ -44,6 +51,22 @@ export function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/changelog"
+                  className="font-medium underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  Changelog
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="/llms.txt"
+                  className="font-medium underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  llms.txt
+                </a>
+              </li>
               <li>
                 <a
                   href="https://www.emailsig.website"

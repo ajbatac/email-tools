@@ -5,6 +5,7 @@ import {
   setCachedValidationResult,
 } from "@/lib/email-validator/cache";
 import {
+  buildRateLimitHeaders,
   checkIpRateLimit,
   extractClientIp,
 } from "@/lib/email-validator/rate-limit";
@@ -15,9 +16,30 @@ import {
 } from "@/lib/email-validator/turnstile";
 import { verifyEmailAddress } from "@/lib/email-validator/verify";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const clientIp = extractClientIp(request.headers);
+  const rateLimit = checkIpRateLimit(`validator-config:${clientIp}`, {
+    limit: 60,
+  });
+  const rateHeaders = buildRateLimitHeaders(rateLimit);
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        error: `Rate limit exceeded. Please wait ${rateLimit.retryAfterSeconds}s before trying again.`,
+      },
+      {
+        status: 429,
+        headers: {
+          ...rateHeaders,
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+        },
+      },
+    );
+  }
+
   const turnstile = getTurnstileConfigStatus();
-  return NextResponse.json({ turnstile });
+  return NextResponse.json({ turnstile }, { headers: rateHeaders });
 }
 
 export async function POST(request: Request) {

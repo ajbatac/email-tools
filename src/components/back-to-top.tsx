@@ -59,7 +59,7 @@ export function BackToTop({
       aria-label={label}
       title={label}
       className={cn(
-        "spring-transition fixed right-5 bottom-5 z-40 flex size-8 cursor-pointer items-center justify-center rounded-full border-2 border-[#111827] bg-gradient-to-br from-[#10B981] via-[#0EA5E9] to-[#7C3AED] ring-2 ring-white shadow-[0_10px_24px_-4px_rgba(0,0,0,0.65)] hover:-translate-y-0.5 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFDD00] active:scale-95 sm:right-6 sm:bottom-6",
+        "spring-transition fixed right-5 bottom-5 z-40 flex size-8 cursor-pointer items-center justify-center rounded-full border-2 border-[#111827] bg-gradient-to-br from-primary via-accent to-chart-2 ring-2 ring-white shadow-[0_10px_24px_-4px_rgba(0,0,0,0.65)] hover:-translate-y-0.5 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-95 sm:right-6 sm:bottom-6",
         className,
       )}
     >

@@ -12,7 +12,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <TooltipProvider>
       <SidebarProvider>
         <AppSidebar />
-        <SidebarInset className="relative bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.08),transparent_45%),radial-gradient(ellipse_at_top_left,rgba(124,58,237,0.08),transparent_45%)]">
+        <SidebarInset className="relative bg-[radial-gradient(ellipse_at_top_right,color-mix(in_srgb,var(--primary)_14%,transparent),transparent_48%),radial-gradient(ellipse_at_top_left,color-mix(in_srgb,var(--chart-2)_14%,transparent),transparent_48%)]">
           <SiteHeader />
           <div className="flex flex-1 flex-col px-4 py-6 sm:px-8 sm:py-8">
             {children}

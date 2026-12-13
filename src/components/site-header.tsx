@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { ColorThemeSelector } from "@/components/ui/color-theme-selector";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { getActiveNavItem } from "@/config/navigation";
 import { BRAND_LOGO_URL } from "@/lib/site-config";
 
@@ -54,7 +56,7 @@ export function SiteHeader() {
                   width={28}
                   height={28}
                   unoptimized
-                  className="size-7 rounded-lg object-contain"
+                  className="size-7 shrink-0 object-contain"
                 />
                 <span className="hidden text-sm font-extrabold tracking-tight sm:inline">
                   Email Tools
@@ -72,11 +74,13 @@ export function SiteHeader() {
       </div>
 
       <div className="flex items-center gap-2">
+        <ColorThemeSelector />
+        <ThemeToggle />
         <a
           href="https://www.emailsig.website"
           target="_blank"
           rel="noreferrer"
-          className="spring-transition hidden items-center gap-1.5 rounded-full bg-[#FFDD00] px-3 py-1.5 text-xs font-bold text-[#111827] shadow-xs hover:scale-[1.03] sm:inline-flex"
+          className="spring-transition hidden items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-xs hover:scale-[1.03] sm:inline-flex"
         >
           <Wand className="size-3.5" />
           emailsig.website
@@ -85,7 +89,7 @@ export function SiteHeader() {
           href="https://github.com/ajbatac/email-tools"
           target="_blank"
           rel="noreferrer"
-          className="spring-transition inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:border-[#7C3AED]/40 hover:bg-muted"
+          className="spring-transition inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary/50 hover:bg-muted"
         >
           <GitHubIcon className="size-3.5 shrink-0" />
           GitHub

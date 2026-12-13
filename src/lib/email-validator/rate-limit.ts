@@ -1,6 +1,11 @@
-const WINDOW_MS = 60 * 1000; // 1 minute sliding window
-const MAX_REQUESTS_PER_WINDOW = 10;
+const DEFAULT_WINDOW_MS = 60 * 1000; // 1 minute sliding window
+const DEFAULT_MAX_REQUESTS_PER_WINDOW = 10;
 const MAX_TRACKED_IPS = 10_000;
+
+export interface RateLimitOptions {
+  limit?: number;
+  windowMs?: number;
+}
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -37,41 +42,56 @@ export function extractClientIp(headers: Headers): string {
   return "127.0.0.1";
 }
 
-export function checkIpRateLimit(ip: string): RateLimitResult {
+export function checkIpRateLimit(
+  key: string,
+  options: RateLimitOptions = {},
+): RateLimitResult {
+  const limit = options.limit ?? DEFAULT_MAX_REQUESTS_PER_WINDOW;
+  const windowMs = options.windowMs ?? DEFAULT_WINDOW_MS;
   const store = getRateLimitStore();
   const now = Date.now();
-  const windowStart = now - WINDOW_MS;
+  const windowStart = now - windowMs;
 
-  const existing = (store.get(ip) ?? []).filter((ts) => ts > windowStart);
+  const existing = (store.get(key) ?? []).filter((ts) => ts > windowStart);
 
-  if (existing.length >= MAX_REQUESTS_PER_WINDOW) {
+  if (existing.length >= limit) {
     const oldestInWindow = existing[0] ?? now;
-    const resetAt = oldestInWindow + WINDOW_MS;
+    const resetAt = oldestInWindow + windowMs;
     const retryAfterSeconds = Math.max(1, Math.ceil((resetAt - now) / 1000));
 
-    store.set(ip, existing);
+    store.set(key, existing);
     return {
       allowed: false,
-      limit: MAX_REQUESTS_PER_WINDOW,
+      limit,
       remaining: 0,
       resetAt,
       retryAfterSeconds,
     };
   }
 
-  if (!store.has(ip) && store.size >= MAX_TRACKED_IPS) {
+  if (!store.has(key) && store.size >= MAX_TRACKED_IPS) {
     const oldestIp = store.keys().next().value;
     if (oldestIp) store.delete(oldestIp);
   }
 
   existing.push(now);
-  store.set(ip, existing);
+  store.set(key, existing);
 
   return {
     allowed: true,
-    limit: MAX_REQUESTS_PER_WINDOW,
-    remaining: Math.max(0, MAX_REQUESTS_PER_WINDOW - existing.length),
-    resetAt: now + WINDOW_MS,
+    limit,
+    remaining: Math.max(0, limit - existing.length),
+    resetAt: now + windowMs,
     retryAfterSeconds: 0,
+  };
+}
+
+export function buildRateLimitHeaders(
+  rateLimit: RateLimitResult,
+): Record<string, string> {
+  return {
+    "X-RateLimit-Limit": String(rateLimit.limit),
+    "X-RateLimit-Remaining": String(rateLimit.remaining),
+    "X-RateLimit-Reset": String(Math.ceil(rateLimit.resetAt / 1000)),
   };
 }

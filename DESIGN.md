@@ -23,7 +23,8 @@ Tokens in `src/app/globals.css` implement the **EMAILSIG.WEBSITE** palette for l
 - **Secondary Accent (`--secondary`)**: `#7C3AED` (Vibrant Violet) with `#FFFFFF` foreground
 - **Highlight / Tertiary Accent**: `#FFDD00` (Bright Yellow) with `#111827` charcoal ink for badges, selection highlight, and high-visibility CTAs
 - **Neutral Ink (`--foreground`)**: `#111827` on crisp `#FFFFFF` / `#F9FAFB` light surfaces and `#0B0F17` / `#111827` dark surfaces
-- **Radius & Motion**: Base `--radius: 0.75rem`, `rounded-3xl` tool cards/heroes, `.spring-transition` (`cubic-bezier(0.32, 0.72, 0, 1)`), and subtle GPU-composited `animate-float-slow` accents
+- **Radius & Motion**: Base `--radius: 0.75rem`, `rounded-3xl` tool cards/heroes, `.spring-transition` (`cubic-bezier(0.32, 0.72, 0, 1)`), and subtle GPU-composited `animate-float-slow` accents.
+- **21 Theme Presets + Light/Dark Switching (`THEMES.md`)**: Implemented via `src/config/themes.ts` (21 presets in order from `catppuccin` through `basic`, plus stylesheet default `null`), `src/lib/colorTheme.ts` (writes 31 inline HSL CSS custom properties on `<html>`, mode-deriving `MutationObserver` watching `class`), `src/hooks/useColorTheme.ts`, `ThemeProvider` (`src/components/theme-provider.tsx` wrapping `next-themes`), `ColorThemeSelector` (`src/components/ui/color-theme-selector.tsx`), `ThemeToggle` (`src/components/ui/theme-toggle.tsx`), and `data-basic-theme` CSS effect-removal rules in `src/app/globals.css`.
 
 ### Semantic Status Badges (Email Validator)
 
@@ -92,13 +93,13 @@ Status badges communicate verification outcomes unambiguously with both color an
 
 ## Brand & Layout Structure
 
-- **Brand Logo, Favicons & Social Preview Assets**: Reuses verified assets from `https://www.emailsig.website` configured in `src/lib/site-config.ts` (`BRAND_LOGO_URL` / `OG_IMAGE_URL` at `/images/email-sig-logo.png` `714×706` PNG, plus parent `/favicon.ico`, `/favicon-16x16.png`, `/favicon-32x32.png`, `/apple-icon.png`, and Android Chrome icons in `src/app/manifest.ts`). Rendered in both `AppSidebar` (`size-14` container / `56×56` expanded, collapsing to `size-8` in icon rail) and `SiteHeader` (`28×28`) using `next/image`.
+- **Brand Logo, Favicons & Social Preview Assets**: Reuses verified assets from `https://www.emailsig.website` configured in `src/lib/site-config.ts` (`BRAND_LOGO_URL` / `OG_IMAGE_URL` at `/images/email-sig-logo.png` `714×706` PNG, plus parent `/favicon.ico`, `/favicon-16x16.png`, `/favicon-32x32.png`, `/apple-icon.png`, and Android Chrome icons in `src/app/manifest.ts`). Rendered cleanly without background framing in both `AppSidebar` (`52×52` expanded, collapsing to `28×28` in icon rail) and `SiteHeader` (`28×28`) using `next/image`.
 
 The global shell (`src/components/app-shell.tsx`) is shared across every route, layered with a subtle top emerald/violet ambient radial glow:
 
 1. **Left Sidebar (`AppSidebar`)**:
    - Collapsible icon rail (`collapsible="icon"`, shortcut `⌘B`, drag/click `SidebarRail`, mobile `Sheet` drawer).
-   - Brand lockup (enlarged `56×56` brand logo + `Email Tools` / `by emailsig.website`) in `SidebarHeader`.
+   - Brand lockup (unframed `52×52` brand logo + `Email Tools` / `by emailsig.website`) in `SidebarHeader`.
    - Navigation groups driven by `NAV_ITEMS` (`Toolkit`: `Main` + 8 tools) and `RESOURCE_ITEMS` (`Resources`: `Documentation` + `FAQ`), each paired with its signature colorful gradient icon medallion (`size-7` rounded-lg badge) and active gradient highlight.
    - Bottom `SidebarFooter` featuring the Ko-fi (`Buy Me a Coffee at ko-fi.com`), Buy Me A Coffee (`default-yellow`), and `emailsig.website` CTA links when expanded.
 2. **Global Header (`SiteHeader`)**:
@@ -111,8 +112,10 @@ The global shell (`src/components/app-shell.tsx`) is shared across every route, 
 4. **Right Content Area**:
    - Flexible main region (`flex-1 p-4 sm:p-6 lg:p-8`) centering tool containers (`max-w-5xl` / `max-w-6xl`).
    - Uses `rounded-3xl` `Card` sections for primary inputs, summaries, and itemized diagnostic rows.
-5. **Global Footer (`SiteFooter`), `BackToTop` & Static Resource / Legal Pages**:
-   - Anchored at the bottom of `SidebarInset` with a 4-column responsive layout: brand identity (`Email Tools`, `MIT License`), `Resources` (`Documentation`, `FAQ`, `emailsig.website`, `Source on GitHub`), and `LEGAL` links (`Terms of Service`, `Privacy Policy`, `DMCA Policy`, `Cookie Policy`, `Disclaimer`, `UGC Disclaimer`) with zero dynamic dates.
+5. **Global Footer (`SiteFooter`), `BackToTop`, Error Recovery & Resource / Changelog / Legal Pages**:
+   - Anchored at the bottom of `SidebarInset` with a 4-column responsive layout: brand identity (`Email Tools`, `MIT License`, `tools.emailsig.website`, clickable `v0.2.0` -> `/changelog`), `Resources` (`Documentation`, `FAQ`, `Changelog`, `llms.txt`, `emailsig.website`, `Source on GitHub`), and `LEGAL` links (`Terms of Service`, `Privacy Policy`, `DMCA Policy`, `Cookie Policy`, `Disclaimer`, `UGC Disclaimer`) with static routes.
+   - Public `/changelog` (`src/app/changelog/page.tsx`) renders release cards with `ToolHero` (`History` icon), non-Markdown React lists paired with `Wand2`, `CheckCircle2`, and `ShieldCheck` section badges, plus an `#FFDD00` `"Subscribe to this feed"` RSS pill linking to `/changelog/rss`.
+   - Custom `404` page (`src/app/not-found.tsx`) presents an oversized `SMTP 550 · HTTP 404` bounce card (`MailX`, `Plane`) with rescue links back to `/` (`Back to home`) and core tools.
    - `BackToTop` (`src/components/back-to-top.tsx`, powered by `useScrollThreshold` + `ScrollAdapter` DI in `src/hooks/use-scroll-threshold.ts`) renders cleanly across every long scrolled page as an xsmall (`size-8`) lower-right emerald-sky-violet circle framed by a dual contrast border (`border-2 border-[#111827] ring-2 ring-white`) and vertical stacked black-and-white `ChevronUp` icons (`StackedDualChevronUp`) so it never blends against light or dark surfaces.
    - Brand & external repo links pair crisp labels with `GitHubIcon` (`src/components/icons/github-icon.tsx`).
    - Legal pages share `LegalPageShell` (`src/components/legal-page-shell.tsx`) with `ToolHero` and cross-navigation pills; `/docs` and `/faq` use `ToolHero` with anchor jump-pills and searchable accordion cards (`FaqAccordion`).
