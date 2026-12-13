@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { GitHubIcon } from "@/components/icons/github-icon";
 import { LEGAL_ITEMS, RESOURCE_ITEMS } from "@/config/navigation";
+import { LATEST_CHANGELOG_RELEASE } from "@/lib/changelog";
 
 export function SiteFooter() {
   return (
@@ -31,7 +32,7 @@ export function SiteFooter() {
                 href="/changelog"
                 className="font-mono font-semibold text-primary underline-offset-4 hover:underline"
               >
-                v0.2.0
+                v{LATEST_CHANGELOG_RELEASE.version}
               </Link>
             </p>
           </div>

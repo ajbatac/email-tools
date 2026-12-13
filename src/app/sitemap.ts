@@ -1,8 +1,11 @@
 import type { MetadataRoute } from "next";
 
+import { LATEST_CHANGELOG_RELEASE } from "@/lib/changelog";
 import { CANONICAL_URL } from "@/lib/site-config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const releaseUpdatedAt = LATEST_CHANGELOG_RELEASE.isoDate;
+
   return [
     {
       url: `${CANONICAL_URL}/`,
@@ -61,16 +64,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${CANONICAL_URL}/changelog`,
+      lastModified: releaseUpdatedAt,
       changeFrequency: "weekly",
       priority: 0.7,
     },
     {
       url: `${CANONICAL_URL}/changelog/rss`,
+      lastModified: releaseUpdatedAt,
       changeFrequency: "weekly",
       priority: 0.5,
     },
     {
       url: `${CANONICAL_URL}/rss.xml`,
+      lastModified: releaseUpdatedAt,
       changeFrequency: "weekly",
       priority: 0.5,
     },

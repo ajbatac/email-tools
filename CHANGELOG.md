@@ -5,6 +5,35 @@
 
 ---
 
+## [0.2.1] - 2026-12-13
+
+### Lookup Reliability and Local Development
+
+- `2d6f15d` — `src/lib/email-header-analyzer/geoip.ts` tries each provider in order and caches successful lookups for 24 hours. Provider adapters normalize country, city, organization, and ASN into the existing result shape. The batch still deduplicates and caps input at 15 addresses, and private addresses bypass upstream calls.
+
+  ```ts
+  const GEO_PROVIDERS = [queryIpWhoIs, queryFreeIpApi, queryGeoJs] as const;
+  ```
+
+- `2d6f15d` — `src/lib/email-generator/domain-check.ts` resolves known registry endpoints or consults the 24-hour IANA DNS bootstrap cache. `buildRdapRequestUrls()` tries the registry first and then the aggregator after an upstream failure. HTTP 404 is treated as `not_found`. The existing DNS checks and 15-minute result cache still apply.
+
+  ```ts
+  urls.push(`${normalized}domain/${encodeURIComponent(domain)}`);
+  urls.push(`https://rdap.org/domain/${encodeURIComponent(domain)}`);
+  ```
+
+- Regression coverage in `src/lib/email-header-analyzer/__tests__/analyzer.test.ts` checks fallback when the primary provider returns 429. `src/lib/email-generator/__tests__/generator.test.ts` checks that a direct `.com` registry lookup comes first and that a 404 produces an `available` result.
+- `c1a9f3d` — `next.config.ts` gates the extra evaluation permission and WebSocket sources on the local development environment with `const isDev = process.env.NODE_ENV !== "production"`.
+- `a33ca9e` — `.impeccable/config.json` records the intentional Arial font exception for the Basic theme.
+
+### Documentation and Discovery
+
+- `src/lib/changelog.ts` adds `0.2.1` and exposes `LATEST_CHANGELOG_RELEASE` to the changelog hero (`src/app/changelog/page.tsx`), clickable footer version (`src/components/site-footer.tsx`), RSS builder, and sitemap. Both feed routes use the same complete HTML lists as the release page and have distinct self-links.
+- `src/app/sitemap.ts` stamps the changelog and both feeds with the new release timestamp. `src/lib/llms-txt.ts` adds references to the improved lookup workflows. `src/app/robots.ts` already allows those discovery routes and advertises the canonical sitemap.
+- `README.md`, `AGENTS.md`, and `DESIGN.md` record the checkpoint and document how the changelog, RSS, footer, and discovery metadata stay in sync.
+
+---
+
 ## [0.2.0] - 2026-12-13
 
 ### Theme System, Light Mode Palettes & Base UI Fixes

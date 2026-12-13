@@ -19,6 +19,28 @@ const DEFAULT_SITE_URL = "https://tools.emailsig.website";
  */
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: "0.2.1",
+    date: "December 13, 2026",
+    isoDate: "2026-12-13T21:10:56Z",
+    title: "More Reliable Email Diagnostics",
+    sections: [
+      {
+        heading: "Improvements",
+        items: [
+          "Email Header Analyzer can now try backup services when a mail server location lookup is unavailable.",
+          "Business Email Name Generator checks domain registries directly when possible, improving the reliability of availability results.",
+          "Refreshed the project overview and release guides so it’s easier to find product updates and subscribe to them.",
+        ],
+      },
+      {
+        heading: "Security & Fixes",
+        items: [
+          "Fixed an issue that prevented parts of the site from loading during local development while keeping live site protections in place.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.2.0",
     date: "December 13, 2026",
     isoDate: "2026-12-13T15:13:00Z",
@@ -83,6 +105,8 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   },
 ];
 
+export const LATEST_CHANGELOG_RELEASE = CHANGELOG_RELEASES[0];
+
 function escapeXml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -123,9 +147,7 @@ export function buildChangelogRssXml(
   const normalizedBase = baseUrl.trim().replace(/\/+$/, "");
   const channelLink = `${normalizedBase}/changelog`;
   const selfUrl = `${normalizedBase}${selfPath}`;
-  const latestPubDate = new Date(
-    CHANGELOG_RELEASES[0]?.isoDate ?? "2026-12-13T15:13:00Z",
-  ).toUTCString();
+  const latestPubDate = new Date(LATEST_CHANGELOG_RELEASE.isoDate).toUTCString();
 
   const itemsXml = CHANGELOG_RELEASES.map((release) => {
     const itemUrl = `${channelLink}#v${release.version}`;

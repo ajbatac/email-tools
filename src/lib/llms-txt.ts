@@ -66,6 +66,8 @@ export function buildLlmsTxt(
     "- [Frequently Asked Questions](faq): Practical answers on privacy boundaries, port 25 behavior, deliverability score rules, temporary inbox lifetimes, and self-hosting.",
     "- [Product Changelog](changelog): Non-technical release history of new tools, design updates, improvements, and security fixes.",
     "- [Changelog RSS Feed](changelog/rss): Full-text RSS 2.0 feed mirroring every public changelog release (`rss.xml` alias also available).",
+    "- [Domain Availability](email-generator): Checks the domain registry directly when possible, with a fallback lookup service.",
+    "- [Mail Server Locations](email-header-analyzer): Tries alternate providers when a location lookup fails.",
     "",
     "## REST APIs",
     "",

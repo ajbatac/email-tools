@@ -5,7 +5,11 @@ import { CheckCircle2, History, Rss, ShieldCheck, Wand2 } from "lucide-react";
 import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CHANGELOG_RELEASES, type ChangelogSection } from "@/lib/changelog";
+import {
+  CHANGELOG_RELEASES,
+  LATEST_CHANGELOG_RELEASE,
+  type ChangelogSection,
+} from "@/lib/changelog";
 import { buildPageMetadata, CANONICAL_URL } from "@/lib/site-config";
 
 const baseMetadata = buildPageMetadata({
@@ -53,8 +57,6 @@ function SectionBadge({ heading }: { heading: ChangelogSection["heading"] }) {
 }
 
 export default function ChangelogPage() {
-  const latestVersion = CHANGELOG_RELEASES[0]?.version ?? "0.2.0";
-
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
       <ToolHero
@@ -62,7 +64,7 @@ export default function ChangelogPage() {
         description="Follow new features, design polish, reliability improvements, and security updates shipped to Email Tools."
         icon={History}
         gradientClass="bg-gradient-to-br from-[#10B981] to-[#7C3AED] text-white"
-        badgeText={`Latest: v${latestVersion}`}
+        badgeText={`Latest: v${LATEST_CHANGELOG_RELEASE.version}`}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card/80 px-4 py-3 shadow-xs">

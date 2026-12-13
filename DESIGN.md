@@ -125,3 +125,9 @@ The global shell (`src/components/app-shell.tsx`) is shared across every route, 
 - Prefer `shadcn/ui` primitives in `src/components/ui/` (`Button`, `Card`, `Badge`, `Alert`, `Input`, `Breadcrumb`, `Sidebar`, `Tooltip`).
 - Never communicate state by color alone, always pair status tints with explicit text labels and `lucide-react` icons.
 - Provide actionable recovery in forms (e.g., one-click `"Use suggested"` domain typo correction and explicit loading/disabled states while verifying or awaiting Turnstile tokens).
+
+## December 13, 2026 Changelog Checkpoint (v0.2.1)
+
+- The footer release number and the changelog hero version come from the latest published release. The footer number and the Changelog resource link both open `/changelog`.
+- Keep the newest release at the top with its version, date, and Current Release badge. Use the existing themed section badges and semantic bullet lists for the details, with stable version anchors for direct links from the feeds.
+- The yellow **Subscribe to this feed** pill opens `/changelog/rss`. The feed mirrors the page’s release sections and bullets in full.

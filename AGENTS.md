@@ -67,3 +67,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - `npm run lint`
   - `npm run build`
   - `npm run build:vinext`
+
+## December 13, 2026 Checkpoint (v0.2.1)
+
+- Add new releases to `CHANGELOG_RELEASES` in `src/lib/changelog.ts` in newest-first order. `LATEST_CHANGELOG_RELEASE` drives the footer version, changelog hero, RSS build date, and sitemap modification dates for the changelog and feeds.
+- Keep all earlier entries. Record implementation detail in `CHANGELOG.md` and use plain-language bullets in the public release data. The shared RSS generator renders every bullet from `/changelog` in both feed URLs. Verify the RSS self-link for each endpoint and the footer and subscription links during release checks.
+- For lookup changes, exercise primary-provider failures, successful fallback, and cache behavior. Header location lookups skip private addresses. Domain checks prefer a direct registry endpoint and keep the aggregator as a fallback. The canonical `/llms.txt` document links to both workflows.

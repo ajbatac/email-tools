@@ -27,6 +27,10 @@
 
 ---
 
+## December 13, 2026 Update · v0.2.1
+
+Mail server location lookups can now use backup services, and domain availability checks reach registries directly when possible. [Read the release notes](https://tools.emailsig.website/changelog#v0.2.1) or [subscribe via RSS](https://tools.emailsig.website/changelog/rss).
+
 ## Included Tools
 
 | Tool | Summary | Execution |
