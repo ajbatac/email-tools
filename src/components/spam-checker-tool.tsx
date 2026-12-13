@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2, MailPlus } from "lucide-react";
+import { Loader2, MailCheck, MailPlus } from "lucide-react";
+
+import { ToolHero } from "@/components/tool-hero";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -53,17 +55,14 @@ export function SpamCheckerTool() {
   }, [createSeed]);
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Spam &amp; Deliverability Checker
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Send a real test email to a generated seed address and inspect a 0–10
-          scorecard across SPF, DKIM, DMARC, PTR, DNSBLs, content hygiene, and
-          SpamAssassin.
-        </p>
-      </div>
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
+      <ToolHero
+        title="Spam & Deliverability Checker"
+        description="Send a real test email to a generated seed address and inspect a 0–10 scorecard across SPF, DKIM, DMARC, PTR, DNSBLs, content hygiene, and SpamAssassin."
+        icon={MailCheck}
+        gradientClass="bg-gradient-to-br from-[#7C3AED] to-[#5B21B6] text-white"
+        badgeText="7-Day Report"
+      />
 
       {error && (
         <Alert variant="destructive">

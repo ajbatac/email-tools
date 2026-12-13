@@ -13,6 +13,7 @@ import {
   Mail,
   Server,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Trash2,
   UserCheck,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -402,7 +404,7 @@ export function EmailValidatorTool() {
   const StatusIcon = statusMeta?.icon ?? Mail;
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
       {turnstileConfig.configured && turnstileConfig.siteKey && (
         <Script
           src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
@@ -411,17 +413,15 @@ export function EmailValidatorTool() {
         />
       )}
 
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Email Validator
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Run instant syntax, typo, DNS/MX, disposable provider, role-based, and
-          non-intrusive SMTP mailbox checks.
-        </p>
-      </div>
+      <ToolHero
+        title="Email Validator"
+        description="Run instant syntax, typo, DNS/MX, disposable provider, role-based, and non-intrusive SMTP mailbox checks."
+        icon={ShieldCheck}
+        gradientClass="bg-gradient-to-br from-[#10B981] to-[#059669] text-white"
+        badgeText="Single + Batch"
+      />
 
-      <Card>
+      <Card className="rounded-3xl border-border/80 shadow-sm">
         <CardHeader>
           <CardTitle>Single-Email Verification</CardTitle>
           <CardDescription>

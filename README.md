@@ -19,14 +19,14 @@
 
 ## Overview
 
-**Email Tools** provides a clean, self-hostable developer workspace built on the Next.js App Router and `shadcn/ui` (`base-nova`). It includes a collapsible sidebar shell, shared header/footer chrome, and modular server-side verification engines designed to protect your server IP reputation.
+**Email Tools** provides a vibrant, open-source, self-hostable email toolkit built on Next.js App Router, `shadcn/ui` (`base-nova`), and the **EMAILSIG.WEBSITE** design system (`#10B981`, `#7C3AED`, `#FFDD00`, `Inter` typography). It pairs a collapsible icon-medallion sidebar, interactive bento landing page, shared `ToolHero` headers, and modular server-side verification engines.
 
 ---
 
 ## Available Tools
 
 ### 1. Main (`/`)
-Workspace overview and quick-launch hub for installed tools.
+Double-bezel hero workspace featuring an interactive 6-tool playground and asymmetrical 12-column bento grid across all 7 tools.
 
 ### 2. Email Validator (`/email-validator`)
 Instant single-email verification without sending an actual email:
@@ -247,8 +247,9 @@ src/
 │   ├── ui/                                 # shadcn/ui primitives (base-nova)
 │   ├── app-shell.tsx                       # SidebarProvider + header/content/footer layout
 │   ├── app-sidebar.tsx                     # Collapsible left navigation menu
-│   ├── site-header.tsx                     # Sticky global header with breadcrumbs
+│   ├── site-header.tsx                     # Sticky global header with breadcrumbs & emailsig CTA
 │   ├── site-footer.tsx                     # Global footer
+│   ├── tool-hero.tsx                       # Shared colorful icon medallion + display header hero
 │   ├── email-extractor-tool.tsx            # Email Extractor drop zone, filters & summary
 │   ├── email-generator-tool.tsx            # Name Generator UI, domain check & policy export
 │   ├── email-permutator-tool.tsx           # Email Permutator UI, multi-domain & Verify These handoff

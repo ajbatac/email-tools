@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -288,15 +289,13 @@ export function TempMailTool() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Temporary Disposable Email
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Zero-signup burner inbox that auto-destructs after 30 minutes, strips
-          tracking pixels and scripts, and extracts OTP verification codes.
-        </p>
-      </div>
+      <ToolHero
+        title="Temporary Disposable Email"
+        description="Zero-signup burner inbox that auto-destructs after 30 minutes, strips tracking pixels and scripts, and extracts OTP verification codes."
+        icon={Clock}
+        gradientClass="bg-gradient-to-br from-[#06B6D4] to-[#10B981] text-white"
+        badgeText="OTP Ready"
+      />
 
       {error && (
         <Alert variant="destructive">

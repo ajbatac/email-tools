@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -91,16 +92,13 @@ export function MailtoGeneratorTool() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Mailto Link Generator
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Build properly percent-encoded <code className="font-mono">mailto:</code>{" "}
-          URIs, HTML links, and inline-CSS buttons without manual URL-encoding
-          bugs.
-        </p>
-      </div>
+      <ToolHero
+        title="Mailto Link Generator"
+        description="Build properly percent-encoded mailto: URIs, HTML links, and inline-CSS buttons without manual URL-encoding bugs."
+        icon={Link2}
+        gradientClass="bg-gradient-to-br from-[#F59E0B] to-[#EF4444] text-white"
+        badgeText="Inline CSS"
+      />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-6">

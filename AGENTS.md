@@ -29,7 +29,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - React 19 ESLint (`react-hooks/set-state-in-effect`) disallows synchronous `setState` inside `useEffect` — use `useSyncExternalStore` for browser subscriptions (see `src/hooks/use-mobile.ts`).
 - **App Shell & Navigation**:
   - Root shell lives in `src/components/app-shell.tsx` (`TooltipProvider` → `SidebarProvider` → `AppSidebar` + `SidebarInset` with `SiteHeader`, content area, and `SiteFooter`).
-  - Register new tools in `src/config/navigation.ts` (`NAV_ITEMS`) so the sidebar menu and header breadcrumbs stay synchronized.
+  - Individual tool headers use the shared `ToolHero` component (`src/components/tool-hero.tsx`) styled with `Inter` and the `EMAILSIG.WEBSITE` palette (`#10B981`, `#7C3AED`, `#FFDD00`, `#111827`).
+  - Register new tools in `src/config/navigation.ts` (`NAV_ITEMS`) with `tagline`, `gradientClass`, `softBgClass`, and `badgeText` so the sidebar menu, landing bento grid, and header breadcrumbs stay synchronized.
 - **Email Validator Engine (`src/lib/email-validator/`)**:
   - Server-only modules: `syntax.ts`, `dns.ts`, `disposable-and-role.ts`, `smtp.ts`, `verify.ts`, `cache.ts`, `rate-limit.ts`, `turnstile.ts`.
   - Cloudflare Workers block outbound TCP port 25; `smtp.ts` supports delegating via `SMTP_PROBE_URL` (+ optional `SMTP_PROBE_SECRET`) and otherwise degrades gracefully to `unknown`.

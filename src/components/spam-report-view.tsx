@@ -424,25 +424,31 @@ export function SpamReportView({
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
+      <Card className="overflow-hidden rounded-3xl border-[#7C3AED]/20 shadow-sm">
+        <CardHeader className="bg-gradient-to-r from-[#10B981]/10 via-transparent to-[#7C3AED]/10 pb-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <VerdictIcon className="size-5" />
-                <CardTitle className="text-xl">
-                  Deliverability Score: {score.toFixed(1)} / 10
-                </CardTitle>
-                <Badge variant="outline" className={verdictMeta.className}>
-                  {verdictMeta.label}
-                </Badge>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#10B981] to-[#7C3AED] text-white shadow-sm">
+                  <VerdictIcon className="size-6" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CardTitle className="text-2xl font-extrabold tracking-tight">
+                      Deliverability Score: {score.toFixed(1)} / 10
+                    </CardTitle>
+                    <Badge variant="outline" className={verdictMeta.className}>
+                      {verdictMeta.label}
+                    </Badge>
+                  </div>
+                  <CardDescription>
+                    Seed address:{" "}
+                    <code className="font-mono text-xs text-foreground">
+                      {report.seedEmail}
+                    </code>
+                  </CardDescription>
+                </div>
               </div>
-              <CardDescription>
-                Seed address:{" "}
-                <code className="font-mono text-xs text-foreground">
-                  {report.seedEmail}
-                </code>
-              </CardDescription>
             </div>
 
             <div className="flex flex-wrap gap-2">

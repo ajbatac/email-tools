@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Sparkles } from "lucide-react";
 
 import {
   Breadcrumb,
@@ -22,34 +23,40 @@ function CurrentPageTitle() {
   const pathname = usePathname();
   const activeItem = getActiveNavItem(pathname);
 
-  return <BreadcrumbPage>{activeItem.title}</BreadcrumbPage>;
+  return (
+    <BreadcrumbPage className="font-semibold text-foreground">
+      {activeItem.title}
+    </BreadcrumbPage>
+  );
 }
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b bg-background/95 px-4 backdrop-blur supports-backdrop-filter:bg-background/60">
-      <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border/80 bg-background/90 px-4 backdrop-blur-md sm:px-6">
+      <div className="flex items-center gap-2.5">
         <SidebarTrigger className="-ml-1" />
         <Separator
           orientation="vertical"
-          className="mr-2 data-vertical:h-4 data-vertical:self-center"
+          className="mr-1 data-vertical:h-5 data-vertical:self-center"
         />
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink
-                className="inline-flex items-center gap-2 font-medium text-foreground"
+                className="inline-flex items-center gap-2.5 font-bold text-foreground"
                 render={<Link href="/" />}
               >
                 <Image
                   src={BRAND_LOGO_URL}
                   alt="Email Tools logo"
-                  width={22}
-                  height={22}
+                  width={28}
+                  height={28}
                   unoptimized
-                  className="size-5.5 rounded-sm object-contain"
+                  className="size-7 rounded-lg object-contain"
                 />
-                <span className="hidden sm:inline">Email Tools</span>
+                <span className="hidden text-sm font-extrabold tracking-tight sm:inline">
+                  Email Tools
+                </span>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -62,12 +69,21 @@ export function SiteHeader() {
         </Breadcrumb>
       </div>
 
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <div className="flex items-center gap-2">
+        <a
+          href="https://www.emailsig.website"
+          target="_blank"
+          rel="noreferrer"
+          className="spring-transition hidden items-center gap-1.5 rounded-full bg-[#FFDD00] px-3 py-1.5 text-xs font-bold text-[#111827] shadow-xs hover:scale-[1.03] sm:inline-flex"
+        >
+          <Sparkles className="size-3.5" />
+          emailsig.website
+        </a>
         <a
           href="https://github.com/ajbatac/email-tools"
           target="_blank"
           rel="noreferrer"
-          className="rounded-md border px-2 py-0.5 font-medium transition-colors hover:bg-muted hover:text-foreground"
+          className="spring-transition rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:border-[#7C3AED]/40 hover:bg-muted"
         >
           GitHub
         </a>

@@ -4,8 +4,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
-import { BRAND_LOGO_URL } from "@/lib/site-config";
+import { cn } from "cn";
 
 import {
   Sidebar,
@@ -21,10 +20,11 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { NAV_ITEMS } from "@/config/navigation";
+import { BRAND_LOGO_URL } from "@/lib/site-config";
 
 function SidebarNavList({ pathname }: { pathname: string }) {
   return (
-    <SidebarMenu>
+    <SidebarMenu className="gap-1.5">
       {NAV_ITEMS.map((item) => {
         const isActive =
           item.href === "/"
@@ -36,10 +36,24 @@ function SidebarNavList({ pathname }: { pathname: string }) {
             <SidebarMenuButton
               isActive={isActive}
               tooltip={item.title}
+              size="lg"
+              className={cn(
+                "spring-transition h-11 rounded-xl px-2.5",
+                isActive
+                  ? "bg-gradient-to-r from-[#10B981]/15 to-[#7C3AED]/15 font-semibold text-foreground ring-1 ring-[#10B981]/40"
+                  : "hover:bg-muted/80",
+              )}
               render={<Link href={item.href} />}
             >
-              <item.icon />
-              <span>{item.title}</span>
+              <div
+                className={cn(
+                  "flex size-7 shrink-0 items-center justify-center rounded-lg shadow-xs",
+                  item.gradientClass,
+                )}
+              >
+                <item.icon className="size-4" strokeWidth={2.25} />
+              </div>
+              <span className="truncate">{item.title}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         );
@@ -56,28 +70,31 @@ function ActiveSidebarNavList() {
 export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
+      <SidebarHeader className="border-b border-sidebar-border/70 py-3">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
               tooltip="Email Tools"
+              className="rounded-xl"
               render={<Link href="/" />}
             >
-              <div className="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg bg-muted/40">
+              <div className="flex aspect-square size-9 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[#10B981]/20 to-[#7C3AED]/20 ring-1 ring-[#10B981]/30">
                 <Image
                   src={BRAND_LOGO_URL}
                   alt="Email Tools logo"
-                  width={32}
-                  height={32}
+                  width={36}
+                  height={36}
                   unoptimized
                   className="size-8 object-contain"
                 />
               </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">Email Tools</span>
-                <span className="truncate text-xs text-muted-foreground">
-                  Workspace
+              <div className="grid flex-1 text-left leading-tight">
+                <span className="truncate text-sm font-extrabold tracking-tight">
+                  Email Tools
+                </span>
+                <span className="truncate text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                  by emailsig.website
                 </span>
               </div>
             </SidebarMenuButton>
@@ -85,9 +102,11 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="px-1.5 py-2">
         <SidebarGroup>
-          <SidebarGroupLabel>Menu</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] font-bold tracking-wider uppercase text-muted-foreground">
+            Toolkit
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <Suspense fallback={<SidebarNavList pathname="/" />}>
               <ActiveSidebarNavList />
@@ -96,10 +115,18 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter>
-        <div className="px-2 py-1.5 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-          v0.1.0
-        </div>
+      <SidebarFooter className="border-t border-sidebar-border/70 p-3 group-data-[collapsible=icon]:hidden">
+        <a
+          href="https://www.emailsig.website"
+          target="_blank"
+          rel="noreferrer"
+          className="spring-transition flex items-center justify-between rounded-xl bg-gradient-to-r from-[#10B981] to-[#7C3AED] px-3 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95"
+        >
+          <span>emailsig.website</span>
+          <span className="rounded-md bg-[#FFDD00] px-1.5 py-0.5 text-[10px] font-extrabold text-[#111827]">
+            HOME
+          </span>
+        </a>
       </SidebarFooter>
 
       <SidebarRail />

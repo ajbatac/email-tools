@@ -2,26 +2,28 @@
 
 ## Overview
 
-**Email Tools** uses a clean, utility-first workspace aesthetic built on `shadcn/ui` (`base-nova` style, neutral palette) and Tailwind CSS v4. The interface prioritizes scannability, clear status hierarchy, and consistent navigation across tools.
+**Email Tools** (`tools.emailsig.website`) extends the parent **EMAILSIG.WEBSITE** brand aesthetic — vibrant, engaging, utility-first interfaces built on `shadcn/ui` (`base-nova` style) and Tailwind CSS v4. The system pairs bold Inter typography, colorful gradient icon medallions, smooth spring micro-interactions, and an asymmetrical 12-column bento grid with clear status hierarchy.
 
 ## Typography
 
-- **Primary Sans (`--font-sans` / `--font-heading`)**: `Geist` (`next/font/google`, Latin subset), applied at root via `font-sans`.
+- **Primary Sans (`--font-sans` / `--font-heading`)**: `Inter` (`next/font/google`, Latin subset), applied at root via `font-sans`.
 - **Monospace**: Standard Tailwind `font-mono` for email addresses, MX hostnames, SMTP response codes, environment variable keys, and keyboard shortcuts (`⌘B`).
 - **Scale**:
-  - Page title (`h1`): `text-2xl font-semibold tracking-tight`
-  - Section / card title: `text-base font-medium leading-snug`
-  - Body / descriptions: `text-sm` (`text-muted-foreground` for secondary copy)
-  - Meta / footer / badges: `text-xs`
+  - Landing hero headline (`h1`): `text-4xl sm:text-5xl lg:text-[4.5rem] font-extrabold tracking-tight leading-[1.06]`
+  - Tool page hero (`ToolHero` `h1`): `text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight`
+  - Section / card title: `text-base sm:text-lg font-bold leading-snug`
+  - Body / descriptions: `text-sm` to `text-base` (`text-muted-foreground` for secondary copy)
+  - Meta / footer / badges: `text-xs font-semibold`
 
-## Color Tokens
+## Color Tokens & Brand Palette
 
-Tokens are defined in `src/app/globals.css` using OKLCH CSS variables for light (`:root`) and dark (`.dark`) themes:
+Tokens in `src/app/globals.css` implement the **EMAILSIG.WEBSITE** palette for light (`:root`) and dark (`.dark`) themes:
 
-- **Surfaces**: `--background`, `--card`, `--popover`, `--sidebar`
-- **Ink**: `--foreground`, `--card-foreground`, `--muted-foreground`, `--sidebar-foreground`
-- **Accents & Borders**: `--primary`, `--secondary`, `--muted`, `--accent`, `--border`, `--input`, `--ring`
-- **Radius Scale**: Base `--radius: 0.625rem` with derived `--radius-sm` through `--radius-4xl`
+- **Primary Brand Accent (`--primary`)**: `#10B981` (Emerald Green) with accessible dark foreground `#052E16`
+- **Secondary Accent (`--secondary`)**: `#7C3AED` (Vibrant Violet) with `#FFFFFF` foreground
+- **Highlight / Tertiary Accent**: `#FFDD00` (Bright Yellow) with `#111827` charcoal ink for badges, selection highlight, and high-visibility CTAs
+- **Neutral Ink (`--foreground`)**: `#111827` on crisp `#FFFFFF` / `#F9FAFB` light surfaces and `#0B0F17` / `#111827` dark surfaces
+- **Radius & Motion**: Base `--radius: 0.75rem`, `rounded-3xl` tool cards/heroes, `.spring-transition` (`cubic-bezier(0.32, 0.72, 0, 1)`), and subtle GPU-composited `animate-float-slow` accents
 
 ### Semantic Status Badges (Email Validator)
 
@@ -84,21 +86,25 @@ Status badges communicate verification outcomes unambiguously with both color an
 
 - **Brand Logo**: `BRAND_LOGO_URL` in `src/lib/site-config.ts` (`https://www.emailsig.website/images/email-sig-logo.png`, `714×706` square PNG), rendered in both `AppSidebar` (`32×32`) and `SiteHeader` (`22×22`) using `next/image`.
 
-The global shell (`src/components/app-shell.tsx`) is shared across every route:
+The global shell (`src/components/app-shell.tsx`) is shared across every route, layered with a subtle top emerald/violet ambient radial glow:
 
 1. **Left Sidebar (`AppSidebar`)**:
    - Collapsible icon rail (`collapsible="icon"`, shortcut `⌘B`, drag/click `SidebarRail`, mobile `Sheet` drawer).
-   - Brand lockup (brand logo + `Email Tools` / `Workspace`) in `SidebarHeader`.
-   - Navigation links driven by `NAV_ITEMS` (`Main` first, followed by individual tools).
+   - Brand lockup (brand logo + `Email Tools` / `by emailsig.website`) in `SidebarHeader`.
+   - Navigation links driven by `NAV_ITEMS` (`Main` first, followed by individual tools), each paired with its signature colorful gradient icon medallion (`size-7` rounded-lg badge) and active gradient highlight.
+   - Bottom `emailsig.website` CTA card when expanded.
 2. **Global Header (`SiteHeader`)**:
-   - Sticky top bar (`h-14`) inside `SidebarInset` with translucent backdrop blur.
+   - Sticky top bar (`h-16`) inside `SidebarInset` with translucent backdrop blur.
    - Left: `SidebarTrigger`, vertical `Separator`, and dynamic `Breadcrumb` (brand logo + `Email Tools` → active route title).
-   - Right: External `GitHub` repository link.
-3. **Right Content Area**:
-   - Flexible main region (`flex-1 p-6`) centering tool containers (`max-w-4xl` / `max-w-5xl`).
-   - Uses `Card` sections for primary inputs, summaries, and itemized diagnostic rows.
-4. **Global Footer (`SiteFooter`)**:
-   - Anchored at the bottom of `SidebarInset` with a subtle top border and responsive row displaying `Email Tools`, `MIT License`, and `Source on GitHub`.
+   - Right: `#FFDD00` `emailsig.website` pill CTA and `GitHub` pill button.
+3. **Landing Page & Tool Heroes (`Main` + `ToolHero`)**:
+   - `src/app/page.tsx`: Double-bezel emerald-to-violet hero featuring the `4.5rem` display headline, button-in-button trailing-arrow CTAs, interactive clickable 6-icon tool switcher playground, and asymmetrical 12-column bento grid with `size-16` colorful gradient icons.
+   - `src/components/tool-hero.tsx`: Shared tool header featuring a `size-16 sm:size-20` gradient icon medallion, bold display `h1`, `#FFDD00` feature pill, and ambient glow.
+4. **Right Content Area**:
+   - Flexible main region (`flex-1 p-4 sm:p-6 lg:p-8`) centering tool containers (`max-w-5xl` / `max-w-6xl`).
+   - Uses `rounded-3xl` `Card` sections for primary inputs, summaries, and itemized diagnostic rows.
+5. **Global Footer (`SiteFooter`)**:
+   - Anchored at the bottom of `SidebarInset` with a subtle top border and responsive row displaying the emerald-to-violet gradient dot, `Email Tools`, `MIT License`, `emailsig.website`, and `Source on GitHub`.
 
 ## Interaction & Component Guidelines
 

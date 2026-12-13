@@ -9,10 +9,12 @@ import {
   ListPlus,
   Plus,
   ShieldCheck,
+  Shuffle,
   Trash2,
 } from "lucide-react";
 
 import { EMAIL_VALIDATOR_BATCH_KEY } from "@/components/email-validator-tool";
+import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -130,16 +132,14 @@ export function EmailPermutatorTool() {
   const allEmailStrings = visiblePermutations.map((item) => item.email);
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Email Permutator
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Generate 30+ standard B2B corporate email permutations across up to 3
-          domains and send them straight to the Email Validator.
-        </p>
-      </div>
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
+      <ToolHero
+        title="Email Permutator"
+        description="Generate 30+ standard B2B corporate email permutations across up to 3 domains and send them straight to the Email Validator."
+        icon={Shuffle}
+        gradientClass="bg-gradient-to-br from-[#7C3AED] to-[#EC4899] text-white"
+        badgeText="30+ Formats"
+      />
 
       <Card>
         <CardHeader>

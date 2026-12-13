@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, MailCheck } from "lucide-react";
+
+import { ToolHero } from "@/components/tool-hero";
+import { Button } from "@/components/ui/button";
 
 import { SpamReportView } from "@/components/spam-report-view";
 
@@ -30,24 +33,25 @@ export default function ShareableReportPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6">
-      <div className="flex items-center justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Deliverability Report
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Diagnostic scorecard retained for 7 days.
-          </p>
-        </div>
-        <Link
-          href="/spam-checker"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-        >
-          <ArrowLeft className="size-3.5" />
-          New Check
-        </Link>
-      </div>
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
+      <ToolHero
+        title="Deliverability Report"
+        description="Diagnostic scorecard retained for 7 days across authentication, DNSBLs, content hygiene, and SpamAssassin."
+        icon={MailCheck}
+        gradientClass="bg-gradient-to-br from-[#7C3AED] to-[#5B21B6] text-white"
+        badgeText="7-Day Report"
+        extra={
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-full"
+            render={<Link href="/spam-checker" />}
+          >
+            <ArrowLeft className="size-3.5" />
+            New Check
+          </Button>
+        }
+      />
 
       <Suspense
         fallback={

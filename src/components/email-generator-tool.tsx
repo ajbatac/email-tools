@@ -2,6 +2,7 @@
 
 import { type FormEvent, useMemo, useState } from "react";
 import {
+  AtSign,
   Briefcase,
   Building2,
   Check,
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -244,19 +246,16 @@ export function EmailGeneratorTool() {
     ROLE_OPTIONS.find((r) => r.value === role)?.label ?? "Founder / Executive";
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Business Email Name Generator
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Generate clean, consistent email naming conventions across executive,
-          departmental, and short formats, and check live brand domain
-          availability.
-        </p>
-      </div>
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
+      <ToolHero
+        title="Business Email Name Generator"
+        description="Generate clean, consistent email naming conventions across executive, departmental, and short formats, and check live brand domain availability."
+        icon={AtSign}
+        gradientClass="bg-gradient-to-br from-[#FFDD00] to-[#F59E0B] text-[#111827]"
+        badgeText="DNS + RDAP"
+      />
 
-      <Card>
+      <Card className="rounded-3xl border-border/80 shadow-sm">
         <CardHeader>
           <CardTitle>Team &amp; Brand Details</CardTitle>
           <CardDescription>

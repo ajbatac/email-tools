@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { ToolHero } from "@/components/tool-hero";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -124,21 +125,19 @@ export function EmailExtractorTool() {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Email Extractor
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Harvest, clean, deduplicate, and filter email addresses from messy
-            text, HTML, CSVs, or logs.
-          </p>
-        </div>
-        <Badge variant="outline" className="gap-1.5">
-          <Lock className="size-3.5 text-emerald-600" />
-          100% Client-Side (No Upload)
-        </Badge>
-      </div>
+      <ToolHero
+        title="Email Extractor"
+        description="Harvest, clean, deduplicate, and filter email addresses from messy text, HTML, CSVs, or logs."
+        icon={Filter}
+        gradientClass="bg-gradient-to-br from-[#14B8A6] to-[#4F46E5] text-white"
+        badgeText="FileReader"
+        extra={
+          <Badge variant="outline" className="gap-1.5 rounded-full bg-background/80 px-3 py-1">
+            <Lock className="size-3.5 text-[#10B981]" />
+            100% Client-Side (No Upload)
+          </Badge>
+        }
+      />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-8">
