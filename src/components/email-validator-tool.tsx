@@ -1,0 +1,579 @@
+"use client";
+
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import Script from "next/script";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  HelpCircle,
+  Loader2,
+  Mail,
+  Server,
+  ShieldAlert,
+  Sparkles,
+  UserCheck,
+  XCircle,
+} from "lucide-react";
+
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { TURNSTILE_ACTION } from "@/lib/email-validator/turnstile";
+import type {
+  EmailValidationResult,
+  VerificationStatus,
+} from "@/lib/email-validator/types";
+
+type TurnstileWidgetId = string;
+type TurnstileApi = {
+  render: (
+    container: HTMLElement,
+    options: {
+      sitekey: string;
+      action: string;
+      callback: (token: string) => void;
+      "expired-callback"?: () => void;
+      "error-callback"?: () => void;
+    },
+  ) => TurnstileWidgetId;
+  reset: (widgetId: TurnstileWidgetId) => void;
+  remove?: (widgetId: TurnstileWidgetId) => void;
+};
+
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi;
+  }
+}
+
+interface TurnstileClientConfig {
+  loaded: boolean;
+  configured: boolean;
+  siteKey: string | null;
+}
+
+const STATUS_META: Record<
+  VerificationStatus,
+  {
+    label: string;
+    badgeClass: string;
+    icon: typeof CheckCircle2;
+  }
+> = {
+  valid: {
+    label: "Valid",
+    badgeClass:
+      "border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+    icon: CheckCircle2,
+  },
+  invalid: {
+    label: "Invalid",
+    badgeClass:
+      "border-destructive/30 bg-destructive/15 text-destructive dark:text-red-300",
+    icon: XCircle,
+  },
+  risky: {
+    label: "Risky",
+    badgeClass:
+      "border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300",
+    icon: AlertTriangle,
+  },
+  unknown: {
+    label: "Unknown",
+    badgeClass: "border-border bg-muted text-muted-foreground",
+    icon: HelpCircle,
+  },
+};
+
+function CheckRow({
+  title,
+  statusLabel,
+  tone,
+  detail,
+  extra,
+}: {
+  title: string;
+  statusLabel: string;
+  tone: "pass" | "warn" | "fail" | "neutral";
+  detail: string;
+  extra?: React.ReactNode;
+}) {
+  const toneClasses: Record<typeof tone, string> = {
+    pass: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    warn: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+    fail: "border-destructive/30 bg-destructive/10 text-destructive dark:text-red-300",
+    neutral: "border-border bg-muted text-muted-foreground",
+  };
+
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border p-3.5 sm:flex-row sm:items-start sm:justify-between">
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium">{title}</span>
+          <Badge variant="outline" className={toneClasses[tone]}>
+            {statusLabel}
+          </Badge>
+        </div>
+        <p className="text-sm text-muted-foreground">{detail}</p>
+        {extra}
+      </div>
+    </div>
+  );
+}
+
+export function EmailValidatorTool() {
+  const [email, setEmail] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<EmailValidationResult | null>(null);
+  const [rateLimitRemaining, setRateLimitRemaining] = useState<number | null>(
+    null,
+  );
+
+  const [turnstileConfig, setTurnstileConfig] = useState<TurnstileClientConfig>(
+    {
+      loaded: false,
+      configured: false,
+      siteKey: null,
+    },
+  );
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileContainerRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<TurnstileWidgetId | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/email-validator")
+      .then((res) => res.json())
+      .then((data: { turnstile?: { configured?: boolean; siteKey?: string | null } }) => {
+        if (!active) return;
+        setTurnstileConfig({
+          loaded: true,
+          configured: Boolean(data.turnstile?.configured),
+          siteKey: data.turnstile?.siteKey ?? null,
+        });
+      })
+      .catch(() => {
+        if (!active) return;
+        setTurnstileConfig({
+          loaded: true,
+          configured: false,
+          siteKey: null,
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const renderTurnstileWidget = useCallback(() => {
+    if (
+      !turnstileConfig.configured ||
+      !turnstileConfig.siteKey ||
+      !turnstileContainerRef.current ||
+      !window.turnstile ||
+      widgetIdRef.current !== null
+    ) {
+      return;
+    }
+
+    widgetIdRef.current = window.turnstile.render(
+      turnstileContainerRef.current,
+      {
+        sitekey: turnstileConfig.siteKey,
+        action: TURNSTILE_ACTION,
+        callback: (token: string) => setTurnstileToken(token),
+        "expired-callback": () => setTurnstileToken(""),
+        "error-callback": () => setTurnstileToken(""),
+      },
+    );
+  }, [turnstileConfig.configured, turnstileConfig.siteKey]);
+
+  useEffect(() => {
+    renderTurnstileWidget();
+  }, [renderTurnstileWidget]);
+
+  async function submitVerification(targetEmail: string) {
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("/api/email-validator", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: targetEmail,
+          turnstileToken: turnstileToken || undefined,
+        }),
+      });
+
+      const remainingHeader = response.headers.get("X-RateLimit-Remaining");
+      if (remainingHeader !== null) {
+        const parsed = Number.parseInt(remainingHeader, 10);
+        if (!Number.isNaN(parsed)) setRateLimitRemaining(parsed);
+      }
+
+      const payload = (await response.json()) as
+        | EmailValidationResult
+        | { error?: string };
+
+      if (!response.ok) {
+        throw new Error(
+          "error" in payload && payload.error
+            ? payload.error
+            : "Verification request failed.",
+        );
+      }
+
+      setResult(payload as EmailValidationResult);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to verify email address.",
+      );
+    } finally {
+      setIsLoading(false);
+      if (widgetIdRef.current !== null && window.turnstile) {
+        window.turnstile.reset(widgetIdRef.current);
+        setTurnstileToken("");
+      }
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!email.trim()) return;
+    await submitVerification(email.trim());
+  }
+
+  const requiresTurnstile = turnstileConfig.configured;
+  const submitDisabled =
+    isLoading ||
+    !email.trim() ||
+    !turnstileConfig.loaded ||
+    (requiresTurnstile && !turnstileToken);
+
+  const statusMeta = result ? STATUS_META[result.status] : null;
+  const StatusIcon = statusMeta?.icon ?? Mail;
+
+  return (
+    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6">
+      {turnstileConfig.configured && turnstileConfig.siteKey && (
+        <Script
+          src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+          strategy="afterInteractive"
+          onReady={renderTurnstileWidget}
+        />
+      )}
+
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Email Validator
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Run instant syntax, typo, DNS/MX, disposable provider, role-based, and
+          non-intrusive SMTP mailbox checks.
+        </p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Single-Email Verification</CardTitle>
+          <CardDescription>
+            Results are cached for 24 hours to minimize repeated lookups. IP
+            rate-limiting protects server reputation.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <label htmlFor="email-input" className="sr-only">
+                Email address
+              </label>
+              <Input
+                id="email-input"
+                type="text"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="name@company.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isLoading}
+                className="flex-1"
+              />
+              <Button type="submit" disabled={submitDisabled}>
+                {isLoading ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Verifying...
+                  </>
+                ) : (
+                  "Verify Email"
+                )}
+              </Button>
+            </div>
+
+            {turnstileConfig.configured ? (
+              <div className="space-y-1.5">
+                <div ref={turnstileContainerRef} />
+                {!turnstileToken && (
+                  <p className="text-xs text-muted-foreground">
+                    Complete the Cloudflare Turnstile check before submitting.
+                  </p>
+                )}
+              </div>
+            ) : (
+              turnstileConfig.loaded && (
+                <Alert>
+                  <ShieldAlert className="size-4" />
+                  <AlertTitle>Cloudflare Turnstile not configured</AlertTitle>
+                  <AlertDescription>
+                    Add{" "}
+                    <code className="font-mono text-xs">
+                      NEXT_PUBLIC_TURNSTILE_SITE_KEY
+                    </code>
+                    ,{" "}
+                    <code className="font-mono text-xs">TURNSTILE_SECRET</code>,
+                    and{" "}
+                    <code className="font-mono text-xs">
+                      TURNSTILE_HOSTNAMES
+                    </code>{" "}
+                    to <code className="font-mono text-xs">.env.local</code> to
+                    enable public CAPTCHA enforcement.
+                  </AlertDescription>
+                </Alert>
+              )
+            )}
+          </form>
+
+          {rateLimitRemaining !== null && (
+            <p className="text-xs text-muted-foreground">
+              Remaining requests in current window: {rateLimitRemaining}
+            </p>
+          )}
+
+          {error && (
+            <Alert variant="destructive">
+              <XCircle className="size-4" />
+              <AlertTitle>Verification Error</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
+
+      {result && statusMeta && (
+        <Card>
+          <CardHeader>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <StatusIcon className="size-5 text-foreground" />
+                <CardTitle className="break-all font-mono text-base">
+                  {result.email}
+                </CardTitle>
+              </div>
+              <div className="flex items-center gap-2">
+                {result.cached && (
+                  <Badge variant="outline" className="gap-1">
+                    <Clock className="size-3" />
+                    Cached (24h)
+                  </Badge>
+                )}
+                <Badge variant="outline" className={statusMeta.badgeClass}>
+                  {statusMeta.label}
+                </Badge>
+              </div>
+            </div>
+            <CardDescription className="pt-1 text-sm text-foreground/90">
+              {result.summary}
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="space-y-3">
+            {result.suggestion && (
+              <Alert>
+                <Sparkles className="size-4" />
+                <AlertTitle>Possible domain typo detected</AlertTitle>
+                <AlertDescription className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span>
+                    Did you mean{" "}
+                    <strong className="font-mono text-foreground">
+                      {result.suggestion}
+                    </strong>
+                    ?
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={isLoading || (requiresTurnstile && !turnstileToken)}
+                    onClick={() => {
+                      const next = result.suggestion!;
+                      setEmail(next);
+                      if (!requiresTurnstile || turnstileToken) {
+                        void submitVerification(next);
+                      }
+                    }}
+                  >
+                    Use {result.suggestion}
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <CheckRow
+              title="Syntax & Typo Check"
+              statusLabel={
+                !result.checks.syntax.valid
+                  ? "Fail"
+                  : result.checks.syntax.suggestion
+                    ? "Typo Warning"
+                    : "Pass"
+              }
+              tone={
+                !result.checks.syntax.valid
+                  ? "fail"
+                  : result.checks.syntax.suggestion
+                    ? "warn"
+                    : "pass"
+              }
+              detail={result.checks.syntax.reason}
+            />
+
+            <CheckRow
+              title="Domain & MX Lookup"
+              statusLabel={
+                !result.checks.dns.checked
+                  ? "Skipped"
+                  : result.checks.dns.hasMx
+                    ? `${result.checks.dns.mxRecords.length} MX Found`
+                    : result.checks.dns.domainExists
+                      ? "No MX"
+                      : "Not Found"
+              }
+              tone={
+                !result.checks.dns.checked
+                  ? "neutral"
+                  : result.checks.dns.hasMx
+                    ? "pass"
+                    : "fail"
+              }
+              detail={result.checks.dns.reason}
+              extra={
+                result.checks.dns.mxRecords.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {result.checks.dns.mxRecords.slice(0, 5).map((mx) => (
+                      <Badge
+                        key={`${mx.priority}-${mx.exchange}`}
+                        variant="secondary"
+                        className="font-mono text-[11px]"
+                      >
+                        <Server className="size-3" />
+                        {mx.priority} {mx.exchange}
+                      </Badge>
+                    ))}
+                  </div>
+                )
+              }
+            />
+
+            <CheckRow
+              title="Disposable Email Detection"
+              statusLabel={
+                !result.checks.disposable.checked
+                  ? "Skipped"
+                  : result.checks.disposable.isDisposable
+                    ? "Disposable"
+                    : "Clean"
+              }
+              tone={
+                !result.checks.disposable.checked
+                  ? "neutral"
+                  : result.checks.disposable.isDisposable
+                    ? "fail"
+                    : "pass"
+              }
+              detail={result.checks.disposable.reason}
+            />
+
+            <CheckRow
+              title="Role-Based Account Check"
+              statusLabel={
+                !result.checks.roleBased.checked
+                  ? "Skipped"
+                  : result.checks.roleBased.isRoleBased
+                    ? "Role-Based"
+                    : "Individual"
+              }
+              tone={
+                !result.checks.roleBased.checked
+                  ? "neutral"
+                  : result.checks.roleBased.isRoleBased
+                    ? "warn"
+                    : "pass"
+              }
+              detail={result.checks.roleBased.reason}
+              extra={
+                result.checks.roleBased.matchedRole && (
+                  <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <UserCheck className="size-3.5" />
+                    Matched prefix:{" "}
+                    <code className="font-mono text-foreground">
+                      {result.checks.roleBased.matchedRole}@
+                    </code>
+                  </div>
+                )
+              }
+            />
+
+            <CheckRow
+              title="SMTP Mailbox Ping"
+              statusLabel={
+                result.checks.smtp.state === "accepted"
+                  ? "Accepted"
+                  : result.checks.smtp.state === "catch_all"
+                    ? "Catch-All"
+                    : result.checks.smtp.state === "rejected"
+                      ? "Rejected"
+                      : result.checks.smtp.state === "skipped"
+                        ? "Skipped"
+                        : "Unknown"
+              }
+              tone={
+                result.checks.smtp.state === "accepted"
+                  ? "pass"
+                  : result.checks.smtp.state === "catch_all"
+                    ? "warn"
+                    : result.checks.smtp.state === "rejected"
+                      ? "fail"
+                      : "neutral"
+              }
+              detail={result.checks.smtp.reason}
+              extra={
+                (result.checks.smtp.mxHost || result.checks.smtp.code) && (
+                  <p className="mt-1 font-mono text-xs text-muted-foreground">
+                    {result.checks.smtp.mxHost
+                      ? `Host: ${result.checks.smtp.mxHost}`
+                      : ""}
+                    {result.checks.smtp.code
+                      ? ` · Code: ${result.checks.smtp.code}`
+                      : ""}
+                  </p>
+                )
+              }
+            />
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,40 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+
+## Project Architecture & Conventions
+
+- **Package & Runtime**: Next.js `16.5.1` (`cacheComponents: true`, `partialPrefetching: true`, `reactCompiler: true`) with React `19.3.1`, TypeScript, and Tailwind CSS v4 (`@tailwindcss/turbopack`).
+- **Cache Components Rules**:
+  - Any Client Component calling `usePathname()`, `useSearchParams()`, `useParams()`, or `useSelectedLayoutSegment(s)` must be wrapped in `<Suspense>` with a deterministic fallback (see `src/components/app-sidebar.tsx` and `src/components/site-header.tsx`).
+  - Do not call `Date.now()` or `new Date()` directly in prerendered Server Components.
+- **UI Primitives (`shadcn/ui` `base-nova`)**:
+  - Components live in `src/components/ui/` and use `@base-ui/react` primitives. Prefer Base UI's `render` prop (e.g., `render={<Link href="..." />}`) instead of Radix `asChild`.
+  - Class merging uses `import { cn } from "cn"`.
+  - React 19 ESLint (`react-hooks/set-state-in-effect`) disallows synchronous `setState` inside `useEffect` — use `useSyncExternalStore` for browser subscriptions (see `src/hooks/use-mobile.ts`).
+- **App Shell & Navigation**:
+  - Root shell lives in `src/components/app-shell.tsx` (`TooltipProvider` → `SidebarProvider` → `AppSidebar` + `SidebarInset` with `SiteHeader`, content area, and `SiteFooter`).
+  - Register new tools in `src/config/navigation.ts` (`NAV_ITEMS`) so the sidebar menu and header breadcrumbs stay synchronized.
+- **Email Validator Engine (`src/lib/email-validator/`)**:
+  - Server-only modules: `syntax.ts`, `dns.ts`, `disposable-and-role.ts`, `smtp.ts`, `verify.ts`, `cache.ts`, `rate-limit.ts`, `turnstile.ts`.
+  - API endpoint: `src/app/api/email-validator/route.ts` (`GET` returns Turnstile config status; `POST` applies IP rate limit, Turnstile verification, 24h cache lookup, and email verification).
+  - Never hardcode secrets or Turnstile keys; use `.env.local` (`.env*` is gitignored except `.env.example`).
+- **Verification Commands**:
+  - `node --test src/lib/email-validator/__tests__/validator.test.ts`
+  - `npx tsc --noEmit`
+  - `npm run lint`
+  - `npm run build`

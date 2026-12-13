@@ -1,0 +1,157 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import test from "node:test";
+
+import type * as CacheModule from "../cache";
+import type * as DisposableAndRoleModule from "../disposable-and-role";
+import type * as RateLimitModule from "../rate-limit";
+import type * as SyntaxModule from "../syntax";
+import type * as TurnstileModule from "../turnstile";
+import type { EmailValidationResult } from "../types";
+
+const require = createRequire(import.meta.url);
+const { getCachedValidationResult, setCachedValidationResult } = require(
+  "../cache.ts",
+) as typeof CacheModule;
+const { checkDisposableDomain, checkRoleBasedLocalPart } = require(
+  "../disposable-and-role.ts",
+) as typeof DisposableAndRoleModule;
+const { checkIpRateLimit, extractClientIp } = require(
+  "../rate-limit.ts",
+) as typeof RateLimitModule;
+const { checkEmailSyntax } = require("../syntax.ts") as typeof SyntaxModule;
+const { verifyTurnstileToken } = require(
+  "../turnstile.ts",
+) as typeof TurnstileModule;
+
+test("checkEmailSyntax validates RFC syntax and catches domain typos", () => {
+  const valid = checkEmailSyntax("  Alice.Smith+work@Gmail.COM ");
+  assert.equal(valid.valid, true);
+  assert.equal(valid.normalizedEmail, "Alice.Smith+work@gmail.com");
+  assert.equal(valid.suggestion, null);
+
+  const typo = checkEmailSyntax("alex@gamil.com");
+  assert.equal(typo.valid, true);
+  assert.equal(typo.suggestion, "alex@gmail.com");
+
+  const tldTypo = checkEmailSyntax("alex@company.con");
+  assert.equal(tldTypo.valid, true);
+  assert.equal(tldTypo.suggestion, "alex@company.com");
+
+  const invalid = checkEmailSyntax("bad..dot@example.com");
+  assert.equal(invalid.valid, false);
+  assert.equal(invalid.normalizedEmail, null);
+
+  const noAt = checkEmailSyntax("missing-at.com");
+  assert.equal(noAt.valid, false);
+});
+
+test("checkDisposableDomain detects known disposable email providers and subdomains", () => {
+  assert.equal(checkDisposableDomain("mailinator.com").isDisposable, true);
+  assert.equal(checkDisposableDomain("10minutemail.com").isDisposable, true);
+  assert.equal(checkDisposableDomain("sub.mailinator.com").isDisposable, true);
+  assert.equal(checkDisposableDomain("gmail.com").isDisposable, false);
+});
+
+test("checkRoleBasedLocalPart flags role addresses including +tags", () => {
+  assert.equal(checkRoleBasedLocalPart("info").isRoleBased, true);
+  assert.equal(checkRoleBasedLocalPart("Support+billing").isRoleBased, true);
+  assert.equal(checkRoleBasedLocalPart("sales").isRoleBased, true);
+  assert.equal(checkRoleBasedLocalPart("admin").isRoleBased, true);
+  assert.equal(checkRoleBasedLocalPart("jane.doe").isRoleBased, false);
+});
+
+test("24h cache stores and marks cached hits", () => {
+  const sample: EmailValidationResult = {
+    email: "cache-test@example.com",
+    status: "valid",
+    summary: "Valid",
+    suggestion: null,
+    cached: false,
+    checkedAt: "2026-12-13T18:00:00.000Z",
+    checks: {
+      syntax: {
+        valid: true,
+        normalizedEmail: "cache-test@example.com",
+        localPart: "cache-test",
+        domain: "example.com",
+        reason: "ok",
+        suggestion: null,
+      },
+      dns: {
+        checked: true,
+        domainExists: true,
+        hasMx: true,
+        mxRecords: [{ exchange: "mx.example.com", priority: 10 }],
+        reason: "ok",
+      },
+      disposable: {
+        checked: true,
+        isDisposable: false,
+        matchedDomain: null,
+        reason: "ok",
+      },
+      roleBased: {
+        checked: true,
+        isRoleBased: false,
+        matchedRole: null,
+        reason: "ok",
+      },
+      smtp: {
+        state: "accepted",
+        mxHost: "mx.example.com",
+        code: 250,
+        response: "OK",
+        catchAll: false,
+        reason: "ok",
+      },
+    },
+  };
+
+  setCachedValidationResult("CACHE-TEST@example.com", sample);
+  const hit = getCachedValidationResult("cache-test@example.com");
+  assert.ok(hit);
+  assert.equal(hit.cached, true);
+  assert.equal(hit.email, "cache-test@example.com");
+});
+
+test("IP rate limiter blocks after window limit and extracts forwarded IPs", () => {
+  const headers = new Headers({
+    "x-forwarded-for": "203.0.113.10, 10.0.0.1",
+  });
+  assert.equal(extractClientIp(headers), "203.0.113.10");
+
+  const testIp = "198.51.100.42";
+  for (let i = 0; i < 10; i++) {
+    const res = checkIpRateLimit(testIp);
+    assert.equal(res.allowed, true);
+  }
+  const blocked = checkIpRateLimit(testIp);
+  assert.equal(blocked.allowed, false);
+  assert.ok(blocked.retryAfterSeconds >= 1);
+});
+
+test("verifyTurnstileToken fails closed when secret is set and token/hostnames missing", async () => {
+  const prevSecret = process.env.TURNSTILE_SECRET;
+  const prevHosts = process.env.TURNSTILE_HOSTNAMES;
+
+  try {
+    delete process.env.TURNSTILE_SECRET;
+    delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+    delete process.env.TURNSTILE_ENFORCE;
+    const unconfigured = await verifyTurnstileToken(undefined);
+    assert.equal(unconfigured.ok, true);
+    assert.equal(unconfigured.enforced, false);
+
+    process.env.TURNSTILE_SECRET = "dummy-secret";
+    process.env.TURNSTILE_HOSTNAMES = "localhost";
+    const missingToken = await verifyTurnstileToken("");
+    assert.equal(missingToken.ok, false);
+    assert.equal(missingToken.enforced, true);
+  } finally {
+    if (prevSecret === undefined) delete process.env.TURNSTILE_SECRET;
+    else process.env.TURNSTILE_SECRET = prevSecret;
+    if (prevHosts === undefined) delete process.env.TURNSTILE_HOSTNAMES;
+    else process.env.TURNSTILE_HOSTNAMES = prevHosts;
+  }
+});

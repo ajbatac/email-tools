@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+
+import { EmailValidatorTool } from "@/components/email-validator-tool";
+
+export const metadata: Metadata = {
+  title: "Email Validator | Email Tools",
+  description:
+    "Single-email verification with syntax, typo, DNS/MX, disposable, role-based, and SMTP mailbox checks.",
+};
+
+export default function EmailValidatorPage() {
+  return <EmailValidatorTool />;
+}
