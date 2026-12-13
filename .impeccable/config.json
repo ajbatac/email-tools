@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-12-13T20:00:05.321Z",
+        "reason": "Explicitly required for Basic early-web preset in THEMES.md"
+      }
+    ]
+  }
+}
