@@ -5,7 +5,26 @@ import type { DomainCheckResult } from "./types";
 const DNS_TIMEOUT_MS = 4000;
 const RDAP_TIMEOUT_MS = 5000;
 const DOMAIN_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+const RDAP_BOOTSTRAP_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const MAX_CACHE_ENTRIES = 2000;
+
+/**
+ * Direct registry RDAP base URLs so serverless Workers avoid rdap.org bot blocks.
+ */
+const KNOWN_TLD_RDAP_BASE: Record<string, string> = {
+  com: "https://rdap.verisign.com/com/v1/",
+  org: "https://rdap.publicinterestregistry.org/rdap/",
+  io: "https://rdap.identitydigital.services/rdap/",
+  co: "https://rdap.registry.co/rdap/",
+  website: "https://rdap.radix.host/rdap/",
+  xyz: "https://rdap.centralnic.com/xyz/",
+  dev: "https://pubapi.registry.google/rdap/",
+};
+
+interface RdapBootstrapCache {
+  byTld: Map<string, string>;
+  expiresAt: number;
+}
 
 const DOMAIN_REGEX =
   /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
@@ -17,6 +36,7 @@ interface CacheEntry {
 
 const globalForDomainCache = globalThis as typeof globalThis & {
   __emailGeneratorDomainCache?: Map<string, CacheEntry>;
+  __emailGeneratorRdapBootstrap?: RdapBootstrapCache;
 };
 
 function getCache(): Map<string, CacheEntry> {
@@ -116,6 +136,66 @@ function extractRdapEventDate(
   return typeof match?.eventDate === "string" ? match.eventDate : null;
 }
 
+async function getIanaRdapBaseUrl(tld: string): Promise<string | null> {
+  if (KNOWN_TLD_RDAP_BASE[tld]) {
+    return KNOWN_TLD_RDAP_BASE[tld];
+  }
+  if (!tld || tld === "invalid") {
+    return null;
+  }
+
+  const cached = globalForDomainCache.__emailGeneratorRdapBootstrap;
+  const now = Date.now();
+  if (cached && cached.expiresAt > now) {
+    return cached.byTld.get(tld) ?? null;
+  }
+
+  try {
+    const res = await fetch("https://data.iana.org/rdap/dns.json", {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(RDAP_TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+
+    const payload = (await res.json()) as {
+      services?: [string[], string[]][];
+    };
+    if (!Array.isArray(payload.services)) return null;
+
+    const byTld = new Map<string, string>();
+    for (const entry of payload.services) {
+      const [tlds, urls] = entry;
+      const base = urls?.[0];
+      if (!Array.isArray(tlds) || typeof base !== "string" || !base) continue;
+      for (const item of tlds) {
+        byTld.set(item.toLowerCase(), base);
+      }
+    }
+
+    globalForDomainCache.__emailGeneratorRdapBootstrap = {
+      byTld,
+      expiresAt: now + RDAP_BOOTSTRAP_TTL_MS,
+    };
+    return byTld.get(tld) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function buildRdapRequestUrls(domain: string): Promise<string[]> {
+  const tld = domain.split(".").pop()?.toLowerCase() ?? "";
+  const directBase = await getIanaRdapBaseUrl(tld);
+  const urls: string[] = [];
+
+  if (directBase) {
+    const normalized = directBase.endsWith("/") ? directBase : `${directBase}/`;
+    urls.push(`${normalized}domain/${encodeURIComponent(domain)}`);
+  }
+
+  urls.push(`https://rdap.org/domain/${encodeURIComponent(domain)}`);
+  return urls;
+}
+
 async function lookupRdap(domain: string): Promise<{
   outcome: "registered" | "not_found" | "inconclusive";
   registrar: string | null;
@@ -123,60 +203,57 @@ async function lookupRdap(domain: string): Promise<{
   expiresAt: string | null;
   nameServers: string[];
 }> {
-  try {
-    const response = await fetch(
-      `https://rdap.org/domain/${encodeURIComponent(domain)}`,
-      {
+  const candidateUrls = await buildRdapRequestUrls(domain);
+
+  for (const rdapUrl of candidateUrls) {
+    try {
+      const response = await fetch(rdapUrl, {
         headers: {
           Accept: "application/rdap+json, application/json",
         },
         signal: AbortSignal.timeout(RDAP_TIMEOUT_MS),
-      },
-    );
+      });
 
-    if (response.status === 404) {
+      if (response.status === 404) {
+        return {
+          outcome: "not_found",
+          registrar: null,
+          registeredAt: null,
+          expiresAt: null,
+          nameServers: [],
+        };
+      }
+
+      if (!response.ok) {
+        continue;
+      }
+
+      const payload = (await response.json()) as RdapPayload;
+      const nameServers = Array.isArray(payload.nameservers)
+        ? payload.nameservers
+            .map((ns) => ns.ldhName?.trim().toLowerCase())
+            .filter((ns): ns is string => Boolean(ns))
+        : [];
+
       return {
-        outcome: "not_found",
-        registrar: null,
-        registeredAt: null,
-        expiresAt: null,
-        nameServers: [],
+        outcome: "registered",
+        registrar: extractRegistrarName(payload.entities),
+        registeredAt: extractRdapEventDate(payload.events, "registration"),
+        expiresAt: extractRdapEventDate(payload.events, "expiration"),
+        nameServers,
       };
+    } catch {
+      // Try next candidate RDAP endpoint.
     }
-
-    if (!response.ok) {
-      return {
-        outcome: "inconclusive",
-        registrar: null,
-        registeredAt: null,
-        expiresAt: null,
-        nameServers: [],
-      };
-    }
-
-    const payload = (await response.json()) as RdapPayload;
-    const nameServers = Array.isArray(payload.nameservers)
-      ? payload.nameservers
-          .map((ns) => ns.ldhName?.trim().toLowerCase())
-          .filter((ns): ns is string => Boolean(ns))
-      : [];
-
-    return {
-      outcome: "registered",
-      registrar: extractRegistrarName(payload.entities),
-      registeredAt: extractRdapEventDate(payload.events, "registration"),
-      expiresAt: extractRdapEventDate(payload.events, "expiration"),
-      nameServers,
-    };
-  } catch {
-    return {
-      outcome: "inconclusive",
-      registrar: null,
-      registeredAt: null,
-      expiresAt: null,
-      nameServers: [],
-    };
   }
+
+  return {
+    outcome: "inconclusive",
+    registrar: null,
+    registeredAt: null,
+    expiresAt: null,
+    nameServers: [],
+  };
 }
 
 export function isValidDomainName(domain: string): boolean {

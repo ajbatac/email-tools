@@ -46,7 +46,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - Companion deployment files: `workers/email-routing-inbound.ts` (Cloudflare Email Routing Worker) and `docker/spamassassin/` (containerized `spamd` HTTP bridge for `SPAMASSASSIN_URL`).
   - Dynamic route `src/app/spam-checker/report/[id]/page.tsx` wraps `await params` inside `<Suspense>` to satisfy `cacheComponents: true`.
 - **Business Email Name Generator (`src/lib/email-generator/`)**:
-  - Modules: `types.ts`, `generator.ts` (pattern categorization into `personal_executive`, `departmental_alias`, `short_creative` + Markdown/CSV policy export), `domain-check.ts` (DNS + `rdap.org` availability check with 15-min cache).
+  - Modules: `types.ts`, `generator.ts` (pattern categorization into `personal_executive`, `departmental_alias`, `short_creative` + Markdown/CSV policy export), `domain-check.ts` (DNS + direct TLD registry / IANA-bootstrapped RDAP availability check with `rdap.org` fallback and 15-min cache).
   - API route: `src/app/api/email-generator/domain/route.ts` (`POST` rate-limited domain availability lookup).
 - **Temporary Disposable Email Engine (`src/lib/temp-mail/`)**:
   - Modules: `types.ts`, `alias.ts`, `otp.ts` (4–8 digit verification code extractor), `sanitizer.ts` (strips scripts, tracking pixels, remote images, event handlers, and blocks unsafe attachments), `ingest.ts`, `store.ts` (30-minute auto-destruct TTL store supporting in-memory, optional `TEMP_MAIL_KV`, and optional Upstash Redis REST).
@@ -59,7 +59,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - **Email Extractor (`src/lib/email-extractor/`)**:
   - Client-only modules: `types.ts`, `extractor.ts` (browser-safe extraction from messy text/HTML/CSV, static asset filtering, deduplication, sorting, role exclusion, domain include/exclude filtering, top-domain stats, comma/semicolon/newline/CSV export).
 - **Email Header Analyzer (`src/lib/email-header-analyzer/`)**:
-  - Modules: `types.ts`, `parser.ts` (unfolded RFC 5322 parsing, chronological `Received:` hop ordering, transit latency & bottleneck calculation, `Authentication-Results` parsing for SPF/DKIM/DMARC/ARC, `Reply-To` mismatch detection, originating IP extraction), and `geoip.ts` (24h cached batch GeoIP + ASN lookup via `ipwho.is`).
+  - Modules: `types.ts`, `parser.ts` (unfolded RFC 5322 parsing, chronological `Received:` hop ordering, transit latency & bottleneck calculation, `Authentication-Results` parsing for SPF/DKIM/DMARC/ARC, `Reply-To` mismatch detection, originating IP extraction), and `geoip.ts` (24h cached batch GeoIP + ASN lookup via `ipwho.is` with automatic fallbacks to `freeipapi.com` and `get.geojs.io`).
   - API route: `src/app/api/email-header-analyzer/geoip/route.ts` (`POST` IP rate-limited batch GeoIP lookup).
 - **Verification Commands**:
   - `npm test` (`node --test src/lib/email-validator/__tests__/validator.test.ts src/lib/spam-checker/__tests__/spam-checker.test.ts src/lib/email-generator/__tests__/generator.test.ts src/lib/temp-mail/__tests__/temp-mail.test.ts src/lib/email-permutator/__tests__/permutator.test.ts src/lib/mailto/__tests__/mailto.test.ts src/lib/email-extractor/__tests__/extractor.test.ts src/lib/email-header-analyzer/__tests__/analyzer.test.ts src/hooks/__tests__/scroll-threshold.test.ts src/lib/__tests__/color-theme.test.ts src/lib/__tests__/llms-txt.test.ts`)

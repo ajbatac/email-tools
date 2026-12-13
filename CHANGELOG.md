@@ -77,6 +77,11 @@ const CONTENT_SECURITY_POLICY = [
   - `src/app/changelog/rss/route.ts` and `src/app/rss.xml/route.ts`: Both serve validated `application/rss+xml; charset=utf-8` feeds.
 - Incremented `package.json` `"version"` to `"0.2.0"`, added clickable `v0.2.0` and `Changelog` links alongside `llms.txt` in `src/components/site-footer.tsx`, and added `/changelog`, `/changelog/rss`, `/rss.xml`, and `/llms.txt` to `src/app/sitemap.ts` and `src/app/robots.ts`.
 
+### Upstream Provider Resilience (GeoIP & Authoritative RDAP)
+
+- Updated `src/lib/email-header-analyzer/geoip.ts` (`GEO_PROVIDERS`) to fall back cleanly from `ipwho.is` (which returned `429` on shared Cloudflare Workers egress IPs) through `freeipapi.com` and `get.geojs.io`.
+- Updated `src/lib/email-generator/domain-check.ts` (`KNOWN_TLD_RDAP_BASE`, `getIanaRdapBaseUrl`) to query authoritative TLD RDAP registries directly (plus 24h-cached `data.iana.org/rdap/dns.json` bootstrap) before falling back to `rdap.org`, avoiding `rdap.org` `403` blocks on Workers.
+
 ---
 
 ## [0.1.0] - 2026-12-13

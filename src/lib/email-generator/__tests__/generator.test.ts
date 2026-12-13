@@ -97,6 +97,24 @@ test("isValidDomainName and checkDomainAvailability handle RDAP 404/200", async 
     assert.equal(registered.status, "registered");
     assert.equal(registered.registrar, "Cloudflare, Inc.");
     assert.equal(registered.expiresAt, "2028-01-01T00:00:00Z");
+
+    const requestedUrls: string[] = [];
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      requestedUrls.push(url);
+      if (url.includes("rdap.verisign.com")) {
+        return new Response(null, { status: 404 });
+      }
+      return new Response("<html>Blocked</html>", { status: 403 });
+    }) as typeof fetch;
+
+    const directCom = await checkDomainAvailability(
+      "definitely-unregistered-brand-991827.com",
+    );
+    assert.equal(directCom.status, "available");
+    assert.ok(
+      requestedUrls[0]?.startsWith("https://rdap.verisign.com/com/v1/domain/"),
+    );
   } finally {
     globalThis.fetch = prevFetch;
   }

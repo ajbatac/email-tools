@@ -27,6 +27,7 @@ function isPrivateIp(ip: string): boolean {
 
 const GEOIP_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_IPS_PER_BATCH = 15;
+const PROVIDER_TIMEOUT_MS = 4000;
 
 interface CacheEntry {
   value: GeoIpLookupResult;
@@ -57,6 +58,130 @@ interface IpWhoIsResponse {
   message?: string;
 }
 
+interface FreeIpApiResponse {
+  countryName?: string;
+  countryCode?: string;
+  cityName?: string;
+  asn?: string | number;
+  asnOrganization?: string;
+}
+
+interface GeoJsResponse {
+  country?: string;
+  country_code?: string;
+  city?: string;
+  asn?: number | string;
+  organization_name?: string;
+  organization?: string;
+}
+
+interface GeoProviderAttempt {
+  result?: GeoIpLookupResult;
+  error?: string;
+}
+
+function normalizeAsn(raw: number | string | undefined): string | null {
+  if (raw === undefined || raw === null) return null;
+  const text = String(raw).trim();
+  if (!text) return null;
+  return /^AS/i.test(text) ? text.toUpperCase() : `AS${text}`;
+}
+
+async function queryIpWhoIs(
+  ip: string,
+  fetchFn: typeof fetch,
+): Promise<GeoProviderAttempt> {
+  const response = await fetchFn(
+    `https://ipwho.is/${encodeURIComponent(ip)}`,
+    {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+    },
+  );
+  if (!response.ok) {
+    return { error: `GeoIP provider returned HTTP ${response.status}` };
+  }
+  const payload = (await response.json()) as IpWhoIsResponse;
+  if (payload.success === false) {
+    return { error: payload.message ?? "GeoIP lookup unavailable" };
+  }
+  return {
+    result: {
+      ip,
+      isPrivate: false,
+      country: payload.country ?? null,
+      countryCode: payload.country_code ?? null,
+      city: payload.city ?? null,
+      asn: normalizeAsn(payload.connection?.asn),
+      org: payload.connection?.org || payload.connection?.isp || null,
+    },
+  };
+}
+
+async function queryFreeIpApi(
+  ip: string,
+  fetchFn: typeof fetch,
+): Promise<GeoProviderAttempt> {
+  const response = await fetchFn(
+    `https://freeipapi.com/api/json/${encodeURIComponent(ip)}`,
+    {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+    },
+  );
+  if (!response.ok) {
+    return { error: `GeoIP fallback returned HTTP ${response.status}` };
+  }
+  const payload = (await response.json()) as FreeIpApiResponse;
+  if (!payload.countryCode && !payload.countryName) {
+    return { error: "GeoIP fallback returned empty location." };
+  }
+  return {
+    result: {
+      ip,
+      isPrivate: false,
+      country: payload.countryName ?? null,
+      countryCode: payload.countryCode ?? null,
+      city: payload.cityName ?? null,
+      asn: normalizeAsn(payload.asn),
+      org: payload.asnOrganization ?? null,
+    },
+  };
+}
+
+async function queryGeoJs(
+  ip: string,
+  fetchFn: typeof fetch,
+): Promise<GeoProviderAttempt> {
+  const response = await fetchFn(
+    `https://get.geojs.io/v1/ip/geo/${encodeURIComponent(ip)}.json`,
+    {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+    },
+  );
+  if (!response.ok) {
+    return { error: `GeoIP fallback returned HTTP ${response.status}` };
+  }
+  const payload = (await response.json()) as GeoJsResponse;
+  if (!payload.country_code && !payload.country) {
+    return { error: "GeoIP fallback returned empty location." };
+  }
+  return {
+    result: {
+      ip,
+      isPrivate: false,
+      country: payload.country ?? null,
+      countryCode: payload.country_code ?? null,
+      city: payload.city ?? null,
+      asn: normalizeAsn(payload.asn),
+      org: payload.organization_name || payload.organization || null,
+    },
+  };
+}
+
+const GEO_PROVIDERS = [queryIpWhoIs, queryFreeIpApi, queryGeoJs] as const;
+
 export async function lookupSingleGeoIp(
   rawIp: string,
   fetchFn: typeof fetch = fetch,
@@ -82,72 +207,36 @@ export async function lookupSingleGeoIp(
     return cached.value;
   }
 
-  try {
-    const response = await fetchFn(
-      `https://ipwho.is/${encodeURIComponent(ip)}`,
-      {
-        headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(4000),
-      },
-    );
+  let lastError = "GeoIP lookup timed out or is offline.";
 
-    if (!response.ok) {
-      return {
-        ip,
-        isPrivate: false,
-        country: null,
-        countryCode: null,
-        city: null,
-        asn: null,
-        org: null,
-        error: `GeoIP provider returned HTTP ${response.status}`,
-      };
+  for (const queryProvider of GEO_PROVIDERS) {
+    try {
+      const attempt = await queryProvider(ip, fetchFn);
+      if (attempt.result) {
+        cache.set(ip, {
+          value: attempt.result,
+          expiresAt: now + GEOIP_CACHE_TTL_MS,
+        });
+        return attempt.result;
+      }
+      if (attempt.error) {
+        lastError = attempt.error;
+      }
+    } catch {
+      // Fall through to the next GeoIP provider on timeout or network failure.
     }
-
-    const payload = (await response.json()) as IpWhoIsResponse;
-    if (payload.success === false) {
-      return {
-        ip,
-        isPrivate: false,
-        country: null,
-        countryCode: null,
-        city: null,
-        asn: null,
-        org: null,
-        error: payload.message ?? "GeoIP lookup unavailable",
-      };
-    }
-
-    const asnValue = payload.connection?.asn
-      ? `AS${payload.connection.asn}`
-      : null;
-    const orgValue =
-      payload.connection?.org || payload.connection?.isp || null;
-
-    const result: GeoIpLookupResult = {
-      ip,
-      isPrivate: false,
-      country: payload.country ?? null,
-      countryCode: payload.country_code ?? null,
-      city: payload.city ?? null,
-      asn: asnValue,
-      org: orgValue,
-    };
-
-    cache.set(ip, { value: result, expiresAt: now + GEOIP_CACHE_TTL_MS });
-    return result;
-  } catch {
-    return {
-      ip,
-      isPrivate: false,
-      country: null,
-      countryCode: null,
-      city: null,
-      asn: null,
-      org: null,
-      error: "GeoIP lookup timed out or is offline.",
-    };
   }
+
+  return {
+    ip,
+    isPrivate: false,
+    country: null,
+    countryCode: null,
+    city: null,
+    asn: null,
+    org: null,
+    error: lastError,
+  };
 }
 
 export async function lookupBatchGeoIp(

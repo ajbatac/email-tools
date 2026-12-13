@@ -113,3 +113,31 @@ test("isPrivateOrReservedIp and lookupBatchGeoIp handle private IPs and mock pro
   assert.equal(geo["8.8.8.8"].asn, "AS15169");
   assert.equal(geo["8.8.8.8"].org, "Google LLC");
 });
+
+test("lookupBatchGeoIp falls back cleanly when primary provider returns HTTP 429", async () => {
+  const fallbackFetch = (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.includes("ipwho.is")) {
+      return new Response(null, { status: 429 });
+    }
+    if (url.includes("freeipapi.com")) {
+      return new Response(
+        JSON.stringify({
+          countryName: "United States",
+          countryCode: "US",
+          cityName: "Mountain View",
+          asn: "15169",
+          asnOrganization: "Google LLC",
+        }),
+        { status: 200 },
+      );
+    }
+    return new Response(null, { status: 500 });
+  }) as typeof fetch;
+
+  const geo = await lookupBatchGeoIp(["9.9.9.9"], fallbackFetch);
+  assert.equal(geo["9.9.9.9"].countryCode, "US");
+  assert.equal(geo["9.9.9.9"].city, "Mountain View");
+  assert.equal(geo["9.9.9.9"].asn, "AS15169");
+  assert.equal(geo["9.9.9.9"].org, "Google LLC");
+});

@@ -39,6 +39,7 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
         items: [
           "Redesigned light-mode theme palettes so surfaces, borders, sidebars, and accent highlights adapt vividly when switching presets.",
           "Removed the decorative circular backdrop behind the sidebar brand logo for a cleaner, crisper header lockup.",
+          "Added automatic backup providers for server location lookups and direct domain registry checks so results remain fast and reliable under shared hosting limits.",
           "Expanded Documentation, Frequently Asked Questions, social preview metadata, and static legal pages.",
         ],
       },
