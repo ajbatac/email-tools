@@ -44,5 +44,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: `${CANONICAL_URL}/email-header-analyzer`,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
   ];
 }

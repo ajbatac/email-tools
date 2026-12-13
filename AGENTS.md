@@ -19,7 +19,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Project Architecture & Conventions
 
 - **Package & Runtime**: Next.js `16.5.1` (`cacheComponents: true`, `partialPrefetching: true`, `reactCompiler: true`) with React `19.3.1`, TypeScript, Tailwind CSS v4 (`@tailwindcss/turbopack`), and Cloudflare Workers deployment via `vinext` (`vite.config.ts`, `cloudflare.config.ts`).
-- **Canonical URL & Branding**: Defined in `src/lib/site-config.ts` (`CANONICAL_URL` defaults to `https://tools.emailsig.website`; `BRAND_LOGO_URL` points to `https://www.emailsig.website/images/email-sig-logo.png`), wired into `next.config.ts` (`images.remotePatterns`), `src/app/layout.tsx`, `src/components/site-header.tsx`, `src/components/app-sidebar.tsx`, `src/app/email-validator/page.tsx`, `src/app/spam-checker/page.tsx`, `src/app/email-generator/page.tsx`, `src/app/temp-mail/page.tsx`, `src/app/email-permutator/page.tsx`, `src/app/mailto-generator/page.tsx`, `src/app/email-extractor/page.tsx`, `src/app/sitemap.ts`, and `src/app/robots.ts`.
+- **Canonical URL & Branding**: Defined in `src/lib/site-config.ts` (`CANONICAL_URL` defaults to `https://tools.emailsig.website`; `BRAND_LOGO_URL` points to `https://www.emailsig.website/images/email-sig-logo.png`), wired into `next.config.ts` (`images.remotePatterns`), `src/app/layout.tsx`, `src/components/site-header.tsx`, `src/components/app-sidebar.tsx`, `src/app/email-validator/page.tsx`, `src/app/spam-checker/page.tsx`, `src/app/email-generator/page.tsx`, `src/app/temp-mail/page.tsx`, `src/app/email-permutator/page.tsx`, `src/app/mailto-generator/page.tsx`, `src/app/email-extractor/page.tsx`, `src/app/email-header-analyzer/page.tsx`, `src/app/sitemap.ts`, and `src/app/robots.ts`.
 - **Cache Components Rules**:
   - Any Client Component calling `usePathname()`, `useSearchParams()`, `useParams()`, or `useSelectedLayoutSegment(s)` must be wrapped in `<Suspense>` with a deterministic fallback (see `src/components/app-sidebar.tsx` and `src/components/site-header.tsx`).
   - Do not call `Date.now()` or `new Date()` directly in prerendered Server Components.
@@ -55,8 +55,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - Modules: `types.ts`, `builder.ts` (`encodeMailtoParam` using `%20` and `%0D%0A`, `buildMailtoUri`, HTML-escaped `buildMailtoAnchorHtml`, and email-safe `buildMailtoStyledButtonHtml`).
 - **Email Extractor (`src/lib/email-extractor/`)**:
   - Client-only modules: `types.ts`, `extractor.ts` (browser-safe extraction from messy text/HTML/CSV, static asset filtering, deduplication, sorting, role exclusion, domain include/exclude filtering, top-domain stats, comma/semicolon/newline/CSV export).
+- **Email Header Analyzer (`src/lib/email-header-analyzer/`)**:
+  - Modules: `types.ts`, `parser.ts` (unfolded RFC 5322 parsing, chronological `Received:` hop ordering, transit latency & bottleneck calculation, `Authentication-Results` parsing for SPF/DKIM/DMARC/ARC, `Reply-To` mismatch detection, originating IP extraction), and `geoip.ts` (24h cached batch GeoIP + ASN lookup via `ipwho.is`).
+  - API route: `src/app/api/email-header-analyzer/geoip/route.ts` (`POST` IP rate-limited batch GeoIP lookup).
 - **Verification Commands**:
-  - `npm test` (`node --test src/lib/email-validator/__tests__/validator.test.ts src/lib/spam-checker/__tests__/spam-checker.test.ts src/lib/email-generator/__tests__/generator.test.ts src/lib/temp-mail/__tests__/temp-mail.test.ts src/lib/email-permutator/__tests__/permutator.test.ts src/lib/mailto/__tests__/mailto.test.ts src/lib/email-extractor/__tests__/extractor.test.ts`)
+  - `npm test` (`node --test src/lib/email-validator/__tests__/validator.test.ts src/lib/spam-checker/__tests__/spam-checker.test.ts src/lib/email-generator/__tests__/generator.test.ts src/lib/temp-mail/__tests__/temp-mail.test.ts src/lib/email-permutator/__tests__/permutator.test.ts src/lib/mailto/__tests__/mailto.test.ts src/lib/email-extractor/__tests__/extractor.test.ts src/lib/email-header-analyzer/__tests__/analyzer.test.ts`)
   - `npm run typecheck` (`next typegen && tsc --noEmit`)
   - `npm run lint`
   - `npm run build`

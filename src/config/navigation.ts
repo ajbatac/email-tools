@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   AtSign,
   Clock,
+  FileSearch,
   Filter,
   Home,
   Link2,
@@ -26,11 +27,11 @@ export const NAV_ITEMS: NavItem[] = [
     title: "Main",
     href: "/",
     icon: Home,
-    description: "Explore all 7 free, privacy-first email tools.",
+    description: "Explore all 8 free, privacy-first email tools.",
     tagline: "All-in-One Hub",
     gradientClass: "bg-gradient-to-br from-[#10B981] to-[#7C3AED] text-white",
     softBgClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-    badgeText: "7 Tools",
+    badgeText: "8 Tools",
   },
   {
     title: "Email Validator",
@@ -108,6 +109,17 @@ export const NAV_ITEMS: NavItem[] = [
     gradientClass: "bg-gradient-to-br from-[#14B8A6] to-[#4F46E5] text-white",
     softBgClass: "bg-teal-500/12 text-teal-800 dark:text-teal-300",
     badgeText: "FileReader",
+  },
+  {
+    title: "Header Analyzer",
+    href: "/email-header-analyzer",
+    icon: FileSearch,
+    description:
+      "Trace raw Gmail & Outlook headers hop-by-hop, measure transit latency, inspect SPF/DKIM/DMARC/ARC, and look up GeoIP & ASNs.",
+    tagline: "Hop Timeline + GeoIP",
+    gradientClass: "bg-gradient-to-br from-[#0EA5E9] to-[#7C3AED] text-white",
+    softBgClass: "bg-sky-500/12 text-sky-800 dark:text-sky-300",
+    badgeText: "Auth + Hops",
   },
 ];
 

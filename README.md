@@ -26,7 +26,7 @@
 ## Available Tools
 
 ### 1. Main (`/`)
-Double-bezel hero workspace featuring an interactive 6-tool playground and asymmetrical 12-column bento grid across all 7 tools.
+Double-bezel hero workspace featuring an interactive tool playground and asymmetrical 12-column bento grid across all 8 tools.
 
 ### 2. Email Validator (`/email-validator`)
 Instant single-email verification without sending an actual email:
@@ -112,6 +112,17 @@ Cleanly harvest, deduplicate, and filter email addresses from messy text dumps 1
 | **Extraction & Domain Controls** | Toggle deduplication, alphabetical sorting, lowercasing, role-account exclusion, and include/exclude domain filters. |
 | **Export Options** | Copy comma-separated, semicolon-separated (for Outlook), newline-separated, or download as CSV. |
 | **Summary & Top Domains** | Side-by-side breakdown showing raw matches, duplicates removed, role exclusions, and top extracted domains. |
+
+### 9. Email Header Analyzer (`/email-header-analyzer`)
+Diagnose routing delays and authentication failures visually from raw Gmail ("Show Original") or Outlook ("Message Details") headers:
+
+| Feature | What It Does |
+| --- | --- |
+| **Raw Header Paste + Guide** | Accepts unfolded or raw headers/messages completely in-browser with collapsible copy instructions for Gmail and Outlook. |
+| **Hop-by-Hop Routing Timeline** | Parses `Received:` headers in chronological order, computes exact per-hop transit latency in seconds, and flags delivery bottlenecks. |
+| **Authentication Summary** | Surfaces `Authentication-Results` (`SPF`, `DKIM`, `DMARC`, `ARC`) Pass/Fail/Missing badges with domain and selector metadata. |
+| **Key Metadata & Anomaly Checks** | Inspects `Message-ID`, `Return-Path`, `Reply-To` spoofing/BEC mismatch warnings, `X-Mailer` / `User-Agent`, and originating IP. |
+| **GeoIP & ASN Enrichment** | Optional server-side batch lookup (`POST /api/email-header-analyzer/geoip`) resolving public hop IPs to country, city, ASN, and ISP. |
 
 ---
 
@@ -215,6 +226,9 @@ Allocates, polls, or manually purges a 30-minute temporary inbox (`POST` on `[id
 ### `POST /api/temp-mail/inbound`
 Inbound webhook accepting raw `message/rfc822` or `{ to, rawEmail }` JSON for active burner aliases, stripping trackers/scripts and extracting OTP codes.
 
+### `POST /api/email-header-analyzer/geoip`
+Rate-limited batch GeoIP + ASN lookup for public hop IPv4/IPv6 addresses with 24-hour caching (`{ ips: string[] }`).
+
 ---
 
 ## Project Structure
@@ -227,11 +241,13 @@ workers/email-routing-inbound.ts           # Cloudflare Email Routing Worker for
 src/
 ├── app/
 │   ├── api/email-generator/domain/route.ts # Rate-limited DNS/RDAP domain availability API
+│   ├── api/email-header-analyzer/geoip/    # Rate-limited batch GeoIP + ASN enrichment API
 │   ├── api/email-validator/route.ts        # Rate-limited verification API + Turnstile siteverify
 │   ├── api/email-validator/batch/route.ts  # Batch verification endpoint for permutator handoff
 │   ├── api/spam-checker/                   # seed, inbound webhook, and reports/[id] API routes
 │   ├── api/temp-mail/                      # inbox allocation/polling/purge and inbound webhook routes
 │   ├── email-extractor/page.tsx            # Client-side Email Extractor route
+│   ├── email-header-analyzer/page.tsx      # Email Header Analyzer route
 │   ├── email-generator/page.tsx            # Business Email Name Generator route
 │   ├── email-permutator/page.tsx           # Email Permutator / Address Guesser route
 │   ├── email-validator/page.tsx            # Email Validator route
@@ -251,6 +267,7 @@ src/
 │   ├── site-footer.tsx                     # Global footer
 │   ├── tool-hero.tsx                       # Shared colorful icon medallion + display header hero
 │   ├── email-extractor-tool.tsx            # Email Extractor drop zone, filters & summary
+│   ├── email-header-analyzer-tool.tsx      # Header parser UI, hop timeline, auth summary & GeoIP
 │   ├── email-generator-tool.tsx            # Name Generator UI, domain check & policy export
 │   ├── email-permutator-tool.tsx           # Email Permutator UI, multi-domain & Verify These handoff
 │   ├── email-validator-tool.tsx            # Email Validator UI, batch queue & Turnstile widget
@@ -263,6 +280,7 @@ src/
 └── lib/
     ├── site-config.ts                      # Canonical URL & logo URL configuration
     ├── email-extractor/                    # Client-side regex extractor, role/domain filters & CSV
+    ├── email-header-analyzer/              # Chronological Received parser, SPF/DKIM/DMARC/ARC & GeoIP
     ├── email-generator/                    # Name patterns, Markdown/CSV policy export, RDAP/DNS check
     ├── email-permutator/                   # B2B pattern generator (30+ formats, 3 domains) & CSV export
     ├── email-validator/                    # Syntax, DNS/MX, disposable, role, SMTP, cache, rate limit

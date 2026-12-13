@@ -13,8 +13,9 @@ const BENTO_SPANS: Record<string, string> = {
   "/email-generator": "md:col-span-4",
   "/temp-mail": "md:col-span-4",
   "/email-permutator": "md:col-span-4",
-  "/mailto-generator": "md:col-span-6",
-  "/email-extractor": "md:col-span-6",
+  "/mailto-generator": "md:col-span-4",
+  "/email-extractor": "md:col-span-4",
+  "/email-header-analyzer": "md:col-span-4",
 };
 
 export default function MainPage() {
@@ -104,7 +105,7 @@ export default function MainPage() {
             Pick a Tool &amp; Jump Right In
           </h2>
           <span className="text-xs font-bold tracking-wider uppercase text-muted-foreground">
-            7 Free Utilities · Zero Signup
+            8 Free Utilities · Zero Signup
           </span>
         </div>
 

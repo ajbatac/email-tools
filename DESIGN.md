@@ -82,6 +82,14 @@ Status badges communicate verification outcomes unambiguously with both color an
 | **Client-Side Privacy Badge** | Outline badge with emerald `Lock` icon | Confirms text/file extraction runs locally in the browser via `FileReader` |
 | **Side-by-Side Breakdown** | 8/4 responsive grid pairing textarea + toggles with live metric rows and top-domain progress bars | Surfaces raw matches, duplicates removed, role exclusions, and domain share |
 
+### Email Header Analyzer
+
+| Element | Visual Treatment | Meaning |
+| --- | --- | --- |
+| **Auth Summary Grid** | 4-column status cards pairing Pass/Fail/Missing badges with `CheckCircle2`/`XCircle`/`AlertTriangle` | Displays SPF, DKIM, DMARC, and ARC verdicts extracted from headers |
+| **Hop Latency Timeline** | Indexed gradient badges + proportional emerald/amber latency bars | Chronological server hops from origin (`#1`) to final delivery with bottleneck highlights |
+| **Reply-To Mismatch Alert** | Destructive `Alert` banner + badge row inside Key Metadata table | Flags when `Reply-To` differs from `From` (common phishing / BEC indicator) |
+
 ## Brand & Layout Structure
 
 - **Brand Logo**: `BRAND_LOGO_URL` in `src/lib/site-config.ts` (`https://www.emailsig.website/images/email-sig-logo.png`, `714×706` square PNG), rendered in both `AppSidebar` (`32×32`) and `SiteHeader` (`22×22`) using `next/image`.
