@@ -1,16 +1,14 @@
-import type { Metadata } from "next";
 import { FileText } from "lucide-react";
 
 import { LegalPageShell } from "@/components/legal-page-shell";
+import { buildPageMetadata } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "DMCA Policy",
   description:
     "Simple DMCA and copyright takedown procedure for the Email Tools open-source repository and hosted instance.",
-  alternates: {
-    canonical: "/dmca",
-  },
-};
+  path: "/dmca",
+});
 
 const SECTIONS = [
   {

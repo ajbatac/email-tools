@@ -1,16 +1,14 @@
-import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
 
 import { LegalPageShell } from "@/components/legal-page-shell";
+import { buildPageMetadata } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "Privacy Policy",
   description:
     "Plain-English Privacy Policy explaining local-only vs short-TTL server data handling across Email Tools.",
-  alternates: {
-    canonical: "/privacy",
-  },
-};
+  path: "/privacy",
+});
 
 const SECTIONS = [
   {

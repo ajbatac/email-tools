@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import {
   BookOpen,
@@ -21,15 +20,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ToolHero } from "@/components/tool-hero";
+import { buildPageMetadata } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "Documentation",
   description:
     "Exhaustive technical reference for Email Tools: architecture, all 8 tools, REST APIs, environment variables, Cloudflare Workers KV, SpamAssassin Docker, and contributing.",
-  alternates: {
-    canonical: "/docs",
-  },
-};
+  path: "/docs",
+});
 
 const QUICK_NAV = [
   { id: "architecture", label: "Architecture" },

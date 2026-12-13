@@ -1,16 +1,14 @@
-import type { Metadata } from "next";
 import { MessageSquareWarning } from "lucide-react";
 
 import { LegalPageShell } from "@/components/legal-page-shell";
+import { buildPageMetadata } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "UGC Disclaimer",
   description:
     "User-Generated Content disclaimer covering inbound test emails, seed reports, and user-pasted content.",
-  alternates: {
-    canonical: "/ugc-disclaimer",
-  },
-};
+  path: "/ugc-disclaimer",
+});
 
 const SECTIONS = [
   {

@@ -1,19 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { HelpCircle } from "lucide-react";
 
 import { FaqAccordion, type FaqItem } from "@/components/faq-accordion";
 import { Card, CardContent } from "@/components/ui/card";
 import { ToolHero } from "@/components/tool-hero";
+import { buildPageMetadata } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "FAQ",
   description:
     "Frequently asked questions about Email Tools privacy, SMTP checks on Cloudflare Workers, Temp Mail security, Spam Checker reports, and open-source self-hosting.",
-  alternates: {
-    canonical: "/faq",
-  },
-};
+  path: "/faq",
+});
 
 const FAQ_ITEMS: FaqItem[] = [
   {

@@ -1,22 +1,19 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, MailCheck } from "lucide-react";
 
+import { SpamReportView } from "@/components/spam-report-view";
 import { ToolHero } from "@/components/tool-hero";
 import { Button } from "@/components/ui/button";
+import { buildPageMetadata } from "@/lib/site-config";
 
-import { SpamReportView } from "@/components/spam-report-view";
-
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "Deliverability Report",
   description:
     "Shareable 7-day email deliverability diagnostic report and scorecard.",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+  path: "/spam-checker",
+  noIndex: true,
+});
 
 async function ReportLoader({
   params,

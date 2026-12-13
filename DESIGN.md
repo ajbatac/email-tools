@@ -92,7 +92,7 @@ Status badges communicate verification outcomes unambiguously with both color an
 
 ## Brand & Layout Structure
 
-- **Brand Logo**: `BRAND_LOGO_URL` in `src/lib/site-config.ts` (`https://www.emailsig.website/images/email-sig-logo.png`, `714×706` square PNG), rendered in both `AppSidebar` (`size-14` container / `56×56` expanded, collapsing to `size-8` in icon rail) and `SiteHeader` (`28×28`) using `next/image`.
+- **Brand Logo, Favicons & Social Preview Assets**: Reuses verified assets from `https://www.emailsig.website` configured in `src/lib/site-config.ts` (`BRAND_LOGO_URL` / `OG_IMAGE_URL` at `/images/email-sig-logo.png` `714×706` PNG, plus parent `/favicon.ico`, `/favicon-16x16.png`, `/favicon-32x32.png`, `/apple-icon.png`, and Android Chrome icons in `src/app/manifest.ts`). Rendered in both `AppSidebar` (`size-14` container / `56×56` expanded, collapsing to `size-8` in icon rail) and `SiteHeader` (`28×28`) using `next/image`.
 
 The global shell (`src/components/app-shell.tsx`) is shared across every route, layered with a subtle top emerald/violet ambient radial glow:
 

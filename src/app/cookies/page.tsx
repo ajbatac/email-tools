@@ -1,16 +1,14 @@
-import type { Metadata } from "next";
 import { Cookie } from "lucide-react";
 
 import { LegalPageShell } from "@/components/legal-page-shell";
+import { buildPageMetadata } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "Cookie Policy",
   description:
     "How Email Tools uses minimal essential storage (sidebar state, sessionStorage handoff) with no ad tracking cookies.",
-  alternates: {
-    canonical: "/cookies",
-  },
-};
+  path: "/cookies",
+});
 
 const SECTIONS = [
   {

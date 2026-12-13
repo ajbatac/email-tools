@@ -1,16 +1,14 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 
 import { EmailValidatorTool } from "@/components/email-validator-tool";
+import { buildPageMetadata } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "Email Validator",
   description:
-    "Single-email verification with syntax, typo, DNS/MX, disposable, role-based, and SMTP mailbox checks.",
-  alternates: {
-    canonical: "/email-validator",
-  },
-};
+    "Single and batch email verification with syntax, typo detection, DNS/MX lookup, disposable filtering, role-based flagging, and SMTP mailbox checks.",
+  path: "/email-validator",
+});
 
 export default function EmailValidatorPage() {
   return (

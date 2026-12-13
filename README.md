@@ -247,7 +247,8 @@ src/
 │   ├── spam-checker/page.tsx
 │   ├── spam-checker/report/[id]/page.tsx
 │   ├── temp-mail/page.tsx
-│   ├── layout.tsx                          # Inter font, AppShell & canonical metadata
+│   ├── layout.tsx                          # Inter font, AppShell, META/OG/Twitter tags, viewport & parent icons
+│   ├── manifest.ts                         # Dynamic /manifest.webmanifest reusing parent site icons
 │   ├── page.tsx                            # Landing bento grid & quick-launch hero
 │   ├── robots.ts
 │   └── sitemap.ts
@@ -267,7 +268,7 @@ src/
 ├── hooks/
 │   └── use-scroll-threshold.ts             # SyncExternalStore scroll observer & pure overflow threshold helper
 └── lib/
-    ├── site-config.ts                      # Canonical URL & logo configuration
+    ├── site-config.ts                      # Canonical URL, parent favicons/OG image & buildPageMetadata helper
     └── <tool>/                             # Pure TypeScript engines & unit test suites
 ```
 

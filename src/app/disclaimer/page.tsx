@@ -1,16 +1,14 @@
-import type { Metadata } from "next";
 import { ShieldAlert } from "lucide-react";
 
 import { LegalPageShell } from "@/components/legal-page-shell";
+import { buildPageMetadata } from "@/lib/site-config";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "Disclaimer",
   description:
     "Diagnostic accuracy disclaimer and MIT no-warranty statement for Email Tools.",
-  alternates: {
-    canonical: "/disclaimer",
-  },
-};
+  path: "/disclaimer",
+});
 
 const SECTIONS = [
   {
