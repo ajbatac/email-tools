@@ -49,5 +49,45 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: `${CANONICAL_URL}/docs`,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${CANONICAL_URL}/faq`,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${CANONICAL_URL}/terms`,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+    {
+      url: `${CANONICAL_URL}/privacy`,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+    {
+      url: `${CANONICAL_URL}/dmca`,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
+    {
+      url: `${CANONICAL_URL}/cookies`,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
+    {
+      url: `${CANONICAL_URL}/disclaimer`,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
+    {
+      url: `${CANONICAL_URL}/ugc-disclaimer`,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
   ];
 }

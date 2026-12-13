@@ -92,14 +92,14 @@ Status badges communicate verification outcomes unambiguously with both color an
 
 ## Brand & Layout Structure
 
-- **Brand Logo**: `BRAND_LOGO_URL` in `src/lib/site-config.ts` (`https://www.emailsig.website/images/email-sig-logo.png`, `714×706` square PNG), rendered in both `AppSidebar` (`32×32`) and `SiteHeader` (`22×22`) using `next/image`.
+- **Brand Logo**: `BRAND_LOGO_URL` in `src/lib/site-config.ts` (`https://www.emailsig.website/images/email-sig-logo.png`, `714×706` square PNG), rendered in both `AppSidebar` (`size-14` container / `56×56` expanded, collapsing to `size-8` in icon rail) and `SiteHeader` (`28×28`) using `next/image`.
 
 The global shell (`src/components/app-shell.tsx`) is shared across every route, layered with a subtle top emerald/violet ambient radial glow:
 
 1. **Left Sidebar (`AppSidebar`)**:
    - Collapsible icon rail (`collapsible="icon"`, shortcut `⌘B`, drag/click `SidebarRail`, mobile `Sheet` drawer).
-   - Brand lockup (brand logo + `Email Tools` / `by emailsig.website`) in `SidebarHeader`.
-   - Navigation links driven by `NAV_ITEMS` (`Main` first, followed by individual tools), each paired with its signature colorful gradient icon medallion (`size-7` rounded-lg badge) and active gradient highlight.
+   - Brand lockup (enlarged `56×56` brand logo + `Email Tools` / `by emailsig.website`) in `SidebarHeader`.
+   - Navigation groups driven by `NAV_ITEMS` (`Toolkit`: `Main` + 8 tools) and `RESOURCE_ITEMS` (`Resources`: `Documentation` + `FAQ`), each paired with its signature colorful gradient icon medallion (`size-7` rounded-lg badge) and active gradient highlight.
    - Bottom `SidebarFooter` featuring the Ko-fi (`Buy Me a Coffee at ko-fi.com`), Buy Me A Coffee (`default-yellow`), and `emailsig.website` CTA links when expanded.
 2. **Global Header (`SiteHeader`)**:
    - Sticky top bar (`h-16`) inside `SidebarInset` with translucent backdrop blur.
@@ -111,8 +111,9 @@ The global shell (`src/components/app-shell.tsx`) is shared across every route, 
 4. **Right Content Area**:
    - Flexible main region (`flex-1 p-4 sm:p-6 lg:p-8`) centering tool containers (`max-w-5xl` / `max-w-6xl`).
    - Uses `rounded-3xl` `Card` sections for primary inputs, summaries, and itemized diagnostic rows.
-5. **Global Footer (`SiteFooter`)**:
-   - Anchored at the bottom of `SidebarInset` with a subtle top border and responsive row displaying the emerald-to-violet gradient dot, `Email Tools`, `MIT License`, `emailsig.website`, and `Source on GitHub`.
+5. **Global Footer (`SiteFooter`) & Static Resource / Legal Pages**:
+   - Anchored at the bottom of `SidebarInset` with a 4-column responsive layout: brand identity (`Email Tools`, `MIT License`), `Resources` (`Documentation`, `FAQ`, `emailsig.website`, `Source on GitHub`), and `LEGAL` links (`Terms of Service`, `Privacy Policy`, `DMCA Policy`, `Cookie Policy`, `Disclaimer`, `UGC Disclaimer`) with zero dynamic dates.
+   - Legal pages share `LegalPageShell` (`src/components/legal-page-shell.tsx`) with `ToolHero` and cross-navigation pills; `/docs` and `/faq` use `ToolHero` with anchor jump-pills and searchable accordion cards (`FaqAccordion`).
 
 ## Interaction & Component Guidelines
 

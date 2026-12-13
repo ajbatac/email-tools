@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import { Cookie } from "lucide-react";
+
+import { LegalPageShell } from "@/components/legal-page-shell";
+
+export const metadata: Metadata = {
+  title: "Cookie Policy",
+  description:
+    "How Email Tools uses minimal essential storage (sidebar state, sessionStorage handoff) with no ad tracking cookies.",
+  alternates: {
+    canonical: "/cookies",
+  },
+};
+
+const SECTIONS = [
+  {
+    title: "1. No Advertising or Analytics Cookies",
+    body: [
+      "Email Tools does not set third-party advertising, behavioral profiling, or cross-site analytics tracking cookies.",
+    ],
+  },
+  {
+    title: "2. Strictly Functional Browser Storage",
+    body: [
+      "We use minimal local browser storage solely so the workspace functions as expected:",
+      "The sidebar component stores your collapsed/expanded preference in a local browser cookie named `sidebar_state`.",
+      "The \"Verify These\" handoff between Email Permutator and Email Validator passes the generated list strictly within your browser tab using `sessionStorage`.",
+    ],
+  },
+  {
+    title: "3. Infrastructure & Anti-Abuse Cookies",
+    body: [
+      "The hosted deployment runs behind Cloudflare Workers and may apply standard Cloudflare security or Turnstile anti-bot verification cookies when abuse protection is active. Clearing browser cookies or storage at any time simply resets your sidebar layout preference.",
+    ],
+  },
+];
+
+export default function CookiesPage() {
+  return (
+    <LegalPageShell
+      title="Cookie Policy"
+      description="Minimal functional browser state only, with zero advertising or behavioral tracking cookies."
+      icon={Cookie}
+      gradientClass="bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-white"
+      currentPath="/cookies"
+      sections={SECTIONS}
+    />
+  );
+}

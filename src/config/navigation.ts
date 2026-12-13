@@ -1,12 +1,19 @@
 import type { LucideIcon } from "lucide-react";
 import {
   AtSign,
+  BookOpen,
   Clock,
+  Cookie,
   FileSearch,
+  FileText,
   Filter,
+  HelpCircle,
   Home,
   Link2,
   MailCheck,
+  MessageSquareWarning,
+  Scale,
+  ShieldAlert,
   ShieldCheck,
   Shuffle,
 } from "lucide-react";
@@ -123,9 +130,99 @@ export const NAV_ITEMS: NavItem[] = [
   },
 ];
 
+export const RESOURCE_ITEMS: NavItem[] = [
+  {
+    title: "Documentation",
+    href: "/docs",
+    icon: BookOpen,
+    description:
+      "Exhaustive reference for every tool, REST API endpoint, environment variable, Cloudflare KV binding, and Docker setup.",
+    tagline: "Complete Reference",
+    gradientClass: "bg-gradient-to-br from-[#10B981] to-[#0EA5E9] text-white",
+    softBgClass: "bg-emerald-500/12 text-emerald-800 dark:text-emerald-300",
+    badgeText: "Guides + API",
+  },
+  {
+    title: "FAQ",
+    href: "/faq",
+    icon: HelpCircle,
+    description:
+      "Answers to common questions on privacy, SMTP port 25 behavior, deliverability scoring, self-hosting, and licensing.",
+    tagline: "Common Questions",
+    gradientClass: "bg-gradient-to-br from-[#7C3AED] to-[#10B981] text-white",
+    softBgClass: "bg-violet-500/12 text-violet-800 dark:text-violet-300",
+    badgeText: "Q & A",
+  },
+];
+
+export const LEGAL_ITEMS: NavItem[] = [
+  {
+    title: "Terms of Service",
+    href: "/terms",
+    icon: Scale,
+    description: "Simple open-source terms governing use of Email Tools.",
+    tagline: "Legal",
+    gradientClass: "bg-gradient-to-br from-[#111827] to-[#374151] text-white",
+    softBgClass: "bg-muted text-foreground",
+    badgeText: "Legal",
+  },
+  {
+    title: "Privacy Policy",
+    href: "/privacy",
+    icon: ShieldCheck,
+    description: "Plain-English summary of browser-local vs transient tool data.",
+    tagline: "Legal",
+    gradientClass: "bg-gradient-to-br from-[#10B981] to-[#059669] text-white",
+    softBgClass: "bg-muted text-foreground",
+    badgeText: "Legal",
+  },
+  {
+    title: "DMCA Policy",
+    href: "/dmca",
+    icon: FileText,
+    description: "Copyright notice and takedown procedure for open-source hosting.",
+    tagline: "Legal",
+    gradientClass: "bg-gradient-to-br from-[#7C3AED] to-[#5B21B6] text-white",
+    softBgClass: "bg-muted text-foreground",
+    badgeText: "Legal",
+  },
+  {
+    title: "Cookie Policy",
+    href: "/cookies",
+    icon: Cookie,
+    description: "How essential browser storage and optional security cookies are used.",
+    tagline: "Legal",
+    gradientClass: "bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-white",
+    softBgClass: "bg-muted text-foreground",
+    badgeText: "Legal",
+  },
+  {
+    title: "Disclaimer",
+    href: "/disclaimer",
+    icon: ShieldAlert,
+    description: "Diagnostic accuracy notice and MIT as-is software warranty terms.",
+    tagline: "Legal",
+    gradientClass: "bg-gradient-to-br from-[#EF4444] to-[#B91C1C] text-white",
+    softBgClass: "bg-muted text-foreground",
+    badgeText: "Legal",
+  },
+  {
+    title: "UGC Disclaimer",
+    href: "/ugc-disclaimer",
+    icon: MessageSquareWarning,
+    description: "User-submitted and inbound test email content responsibility notice.",
+    tagline: "Legal",
+    gradientClass: "bg-gradient-to-br from-[#0EA5E9] to-[#4F46E5] text-white",
+    softBgClass: "bg-muted text-foreground",
+    badgeText: "Legal",
+  },
+];
+
+const ALL_NAV_ITEMS = [...NAV_ITEMS, ...RESOURCE_ITEMS, ...LEGAL_ITEMS];
+
 export function getActiveNavItem(pathname: string): NavItem {
   return (
-    NAV_ITEMS.find((item) =>
+    ALL_NAV_ITEMS.find((item) =>
       item.href === "/" ? pathname === "/" : pathname.startsWith(item.href),
     ) ?? NAV_ITEMS[0]
   );

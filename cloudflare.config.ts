@@ -5,6 +5,7 @@ export default defineConfig({
     name: "email-tools",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-13",
+    domains: ["tools.emailsig.website"],
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
@@ -12,6 +13,9 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      VINEXT_KV_CACHE: bindings.kv(),
+      SPAM_REPORTS_KV: bindings.kv(),
+      TEMP_MAIL_KV: bindings.kv(),
     },
   }),
 });

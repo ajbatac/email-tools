@@ -19,7 +19,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { NAV_ITEMS } from "@/config/navigation";
+import { NAV_ITEMS, RESOURCE_ITEMS } from "@/config/navigation";
 import { BRAND_LOGO_URL } from "@/lib/site-config";
 
 function SidebarNavList({ pathname }: { pathname: string }) {
@@ -62,9 +62,51 @@ function SidebarNavList({ pathname }: { pathname: string }) {
   );
 }
 
+function SidebarResourcesList({ pathname }: { pathname: string }) {
+  return (
+    <SidebarMenu className="gap-1.5">
+      {RESOURCE_ITEMS.map((item) => {
+        const isActive = pathname.startsWith(item.href);
+
+        return (
+          <SidebarMenuItem key={item.href}>
+            <SidebarMenuButton
+              isActive={isActive}
+              tooltip={item.title}
+              size="lg"
+              className={cn(
+                "spring-transition h-10 rounded-xl px-2.5",
+                isActive
+                  ? "bg-gradient-to-r from-[#10B981]/15 to-[#7C3AED]/15 font-semibold text-foreground ring-1 ring-[#10B981]/40"
+                  : "hover:bg-muted/80",
+              )}
+              render={<Link href={item.href} />}
+            >
+              <div
+                className={cn(
+                  "flex size-7 shrink-0 items-center justify-center rounded-lg shadow-xs",
+                  item.gradientClass,
+                )}
+              >
+                <item.icon className="size-4" strokeWidth={2.25} />
+              </div>
+              <span className="truncate">{item.title}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        );
+      })}
+    </SidebarMenu>
+  );
+}
+
 function ActiveSidebarNavList() {
   const pathname = usePathname();
   return <SidebarNavList pathname={pathname} />;
+}
+
+function ActiveSidebarResourcesList() {
+  const pathname = usePathname();
+  return <SidebarResourcesList pathname={pathname} />;
 }
 
 export function AppSidebar() {
@@ -76,24 +118,24 @@ export function AppSidebar() {
             <SidebarMenuButton
               size="lg"
               tooltip="Email Tools"
-              className="rounded-xl"
+              className="h-auto rounded-2xl py-2 group-data-[collapsible=icon]:h-8! group-data-[collapsible=icon]:py-0!"
               render={<Link href="/" />}
             >
-              <div className="flex aspect-square size-9 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[#10B981]/20 to-[#7C3AED]/20 ring-1 ring-[#10B981]/30">
+              <div className="flex aspect-square size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#10B981]/20 to-[#7C3AED]/20 ring-1 ring-[#10B981]/30 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:rounded-lg!">
                 <Image
                   src={BRAND_LOGO_URL}
                   alt="Email Tools logo"
-                  width={36}
-                  height={36}
+                  width={56}
+                  height={56}
                   unoptimized
-                  className="size-8 object-contain"
+                  className="size-12 object-contain group-data-[collapsible=icon]:size-6!"
                 />
               </div>
               <div className="grid flex-1 text-left leading-tight">
-                <span className="truncate text-sm font-extrabold tracking-tight">
+                <span className="truncate text-base font-extrabold tracking-tight">
                   Email Tools
                 </span>
-                <span className="truncate text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                <span className="truncate text-xs font-medium text-emerald-700 dark:text-emerald-400">
                   by emailsig.website
                 </span>
               </div>
@@ -110,6 +152,17 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <Suspense fallback={<SidebarNavList pathname="/" />}>
               <ActiveSidebarNavList />
+            </Suspense>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[11px] font-bold tracking-wider uppercase text-muted-foreground">
+            Resources
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <Suspense fallback={<SidebarResourcesList pathname="/" />}>
+              <ActiveSidebarResourcesList />
             </Suspense>
           </SidebarGroupContent>
         </SidebarGroup>
