@@ -253,7 +253,8 @@ src/
 │   └── sitemap.ts
 ├── components/
 │   ├── ui/                                 # shadcn/ui primitives (base-nova)
-│   ├── app-shell.tsx                       # Root shell with ambient glow
+│   ├── app-shell.tsx                       # Root shell with ambient glow & global BackToTop trigger
+│   ├── back-to-top.tsx                     # XSmall circular gradient Back-to-Top button with stacked B&W chevrons
 │   ├── app-sidebar.tsx                     # Collapsible sidebar with 56px logo, tools, resources & donation links
 │   ├── site-header.tsx                     # Sticky header with dynamic breadcrumbs
 │   ├── site-footer.tsx                     # Footer with Resources & LEGAL links
@@ -263,6 +264,8 @@ src/
 │   └── *-tool.tsx                          # Interactive tool UI components
 ├── config/
 │   └── navigation.ts                       # Single source of truth for Toolkit, Resources & Legal nav items
+├── hooks/
+│   └── use-scroll-threshold.ts             # SyncExternalStore scroll observer & pure overflow threshold helper
 └── lib/
     ├── site-config.ts                      # Canonical URL & logo configuration
     └── <tool>/                             # Pure TypeScript engines & unit test suites
@@ -281,7 +284,7 @@ src/
 | `npm run build:vinext` | Build Cloudflare Worker bundle via `vite build` |
 | `npm run start:vinext` | Preview built Cloudflare Worker locally |
 | `npm run deploy:vinext` | Build & deploy to Cloudflare Workers via `vinext-cloudflare deploy` |
-| `npm test` | Run all 36 unit tests (`node --test`) |
+| `npm test` | Run all 39 unit tests (`node --test`) |
 | `npm run typecheck` | Run `next typegen && tsc --noEmit` |
 | `npm run lint` | Run ESLint |
 

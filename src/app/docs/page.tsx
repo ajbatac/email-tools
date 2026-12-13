@@ -494,7 +494,7 @@ SPAMASSASSIN_SECRET=replace-me docker compose up -d`}
           <pre className="overflow-x-auto rounded-2xl border border-border/70 bg-muted/40 p-4 font-mono text-xs text-foreground">
 {`npm run dev            # Next.js 16 Turbopack dev server (http://localhost:3000)
 npm run dev:vinext     # Vite + vinext Workers runtime dev server (http://localhost:3001)
-npm test               # Run all 36 unit tests across 8 test suites (node --test)
+npm test               # Run all 39 unit tests across 9 test suites (node --test)
 npm run typecheck      # next typegen && tsc --noEmit
 npm run lint           # ESLint (eslint-config-next/core-web-vitals + typescript)
 npm run build          # Production Next.js build (Cache Components verification)

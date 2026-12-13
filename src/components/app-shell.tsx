@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AppSidebar } from "@/components/app-sidebar";
+import { BackToTop } from "@/components/back-to-top";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -17,6 +18,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {children}
           </div>
           <SiteFooter />
+          <BackToTop />
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

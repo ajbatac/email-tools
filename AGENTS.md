@@ -28,7 +28,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - Class merging uses `import { cn } from "cn"`.
   - React 19 ESLint (`react-hooks/set-state-in-effect`) disallows synchronous `setState` inside `useEffect`, use `useSyncExternalStore` for browser subscriptions (see `src/hooks/use-mobile.ts`).
 - **App Shell & Navigation**:
-  - Root shell lives in `src/components/app-shell.tsx` (`TooltipProvider` → `SidebarProvider` → `AppSidebar` + `SidebarInset` with `SiteHeader`, content area, and `SiteFooter`).
+  - Root shell lives in `src/components/app-shell.tsx` (`TooltipProvider` → `SidebarProvider` → `AppSidebar` + `SidebarInset` with `SiteHeader`, content area, `SiteFooter`, and floating `BackToTop` from `src/components/back-to-top.tsx` backed by `src/hooks/use-scroll-threshold.ts`).
   - Individual tool headers use the shared `ToolHero` component (`src/components/tool-hero.tsx`) styled with `Inter` and the `EMAILSIG.WEBSITE` palette (`#10B981`, `#7C3AED`, `#FFDD00`, `#111827`).
   - Register new tools in `src/config/navigation.ts` (`NAV_ITEMS`, alongside `RESOURCE_ITEMS` for `/docs` + `/faq` and `LEGAL_ITEMS` for static legal pages) with `tagline`, `gradientClass`, `softBgClass`, and `badgeText` so the sidebar menu, landing bento grid, footer, and header breadcrumbs stay synchronized.
   - Documentation (`src/app/docs/page.tsx`), FAQ (`src/app/faq/page.tsx` + `src/components/faq-accordion.tsx`), and the 6 static legal pages (`src/components/legal-page-shell.tsx` under `/terms`, `/privacy`, `/dmca`, `/cookies`, `/disclaimer`, `/ugc-disclaimer`) must remain purely static with zero dynamic date calls (`Date.now()` / `new Date()`).
@@ -60,7 +60,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - Modules: `types.ts`, `parser.ts` (unfolded RFC 5322 parsing, chronological `Received:` hop ordering, transit latency & bottleneck calculation, `Authentication-Results` parsing for SPF/DKIM/DMARC/ARC, `Reply-To` mismatch detection, originating IP extraction), and `geoip.ts` (24h cached batch GeoIP + ASN lookup via `ipwho.is`).
   - API route: `src/app/api/email-header-analyzer/geoip/route.ts` (`POST` IP rate-limited batch GeoIP lookup).
 - **Verification Commands**:
-  - `npm test` (`node --test src/lib/email-validator/__tests__/validator.test.ts src/lib/spam-checker/__tests__/spam-checker.test.ts src/lib/email-generator/__tests__/generator.test.ts src/lib/temp-mail/__tests__/temp-mail.test.ts src/lib/email-permutator/__tests__/permutator.test.ts src/lib/mailto/__tests__/mailto.test.ts src/lib/email-extractor/__tests__/extractor.test.ts src/lib/email-header-analyzer/__tests__/analyzer.test.ts`)
+  - `npm test` (`node --test src/lib/email-validator/__tests__/validator.test.ts src/lib/spam-checker/__tests__/spam-checker.test.ts src/lib/email-generator/__tests__/generator.test.ts src/lib/temp-mail/__tests__/temp-mail.test.ts src/lib/email-permutator/__tests__/permutator.test.ts src/lib/mailto/__tests__/mailto.test.ts src/lib/email-extractor/__tests__/extractor.test.ts src/lib/email-header-analyzer/__tests__/analyzer.test.ts src/hooks/__tests__/scroll-threshold.test.ts`)
   - `npm run typecheck` (`next typegen && tsc --noEmit`)
   - `npm run lint`
   - `npm run build`

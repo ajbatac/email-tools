@@ -111,8 +111,9 @@ The global shell (`src/components/app-shell.tsx`) is shared across every route, 
 4. **Right Content Area**:
    - Flexible main region (`flex-1 p-4 sm:p-6 lg:p-8`) centering tool containers (`max-w-5xl` / `max-w-6xl`).
    - Uses `rounded-3xl` `Card` sections for primary inputs, summaries, and itemized diagnostic rows.
-5. **Global Footer (`SiteFooter`) & Static Resource / Legal Pages**:
+5. **Global Footer (`SiteFooter`), `BackToTop` & Static Resource / Legal Pages**:
    - Anchored at the bottom of `SidebarInset` with a 4-column responsive layout: brand identity (`Email Tools`, `MIT License`), `Resources` (`Documentation`, `FAQ`, `emailsig.website`, `Source on GitHub`), and `LEGAL` links (`Terms of Service`, `Privacy Policy`, `DMCA Policy`, `Cookie Policy`, `Disclaimer`, `UGC Disclaimer`) with zero dynamic dates.
+   - `BackToTop` (`src/components/back-to-top.tsx`, powered by `useScrollThreshold` in `src/hooks/use-scroll-threshold.ts`) renders cleanly across every long scrolled page as an xsmall (`size-8`) lower-right emerald-to-violet circle ringed with high-contrast white + hairline dark borders and dual stacked black-and-white `ChevronsUp` layers so it stays legible over both dark and light surfaces.
    - Legal pages share `LegalPageShell` (`src/components/legal-page-shell.tsx`) with `ToolHero` and cross-navigation pills; `/docs` and `/faq` use `ToolHero` with anchor jump-pills and searchable accordion cards (`FaqAccordion`).
 
 ## Interaction & Component Guidelines
