@@ -21,37 +21,35 @@ export function ToolHero({
   extra,
 }: ToolHeroProps) {
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-card p-6 shadow-sm sm:p-8">
+    <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-card p-4 shadow-sm @xl/content:p-6 @3xl/content:p-8">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-gradient-to-br from-primary/20 via-chart-2/20 to-accent/20 blur-2xl"
       />
-      <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+      <div className="relative flex flex-col gap-4 @3xl/content:flex-row @3xl/content:items-center @3xl/content:justify-between">
+        <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 @xl/content:gap-x-5">
           <div
             className={cn(
-              "spring-transition flex size-16 shrink-0 items-center justify-center rounded-2xl shadow-lg hover:scale-105 hover:-rotate-3 sm:size-20",
+              "spring-transition flex size-12 items-center justify-center rounded-2xl shadow-lg hover:scale-105 hover:-rotate-3 @xl/content:row-span-2 @xl/content:size-16 @3xl/content:size-20",
               gradientClass,
             )}
           >
-            <Icon className="size-8 sm:size-10" strokeWidth={2} />
+            <Icon className="size-6 @xl/content:size-8 @3xl/content:size-10" strokeWidth={2} />
           </div>
 
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-                {title}
-              </h1>
-              {badgeText && (
-                <Badge className="bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">
-                  {badgeText}
-                </Badge>
-              )}
-            </div>
-            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {description}
-            </p>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+            <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-balance text-foreground @xl/content:text-4xl @3xl/content:text-5xl">
+              {title}
+            </h1>
+            {badgeText && (
+              <Badge className="bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">
+                {badgeText}
+              </Badge>
+            )}
           </div>
+          <p className="col-span-full max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground @xl/content:col-span-1 @xl/content:col-start-2 @xl/content:text-base">
+            {description}
+          </p>
         </div>
 
         {extra && <div className="shrink-0">{extra}</div>}

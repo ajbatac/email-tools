@@ -369,7 +369,7 @@ export function EmailHeaderAnalyzerTool() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 @lg/content:grid-cols-2 @3xl/content:grid-cols-4">
                 {analysis.authResults.map((item) => {
                   const meta = AUTH_STATUS_META[item.status];
                   const Icon = meta.icon;
@@ -613,35 +613,35 @@ export function EmailHeaderAnalyzerTool() {
               )}
 
               <div className="overflow-hidden rounded-2xl border border-border/80">
-                <table className="w-full text-left text-sm">
+                <table className="w-full table-fixed text-left text-sm [&_td]:px-2.5 [&_td]:wrap-anywhere [&_th]:px-2.5 [&_th]:align-top @xl/content:[&_td]:px-4 @xl/content:[&_th]:px-4">
                   <tbody className="divide-y divide-border/70">
                     <tr className="bg-muted/20">
-                      <th className="w-44 px-4 py-3 font-semibold text-muted-foreground">
+                      <th scope="row" className="w-2/5 py-3 font-semibold text-muted-foreground @xl/content:w-44">
                         Subject
                       </th>
-                      <td className="px-4 py-3 font-medium">
+                      <td className="py-3 font-medium">
                         {analysis.metadata.subject ?? "-"}
                       </td>
                     </tr>
                     <tr>
-                      <th className="px-4 py-3 font-semibold text-muted-foreground">
+                      <th scope="row" className="py-3 font-semibold text-muted-foreground">
                         From
                       </th>
-                      <td className="px-4 py-3 font-mono text-xs break-all">
+                      <td className="py-3 font-mono text-xs">
                         {analysis.metadata.from ?? "-"}
                       </td>
                     </tr>
                     <tr className="bg-muted/20">
-                      <th className="px-4 py-3 font-semibold text-muted-foreground">
+                      <th scope="row" className="py-3 font-semibold text-muted-foreground">
                         Return-Path
                       </th>
-                      <td className="px-4 py-3 font-mono text-xs break-all">
+                      <td className="py-3 font-mono text-xs">
                         <div className="flex flex-wrap items-center gap-2">
                           <span>{analysis.metadata.returnPath ?? "-"}</span>
                           {analysis.metadata.returnPathMismatch && (
                             <Badge
                               variant="outline"
-                              className="border-amber-500/30 bg-amber-500/15 font-sans text-amber-700 dark:text-amber-300"
+                              className="h-auto max-w-full py-0.5 whitespace-normal border-amber-500/30 bg-amber-500/15 font-sans text-amber-700 dark:text-amber-300"
                             >
                               Differs from From domain
                             </Badge>
@@ -650,16 +650,16 @@ export function EmailHeaderAnalyzerTool() {
                       </td>
                     </tr>
                     <tr>
-                      <th className="px-4 py-3 font-semibold text-muted-foreground">
+                      <th scope="row" className="py-3 font-semibold text-muted-foreground">
                         Reply-To
                       </th>
-                      <td className="px-4 py-3 font-mono text-xs break-all">
+                      <td className="py-3 font-mono text-xs">
                         <div className="flex flex-wrap items-center gap-2">
                           <span>{analysis.metadata.replyTo ?? "Not set (defaults to From)"}</span>
                           {analysis.metadata.replyToMismatch && (
                             <Badge
                               variant="outline"
-                              className="border-destructive/30 bg-destructive/15 font-sans text-destructive"
+                              className="h-auto max-w-full py-0.5 whitespace-normal border-destructive/30 bg-destructive/15 font-sans text-destructive"
                             >
                               Mismatch Warning
                             </Badge>
@@ -668,33 +668,33 @@ export function EmailHeaderAnalyzerTool() {
                       </td>
                     </tr>
                     <tr className="bg-muted/20">
-                      <th className="px-4 py-3 font-semibold text-muted-foreground">
+                      <th scope="row" className="py-3 font-semibold text-muted-foreground">
                         Message-ID
                       </th>
-                      <td className="px-4 py-3 font-mono text-xs break-all">
+                      <td className="py-3 font-mono text-xs">
                         {analysis.metadata.messageId ?? "-"}
                       </td>
                     </tr>
                     <tr>
-                      <th className="px-4 py-3 font-semibold text-muted-foreground">
+                      <th scope="row" className="py-3 font-semibold text-muted-foreground">
                         X-Mailer / Client
                       </th>
-                      <td className="px-4 py-3 font-mono text-xs">
+                      <td className="py-3 font-mono text-xs">
                         {analysis.metadata.mailer ?? "-"}
                       </td>
                     </tr>
                     <tr className="bg-muted/20">
-                      <th className="px-4 py-3 font-semibold text-muted-foreground">
+                      <th scope="row" className="py-3 font-semibold text-muted-foreground">
                         Originating IP
                       </th>
-                      <td className="px-4 py-3 font-mono text-xs">
+                      <td className="py-3 font-mono text-xs">
                         <div className="flex flex-wrap items-center gap-2">
                           <span>{analysis.metadata.originatingIp ?? "-"}</span>
                           {analysis.metadata.originatingIp &&
                             geoMap[analysis.metadata.originatingIp] &&
                             !geoMap[analysis.metadata.originatingIp].isPrivate &&
                             !geoMap[analysis.metadata.originatingIp].error && (
-                              <Badge variant="outline" className="font-sans">
+                              <Badge variant="outline" className="h-auto max-w-full py-0.5 font-sans whitespace-normal">
                                 {[
                                   geoMap[analysis.metadata.originatingIp].country,
                                   geoMap[analysis.metadata.originatingIp].asn,

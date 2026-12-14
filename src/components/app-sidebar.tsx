@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, type ComponentProps } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,9 +18,21 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { NAV_ITEMS, RESOURCE_ITEMS } from "@/config/navigation";
 import { BRAND_LOGO_URL } from "@/lib/site-config";
+
+function SidebarLink(props: ComponentProps<typeof Link>) {
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  return (
+    <Link
+      {...props}
+      onNavigate={isMobile ? () => setOpenMobile(false) : undefined}
+    />
+  );
+}
 
 function SidebarNavList({ pathname }: { pathname: string }) {
   return (
@@ -43,7 +55,7 @@ function SidebarNavList({ pathname }: { pathname: string }) {
                   ? "bg-gradient-to-r from-primary/15 to-chart-2/15 font-semibold text-foreground ring-1 ring-primary/45"
                   : "hover:bg-muted/80",
               )}
-              render={<Link href={item.href} />}
+              render={<SidebarLink href={item.href} />}
             >
               <div
                 className={cn(
@@ -80,7 +92,7 @@ function SidebarResourcesList({ pathname }: { pathname: string }) {
                   ? "bg-gradient-to-r from-primary/15 to-chart-2/15 font-semibold text-foreground ring-1 ring-primary/45"
                   : "hover:bg-muted/80",
               )}
-              render={<Link href={item.href} />}
+              render={<SidebarLink href={item.href} />}
             >
               <div
                 className={cn(
@@ -112,14 +124,14 @@ function ActiveSidebarResourcesList() {
 export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border/70 py-3">
+      <SidebarHeader className="border-b border-sidebar-border/70 py-3 in-data-[mobile=true]:pr-14">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
               tooltip="Email Tools"
               className="h-auto rounded-2xl py-2 group-data-[collapsible=icon]:h-8! group-data-[collapsible=icon]:py-0!"
-              render={<Link href="/" />}
+              render={<SidebarLink href="/" />}
             >
               <Image
                 src={BRAND_LOGO_URL}

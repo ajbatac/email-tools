@@ -6,10 +6,10 @@ import { LATEST_CHANGELOG_RELEASE } from "@/lib/changelog";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border/80 bg-card/80 px-6 py-8 text-xs text-muted-foreground">
+    <footer className="border-t border-border/80 bg-card/80 px-4 py-6 text-xs text-muted-foreground @xl/workspace:px-6 @xl/workspace:py-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-8">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-2.5 lg:col-span-2">
+        <div className="grid grid-cols-2 gap-5 @xl/workspace:gap-8 @3xl/workspace:grid-cols-4">
+          <div className="col-span-2 space-y-2.5">
             <p className="flex items-center gap-2 text-sm font-extrabold text-foreground">
               <span className="inline-block size-2.5 rounded-full bg-gradient-to-r from-primary to-chart-2" />
               Email Tools
@@ -41,7 +41,7 @@ export function SiteFooter() {
             <h2 className="text-[11px] font-extrabold tracking-wider uppercase text-foreground">
               Resources
             </h2>
-            <ul className="space-y-1.5">
+            <ul className="[&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center">
               {RESOURCE_ITEMS.map((item) => (
                 <li key={item.href}>
                   <Link
@@ -96,7 +96,7 @@ export function SiteFooter() {
             <h2 className="text-[11px] font-extrabold tracking-wider uppercase text-foreground">
               LEGAL
             </h2>
-            <ul className="space-y-1.5">
+            <ul className="[&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center">
               {LEGAL_ITEMS.map((item) => (
                 <li key={item.href}>
                   <Link

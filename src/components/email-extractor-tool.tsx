@@ -139,8 +139,8 @@ export function EmailExtractorTool() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-8">
+      <div className="grid grid-cols-1 gap-4 @3xl/content:grid-cols-12 @3xl/content:gap-6">
+        <div className="min-w-0 space-y-6 @3xl/content:col-span-8">
           <Card
             onDragOver={(e) => {
               e.preventDefault();
@@ -216,7 +216,7 @@ export function EmailExtractorTool() {
               {loadedFileName && (
                 <p className="text-xs text-muted-foreground">
                   Loaded locally from:{" "}
-                  <code className="font-mono text-foreground">
+                  <code className="font-mono wrap-anywhere text-foreground">
                     {loadedFileName}
                   </code>
                 </p>
@@ -374,7 +374,7 @@ export function EmailExtractorTool() {
           </Card>
         </div>
 
-        <div className="space-y-6 lg:col-span-4">
+        <div className="min-w-0 space-y-6 @3xl/content:col-span-4">
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">

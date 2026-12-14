@@ -45,7 +45,7 @@ export function ColorThemeSelector() {
             variant="outline"
             size="sm"
             aria-label={`Color theme menu. Current theme: ${currentName}`}
-            className="min-h-11 gap-2 rounded-full px-3 text-xs font-semibold"
+            className="min-h-11 min-w-11 gap-2 rounded-full px-2 text-xs font-semibold @xl/workspace:px-3"
           />
         }
       >
@@ -56,12 +56,12 @@ export function ColorThemeSelector() {
         >
           Aa
         </span>
-        <span className="hidden max-w-28 truncate lg:inline">
+        <span className="hidden max-w-28 truncate @4xl/workspace:inline">
           {currentName}
         </span>
         <ChevronDown
           aria-hidden="true"
-          className="size-3.5 text-muted-foreground"
+          className="hidden size-3.5 text-muted-foreground @xl/workspace:block"
         />
       </DropdownMenuTrigger>
 

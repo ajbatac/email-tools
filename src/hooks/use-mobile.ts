@@ -1,7 +1,7 @@
 import * as React from "react"
 
-const MOBILE_BREAKPOINT = 768
-const MOBILE_MEDIA_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`
+// Match Tailwind's lg breakpoint, including fractional viewport widths.
+const MOBILE_MEDIA_QUERY = "(width < 64rem)"
 
 function subscribe(callback: () => void) {
   const mql = window.matchMedia(MOBILE_MEDIA_QUERY)
@@ -10,7 +10,7 @@ function subscribe(callback: () => void) {
 }
 
 function getSnapshot() {
-  return window.innerWidth < MOBILE_BREAKPOINT
+  return window.matchMedia(MOBILE_MEDIA_QUERY).matches
 }
 
 function getServerSnapshot() {

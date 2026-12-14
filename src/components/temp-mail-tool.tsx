@@ -408,8 +408,8 @@ export function TempMailTool() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-5">
+      <div className="grid grid-cols-1 gap-4 @3xl/content:grid-cols-12">
+        <Card className="min-w-0 @3xl/content:col-span-5">
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -484,7 +484,7 @@ export function TempMailTool() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-7">
+        <Card className="min-w-0 @3xl/content:col-span-7">
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle>Sandboxed Message Viewer</CardTitle>

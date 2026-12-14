@@ -15,7 +15,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -100,8 +100,8 @@ export function MailtoGeneratorTool() {
         badgeText="Inline CSS"
       />
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-6">
+      <div className="grid grid-cols-1 gap-4 @3xl/content:grid-cols-2 @3xl/content:gap-6">
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle>Email Parameters</CardTitle>
             <CardDescription>
@@ -207,7 +207,7 @@ export function MailtoGeneratorTool() {
           </CardContent>
         </Card>
 
-        <div className="space-y-6 lg:col-span-6">
+        <div className="min-w-0 space-y-6">
           <Card>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -226,13 +226,10 @@ export function MailtoGeneratorTool() {
                   >
                     {mailtoUri.length} chars
                   </Badge>
-                  <Button
-                    size="sm"
-                    render={<a href={mailtoUri} />}
-                  >
+                  <a href={mailtoUri} className={buttonVariants({ size: "sm", className: "min-h-11" })}>
                     <ExternalLink className="size-3.5" />
                     Test Link
-                  </Button>
+                  </a>
                 </div>
               </div>
               <CardDescription>

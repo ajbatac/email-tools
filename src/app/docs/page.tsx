@@ -257,7 +257,7 @@ export default function DocsPage() {
             Next.js 16.5 App Router + React 19 + Tailwind CSS v4 compiled to Cloudflare Workers via vinext.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 @xl/content:grid-cols-2">
           <div className="space-y-2 rounded-2xl border border-border/70 bg-muted/20 p-4 text-sm">
             <p className="font-bold text-foreground">Frontend &amp; Cache Components</p>
             <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">
@@ -329,7 +329,7 @@ export default function DocsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto rounded-2xl border border-border/80">
+          <div role="region" aria-label="REST API endpoints" tabIndex={0} className="overflow-x-auto rounded-2xl border border-border/80 focus-visible:outline-2 focus-visible:outline-ring">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-border/80 bg-muted/40 text-[11px] font-bold uppercase text-muted-foreground">
                 <tr>
@@ -374,7 +374,7 @@ export default function DocsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="overflow-x-auto rounded-2xl border border-border/80">
+          <div role="region" aria-label="Environment variables and bindings" tabIndex={0} className="overflow-x-auto rounded-2xl border border-border/80 focus-visible:outline-2 focus-visible:outline-ring">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-border/80 bg-muted/40 text-[11px] font-bold uppercase text-muted-foreground">
                 <tr>
@@ -403,7 +403,7 @@ export default function DocsPage() {
             </table>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 @xl/content:grid-cols-3">
             <div className="rounded-2xl border border-border/80 bg-muted/20 p-3.5 text-xs">
               <p className="font-mono font-bold text-foreground">VINEXT_KV_CACHE</p>
               <p className="mt-1 text-muted-foreground">
@@ -427,7 +427,7 @@ export default function DocsPage() {
       </Card>
 
       {/* Cloudflare Workers & Inbound Email Routing */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 @3xl/content:grid-cols-2 @3xl/content:gap-6">
         <Card id="cloudflare-workers" className="scroll-mt-20 rounded-3xl border-border/80 shadow-sm">
           <CardHeader>
             <div className="flex items-center gap-2">
