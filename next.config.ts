@@ -13,7 +13,8 @@ const CONTENT_SECURITY_POLICY = [
   "img-src 'self' data: blob: https://www.emailsig.website https://storage.ko-fi.com https://cdn.buymeacoffee.com",
   "font-src 'self' data:",
   `connect-src 'self'${isDev ? " ws: wss:" : ""} https://challenges.cloudflare.com`,
-  "frame-src 'self' https://challenges.cloudflare.com",
+  // ko-fi.com and buymeacoffee.com host the click-to-open support panels.
+  "frame-src 'self' https://challenges.cloudflare.com https://ko-fi.com https://buymeacoffee.com",
 ].join("; ");
 
 const SECURITY_HEADERS = [
@@ -67,6 +68,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "cdn.buymeacoffee.com",
         pathname: "/buttons/**",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.buymeacoffee.com",
+        pathname: "/widget/assets/**",
       },
     ],
   },

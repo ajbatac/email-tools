@@ -31,6 +31,12 @@ const SECTIONS = [
       "The hosted deployment runs behind Cloudflare Workers and may apply standard Cloudflare security or Turnstile anti-bot verification cookies when abuse protection is active. Clearing browser cookies or storage at any time simply resets your sidebar layout preference.",
     ],
   },
+  {
+    title: "4. Optional Support Panels",
+    body: [
+      "Opening a Ko-fi or Buy Me a Coffee support panel loads that provider's page only after you click. Email Tools sets no cookie for this. Any cookies inside the panel belong to the provider and follow its own cookie policy.",
+    ],
+  },
 ];
 
 export default function CookiesPage() {

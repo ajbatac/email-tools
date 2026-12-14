@@ -4,6 +4,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { BackToTop } from "@/components/back-to-top";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SupportWidgets } from "@/components/support-widgets";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -18,7 +19,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             {children}
           </div>
           <SiteFooter />
-          <BackToTop />
+          {/* Lower-right stack. BackToTop joins it in normal flow so it
+              always sits right above the support launchers. */}
+          <div className="fixed right-4 bottom-4 z-40 flex flex-col items-center gap-3 sm:right-6 sm:bottom-6">
+            <BackToTop className="static" />
+            <SupportWidgets />
+          </div>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

@@ -18,6 +18,14 @@ export const APPLE_ICON_URL = `${PARENT_SITE_URL}/apple-icon.png`;
 export const ANDROID_192_URL = `${PARENT_SITE_URL}/android-chrome-192x192.png`;
 export const ANDROID_512_URL = `${PARENT_SITE_URL}/android-chrome-512x512.png`;
 
+// Donation profiles. The sidebar only links to them; the floating support
+// widgets load the provider's page inside a panel, and only after a click.
+export const KOFI_PAGE_ID = "N4N11N420X";
+export const KOFI_URL = `https://ko-fi.com/${KOFI_PAGE_ID}`;
+
+export const BUY_ME_A_COFFEE_PAGE_ID = "emailsig";
+export const BUY_ME_A_COFFEE_URL = `https://www.buymeacoffee.com/${BUY_ME_A_COFFEE_PAGE_ID}`;
+
 export function buildPageMetadata({
   title,
   description,

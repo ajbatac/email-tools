@@ -31,6 +31,7 @@ const SECTIONS = [
     title: "3. Third-Party Lookups",
     body: [
       "When you trigger DNS/MX/PTR queries, RDAP domain checks (rdap.org), GeoIP lookups (ipwho.is), or Cloudflare Turnstile verification, only the queried domain, IP address, email check target, or verification token needed to answer the request is sent to those infrastructure providers.",
+      "The Ko-fi and Buy Me a Coffee support panels load from those providers only after you open them. Anything you do inside a panel, including a donation, is handled by the provider under its own privacy policy.",
     ],
   },
   {

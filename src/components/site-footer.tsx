@@ -6,7 +6,9 @@ import { LATEST_CHANGELOG_RELEASE } from "@/lib/changelog";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border/80 bg-card/80 px-4 py-6 text-xs text-muted-foreground @xl/workspace:px-6 @xl/workspace:py-8">
+    // The extra bottom padding keeps footer links clear of the floating
+    // Back to Top and support widget stack once the page is fully scrolled.
+    <footer className="border-t border-border/80 bg-card/80 px-4 pt-6 pb-32 text-xs text-muted-foreground @xl/workspace:px-6 @xl/workspace:pt-8 sm:pb-36">
       <div className="mx-auto flex max-w-6xl flex-col gap-8">
         <div className="grid grid-cols-2 gap-5 @xl/workspace:gap-8 @3xl/workspace:grid-cols-4">
           <div className="col-span-2 space-y-2.5">

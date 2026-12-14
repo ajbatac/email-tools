@@ -21,7 +21,11 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { NAV_ITEMS, RESOURCE_ITEMS } from "@/config/navigation";
-import { BRAND_LOGO_URL } from "@/lib/site-config";
+import {
+  BRAND_LOGO_URL,
+  BUY_ME_A_COFFEE_URL,
+  KOFI_URL,
+} from "@/lib/site-config";
 
 function SidebarLink(props: ComponentProps<typeof Link>) {
   const { isMobile, setOpenMobile } = useSidebar();
@@ -181,7 +185,7 @@ export function AppSidebar() {
       <SidebarFooter className="gap-2.5 border-t border-sidebar-border/70 p-3 group-data-[collapsible=icon]:hidden">
         <div className="flex flex-col items-start gap-2">
           <a
-            href="https://ko-fi.com/N4N11N420X"
+            href={KOFI_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="spring-transition hover:scale-[1.02]"
@@ -196,7 +200,7 @@ export function AppSidebar() {
             />
           </a>
           <a
-            href="https://www.buymeacoffee.com/emailsig"
+            href={BUY_ME_A_COFFEE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="spring-transition hover:scale-[1.02]"

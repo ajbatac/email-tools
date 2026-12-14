@@ -13,6 +13,8 @@
 
 [Live App](https://tools.emailsig.website) · [Documentation](https://tools.emailsig.website/docs) · [Changelog](https://tools.emailsig.website/changelog) · [FAQ](https://tools.emailsig.website/faq) · [`llms.txt`](https://tools.emailsig.website/llms.txt)
 
+<a href="https://ko-fi.com/N4N11N420X"><img src="https://storage.ko-fi.com/cdn/kofi6.png?v=6" alt="Buy Me a Coffee at ko-fi.com" height="36" /></a>&nbsp;<a href="https://www.buymeacoffee.com/emailsig"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="36" /></a>
+
 </div>
 
 ---
@@ -24,6 +26,7 @@
 - **Privacy-First Execution**: Client-side utilities run completely inside your browser with zero uploads, while server-assisted checks keep transient data only for minimal TTL windows (24h verification cache, 30m burner inbox, 7-day spam report).
 - **21 Theme Presets**: Built-in Light and Dark theme switcher powered by semantic design tokens.
 - **Hardened & Rate-Limited**: Strict Content Security Policy headers, optional Cloudflare Turnstile gates, and per-IP rate limiting across all interactive endpoints.
+- **Support Without Third-Party Scripts**: Floating Ko-fi and Buy Me a Coffee launchers open the provider's page only when clicked, so no donation script runs on the site.
 
 ---
 
@@ -54,11 +57,56 @@ cp .env.example .env.local
 npm run dev
 ```
 
-For full verification (`node --test`, strict TypeScript, ESLint, Next.js build, and Cloudflare `vinext` build):
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Next.js 16 Turbopack dev server (`http://localhost:3000`) |
+| `npm run dev:vinext` | Vite + vinext Workers runtime dev server (`http://localhost:3001`) |
+| `npm test` | Unit tests for every tool engine (`node --test`) |
+| `npm run typecheck` | `next typegen && tsc --noEmit` |
+| `npm run lint` | ESLint (`eslint-config-next/core-web-vitals` + TypeScript) |
+| `npm run build` | Production Next.js build |
+| `npm run build:vinext` | Production Cloudflare Workers bundle (`vite build`) |
+| `npm run deploy:vinext` | Deploy the Worker, KV bindings, and custom domain |
+
+For full verification (unit tests, strict TypeScript, ESLint, Next.js build, and Cloudflare `vinext` build):
 
 ```bash
-npm test && npx next typegen && npx tsc --noEmit --strict && npm run lint && npm run build && npm run build:vinext
+npm test && npm run typecheck && npm run lint && npm run build && npm run build:vinext
 ```
+
+---
+
+## Project Structure
+
+```text
+src/
+  app/                 # Routes, layout.tsx, and /api/* endpoints
+  components/          # App shell, per-tool UIs, and ui/ (shadcn/ui on Base UI)
+  config/              # Navigation registry and the 21-preset theme system
+  hooks/               # Shared hooks (scroll tracking, theme, mobile detection)
+  lib/
+    site-config.ts     # Canonical URLs, brand assets, and donation profiles
+    changelog.ts       # Public release history for /changelog and the RSS feeds
+    llms-txt.ts        # /llms.txt generator
+    <tool>/            # One engine per tool, each with its own tests
+workers/               # Cloudflare Email Routing catch-all handler
+docker/spamassassin/   # Containerized SpamAssassin HTTP bridge
+next.config.ts         # Security headers and Content Security Policy
+cloudflare.config.ts   # Worker name, custom domain, and KV bindings
+vite.config.ts         # vinext + Cloudflare Vite plugin
+```
+
+---
+
+## Deploy to Cloudflare Workers
+
+```bash
+npx cf auth login
+npm run build:vinext
+npm run deploy:vinext
+```
+
+`cloudflare.config.ts` declares the `email-tools` Worker, the `tools.emailsig.website` custom domain, and the `VINEXT_KV_CACHE`, `SPAM_REPORTS_KV`, and `TEMP_MAIL_KV` bindings. [`.env.example`](.env.example) documents every optional variable, such as Turnstile, the SMTP relay, SpamAssassin, and Upstash Redis. Inbound test mail needs the Email Routing handler from `workers/`; see the [Cloudflare Workers guide](https://tools.emailsig.website/docs#cloudflare-workers).
 
 ---
 
@@ -68,6 +116,23 @@ npm test && npx next typegen && npx tsc --noEmit --strict && npm run lint && npm
 - **Public Changelog & RSS**: [`/changelog`](https://tools.emailsig.website/changelog) · [`/changelog/rss`](https://tools.emailsig.website/changelog/rss) · [`/rss.xml`](https://tools.emailsig.website/rss.xml)
 - **AI Discovery Spec**: [`/llms.txt`](https://tools.emailsig.website/llms.txt)
 - **Internal Notes**: [`CHANGELOG.md`](CHANGELOG.md) (technical release details), [`AGENTS.md`](AGENTS.md) (repo conventions), and [`DESIGN.md`](DESIGN.md) (UI/theme architecture)
+
+---
+
+## Contributing
+
+Issues and pull requests are welcome on [GitHub](https://github.com/ajbatac/email-tools). Every PR should pass `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, and `npm run build:vinext`. Found a bug or want a new tool? [Open an issue](https://github.com/ajbatac/email-tools/issues).
+
+---
+
+## Support the Project
+
+Email Tools is free, open source, and has no ads or accounts. If it saves you time, a coffee keeps the development going:
+
+- **Ko-fi**: [`ko-fi.com/N4N11N420X`](https://ko-fi.com/N4N11N420X)
+- **Buy Me a Coffee**: [`buymeacoffee.com/emailsig`](https://www.buymeacoffee.com/emailsig)
+
+On the site, the floating Ko-fi and Buy Me a Coffee launchers in the lower-right corner open the provider's page in a panel. That page loads only after you click and unloads again when the panel closes.
 
 ---
 
