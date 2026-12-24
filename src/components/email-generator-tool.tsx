@@ -15,10 +15,10 @@ import {
   HelpCircle,
   Loader2,
   User,
-  Wand,
   XCircle,
 } from "lucide-react";
 
+import { WizardIcon } from "@/components/icons/wizard-icon";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
@@ -531,7 +531,7 @@ export function EmailGeneratorTool() {
         <AddressListCard
           title="Short / Creative"
           description="Compact initial-based and conversational addresses for founders and freelancers."
-          icon={Wand}
+          icon={WizardIcon}
           items={groups.shortCreative}
           copiedEmail={copiedEmail}
           onCopy={(email) => void handleCopyEmail(email)}

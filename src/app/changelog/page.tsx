@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, History, Rss, ShieldCheck, Wand2 } from "lucide-react";
+import { CheckCircle2, History, Rss, ShieldCheck } from "lucide-react";
 
+import { WizardIcon } from "@/components/icons/wizard-icon";
 import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,7 +34,7 @@ function SectionBadge({ heading }: { heading: ChangelogSection["heading"] }) {
   if (heading === "New Features") {
     return (
       <Badge className="gap-1.5 bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20 dark:text-emerald-300">
-        <Wand2 className="size-3.5" />
+        <WizardIcon className="size-3.5" />
         New Features
       </Badge>
     );

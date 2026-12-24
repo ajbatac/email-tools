@@ -14,6 +14,7 @@ const SECTIONS = [
   {
     title: "1. Browser-Only Tools",
     body: [
+      "Recently used tools are stored only in this browser. The list contains up to three tool identifiers and excludes inputs and report details. You can clear it on the homepage.",
       "Email Extractor, Mailto Link Generator, Email Permutator, and the core Email Header Analyzer parser execute locally inside your web browser. Pasted text, dropped files, and raw headers stay on your device unless you explicitly click an optional server-backed lookup (such as GeoIP/ASN enrichment or sending generated permutations to the Email Validator).",
     ],
   },

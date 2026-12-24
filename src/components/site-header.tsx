@@ -4,8 +4,9 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Wand } from "lucide-react";
 
+import { WizardIcon } from "@/components/icons/wizard-icon";
+import { CommandPalette } from "@/components/command-palette";
 import { GitHubIcon } from "@/components/icons/github-icon";
 
 import {
@@ -60,7 +61,7 @@ export function SiteHeader() {
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator className="hidden shrink-0 @sm/workspace:block" />
-            <BreadcrumbItem className="min-w-0">
+            <BreadcrumbItem className="min-w-0 @max-[22.5rem]/workspace:sr-only">
               <Suspense fallback={<BreadcrumbPage>Main</BreadcrumbPage>}>
                 <CurrentPageTitle />
               </Suspense>
@@ -70,6 +71,7 @@ export function SiteHeader() {
       </div>
 
       <div className="flex shrink-0 items-center gap-1 @xl/workspace:gap-2">
+        <CommandPalette />
         <ColorThemeSelector />
         <ThemeToggle />
         <a
@@ -78,7 +80,7 @@ export function SiteHeader() {
           rel="noreferrer"
           className="spring-transition hidden min-h-11 items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-bold text-primary-foreground shadow-xs hover:scale-[1.03] @4xl/workspace:inline-flex"
         >
-          <Wand className="size-3.5" />
+          <WizardIcon className="size-3.5" />
           emailsig.website
         </a>
         <a

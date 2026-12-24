@@ -2,17 +2,11 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "cn";
 
-import { Badge } from "@/components/ui/badge";
+import { RecentTools } from "@/components/recent-tools";
+import { ToolSearch } from "@/components/tool-search";
 import { ColorThemeSelector } from "@/components/ui/color-theme-selector";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { NAV_ITEMS } from "@/config/navigation";
-
-const TOOL_ITEMS = NAV_ITEMS.filter((item) => item.href !== "/");
-
-const BENTO_SPANS: Record<string, string> = {
-  "/email-validator": "@4xl/content:col-span-7",
-  "/spam-checker": "@4xl/content:col-span-5",
-};
+import { TOOL_ITEMS } from "@/config/navigation";
 
 export default function MainPage() {
   return (
@@ -94,6 +88,8 @@ export default function MainPage() {
         </div>
       </div>
 
+      <RecentTools />
+
       {/* Asymmetric Bento Tool Grid */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -102,7 +98,7 @@ export default function MainPage() {
               Pick a Tool &amp; Jump Right In
             </h2>
             <span className="text-xs font-bold tracking-wider uppercase text-muted-foreground">
-              8 Free Utilities · Zero Signup
+              {TOOL_ITEMS.length} Free Utilities · Zero Signup
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -111,61 +107,7 @@ export default function MainPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 @xl/content:grid-cols-2 @xl/content:gap-5 @4xl/content:grid-cols-12">
-          {TOOL_ITEMS.map((tool) => (
-            <Link
-              key={tool.href}
-              href={tool.href}
-              className={cn(
-                "spring-transition group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-4 shadow-sm hover:-translate-y-1 hover:border-primary/60 hover:shadow-md @xl/content:p-6",
-                BENTO_SPANS[tool.href] ?? "@4xl/content:col-span-4",
-              )}
-            >
-              <div className="space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div
-                    className={cn(
-                      "spring-transition flex size-12 shrink-0 items-center justify-center rounded-2xl shadow-md group-hover:scale-108 group-hover:-rotate-3 @xl/content:size-16",
-                      tool.gradientClass,
-                    )}
-                  >
-                    <tool.icon className="size-6 @xl/content:size-8" strokeWidth={2.1} />
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className={cn(
-                      "border-transparent px-2.5 py-0.5 text-[11px] font-bold",
-                      tool.softBgClass,
-                    )}
-                  >
-                    {tool.badgeText}
-                  </Badge>
-                </div>
-
-                <div className="space-y-1.5">
-                  <h3 className="text-xl font-extrabold tracking-tight text-foreground">
-                    {tool.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {tool.description}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/60 pt-3 @xl/content:mt-6 @xl/content:pt-4">
-                <span className="text-xs font-semibold text-muted-foreground">
-                  {tool.tagline}
-                </span>
-                <span className="spring-transition inline-flex shrink-0 items-center gap-2 text-sm font-bold text-foreground">
-                  <span>Open</span>
-                  <span className="spring-transition flex size-8 items-center justify-center rounded-full bg-muted text-foreground group-hover:bg-primary group-hover:text-primary-foreground">
-                    <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </span>
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <ToolSearch />
       </div>
     </section>
   );

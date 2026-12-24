@@ -19,6 +19,28 @@ const DEFAULT_SITE_URL = "https://tools.emailsig.website";
  */
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: "0.2.2",
+    date: "December 23, 2026",
+    isoDate: "2026-12-23T18:40:00-06:00",
+    title: "Find and Reopen Email Tools",
+    sections: [
+      {
+        heading: "New Features",
+        items: [
+          "Search for a tool by name or task, or browse the five task groups on the homepage and in the sidebar.",
+          "Press Ctrl+K or ⌘K from any page to find and open a tool with the keyboard.",
+          "Reopen your three most recent tools from the homepage. Your browser remembers only the tool names, and you can clear the list at any time.",
+        ],
+      },
+      {
+        heading: "Improvements",
+        items: [
+          "A wizard hat now marks sample actions and new features throughout the site.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.2.1",
     date: "December 13, 2026",
     isoDate: "2026-12-13T21:10:56Z",

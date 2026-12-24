@@ -5,17 +5,24 @@
 
 ---
 
+## [0.2.2] - 2026-12-23
+
+- Share the task registry and search rules in `src/config/navigation.ts` across the sidebar, homepage and keyboard palette. Keep report routes associated with their parent tool.
+- Keep only the three most recent registered tool paths in local storage. Ignore query parameters, report paths and unknown values. Support cross-tab clearing and unavailable storage.
+- Use one Lucide-compatible `WizardIcon` for the header, changelog badges and tool actions. Normalize punctuation in project documentation.
+- Cover task membership, route boundaries, search combinations and history recovery with automated tests.
+
 ## [0.2.1] - 2026-12-13
 
 ### Lookup Reliability and Local Development
 
-- `2d6f15d` — `src/lib/email-header-analyzer/geoip.ts` tries each provider in order and caches successful lookups for 24 hours. Provider adapters normalize country, city, organization, and ASN into the existing result shape. The batch still deduplicates and caps input at 15 addresses, and private addresses bypass upstream calls.
+- `2d6f15d`, `src/lib/email-header-analyzer/geoip.ts` tries each provider in order and caches successful lookups for 24 hours. Provider adapters normalize country, city, organization, and ASN into the existing result shape. The batch still deduplicates and caps input at 15 addresses, and private addresses bypass upstream calls.
 
   ```ts
   const GEO_PROVIDERS = [queryIpWhoIs, queryFreeIpApi, queryGeoJs] as const;
   ```
 
-- `2d6f15d` — `src/lib/email-generator/domain-check.ts` resolves known registry endpoints or consults the 24-hour IANA DNS bootstrap cache. `buildRdapRequestUrls()` tries the registry first and then the aggregator after an upstream failure. HTTP 404 is treated as `not_found`. The existing DNS checks and 15-minute result cache still apply.
+- `2d6f15d`, `src/lib/email-generator/domain-check.ts` resolves known registry endpoints or consults the 24-hour IANA DNS bootstrap cache. `buildRdapRequestUrls()` tries the registry first and then the aggregator after an upstream failure. HTTP 404 is treated as `not_found`. The existing DNS checks and 15-minute result cache still apply.
 
   ```ts
   urls.push(`${normalized}domain/${encodeURIComponent(domain)}`);
@@ -23,8 +30,8 @@
   ```
 
 - Regression coverage in `src/lib/email-header-analyzer/__tests__/analyzer.test.ts` checks fallback when the primary provider returns 429. `src/lib/email-generator/__tests__/generator.test.ts` checks that a direct `.com` registry lookup comes first and that a 404 produces an `available` result.
-- `c1a9f3d` — `next.config.ts` gates the extra evaluation permission and WebSocket sources on the local development environment with `const isDev = process.env.NODE_ENV !== "production"`.
-- `a33ca9e` — `.impeccable/config.json` records the intentional Arial font exception for the Basic theme.
+- `c1a9f3d`, `next.config.ts` gates the extra evaluation permission and WebSocket sources on the local development environment with `const isDev = process.env.NODE_ENV !== "production"`.
+- `a33ca9e`, `.impeccable/config.json` records the intentional Arial font exception for the Basic theme.
 
 ### Documentation and Discovery
 

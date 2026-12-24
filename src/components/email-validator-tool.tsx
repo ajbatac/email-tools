@@ -16,10 +16,10 @@ import {
   ShieldCheck,
   Trash2,
   UserCheck,
-  Wand,
   XCircle,
 } from "lucide-react";
 
+import { WizardIcon } from "@/components/icons/wizard-icon";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
@@ -677,7 +677,7 @@ export function EmailValidatorTool() {
           <CardContent className="space-y-3">
             {result.suggestion && (
               <Alert>
-                <Wand className="size-4" />
+                <WizardIcon className="size-4" />
                 <AlertTitle>Possible domain typo detected</AlertTitle>
                 <AlertDescription className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <span>

@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import test from "node:test";
+
+const require = createRequire(import.meta.url);
+const { TOOL_ITEMS, TOOL_GROUPS, searchTools, isNavItemActive } =
+  require("../../config/navigation.ts") as typeof import("../../config/navigation");
+
+function matches(query: string) {
+  return searchTools(query).map((tool) => tool.href);
+}
+
+test("blank searches preserve tool order and exclude the homepage", () => {
+  assert.deepEqual(searchTools("  "), TOOL_ITEMS);
+  assert.ok(!matches("").includes("/"));
+  for (const tool of TOOL_ITEMS) {
+    assert.ok(matches(tool.title).includes(tool.href), tool.title);
+  }
+});
+
+test("search matches task phrases for every tool", () => {
+  const tasks = {
+    "verify addresses": "/email-validator",
+    "spam score": "/spam-checker",
+    "business names": "/email-generator",
+    "receive verification code": "/temp-mail",
+    "guess addresses": "/email-permutator",
+    "create email link": "/mailto-generator",
+    "remove duplicates": "/email-extractor",
+    "trace delivery delays": "/email-header-analyzer",
+  };
+  for (const [task, href] of Object.entries(tasks)) {
+    assert.deepEqual(matches(task), [href], task);
+  }
+});
+
+test("description words match across case, punctuation, order and prefixes", () => {
+  assert.deepEqual(matches("  LOOKup,   mx "), ["/email-validator"]);
+  assert.deepEqual(matches("DMARC"), [
+    "/spam-checker",
+    "/email-header-analyzer",
+  ]);
+  assert.deepEqual(matches("HEA analy"), ["/email-header-analyzer"]);
+  assert.deepEqual(matches("OTP unrelated"), []);
+  assert.deepEqual(matches("!!!"), []);
+});
+
+test("every tool appears in exactly one nonempty task group", () => {
+  const grouped = TOOL_GROUPS.flatMap(({ items }) =>
+    items.map(({ href }) => href),
+  );
+  assert.deepEqual(grouped.sort(), matches("").sort());
+  assert.equal(new Set(grouped).size, grouped.length);
+  for (const { task, items } of TOOL_GROUPS) {
+    assert.ok(items.length > 0);
+    assert.deepEqual(searchTools("", task), items);
+    assert.deepEqual(searchTools(task), items);
+  }
+});
+
+test("task filters intersect keyword matches and preserve the full list", () => {
+  assert.deepEqual(
+    searchTools("DMARC", "Test").map((tool) => tool.href),
+    ["/spam-checker"],
+  );
+  assert.deepEqual(
+    searchTools("DMARC", "Diagnose").map((tool) => tool.href),
+    ["/email-header-analyzer"],
+  );
+  assert.deepEqual(searchTools("OTP", "Generate"), []);
+  assert.equal(matches("OTP").length, 1);
+});
+
+test("sidebar active state respects nested paths and route boundaries", () => {
+  const spam = searchTools("spam")[0];
+  assert.ok(isNavItemActive(spam, "/spam-checker/report/example"));
+  assert.ok(!isNavItemActive(spam, "/spam-checker-other"));
+});

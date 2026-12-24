@@ -10,9 +10,9 @@ import {
   Filter,
   Lock,
   Trash2,
-  Wand,
 } from "lucide-react";
 
+import { WizardIcon } from "@/components/icons/wizard-icon";
 import { Badge } from "@/components/ui/badge";
 import { ToolHero } from "@/components/tool-hero";
 import { Button } from "@/components/ui/button";
@@ -191,7 +191,7 @@ export function EmailExtractorTool() {
                       setLoadedFileName(null);
                     }}
                   >
-                    <Wand className="size-3.5" />
+                    <WizardIcon className="size-3.5" />
                     Sample
                   </Button>
                   {rawText && (

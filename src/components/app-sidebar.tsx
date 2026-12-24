@@ -20,7 +20,13 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { NAV_ITEMS, RESOURCE_ITEMS } from "@/config/navigation";
+import {
+  HOME_ITEM,
+  RESOURCE_ITEMS,
+  TOOL_GROUPS,
+  isNavItemActive,
+  type NavItem,
+} from "@/config/navigation";
 import {
   BRAND_LOGO_URL,
   BUY_ME_A_COFFEE_URL,
@@ -38,19 +44,24 @@ function SidebarLink(props: ComponentProps<typeof Link>) {
   );
 }
 
-function SidebarNavList({ pathname }: { pathname: string }) {
+function SidebarNavList({
+  pathname,
+  items,
+  label,
+}: {
+  pathname: string;
+  items: NavItem[];
+  label: string;
+}) {
   return (
-    <SidebarMenu className="gap-1.5">
-      {NAV_ITEMS.map((item) => {
-        const isActive =
-          item.href === "/"
-            ? pathname === "/"
-            : pathname.startsWith(item.href);
-
+    <SidebarMenu aria-label={label} className="gap-0.5">
+      {items.map((item) => {
+        const isActive = isNavItemActive(item, pathname);
         return (
           <SidebarMenuItem key={item.href}>
             <SidebarMenuButton
               isActive={isActive}
+              aria-current={isActive ? "page" : undefined}
               tooltip={item.title}
               size="lg"
               className={cn(
@@ -78,51 +89,31 @@ function SidebarNavList({ pathname }: { pathname: string }) {
   );
 }
 
-function SidebarResourcesList({ pathname }: { pathname: string }) {
-  return (
-    <SidebarMenu className="gap-1.5">
-      {RESOURCE_ITEMS.map((item) => {
-        const isActive = pathname.startsWith(item.href);
+const sections = [...TOOL_GROUPS, { task: "Resources", items: RESOURCE_ITEMS }];
 
-        return (
-          <SidebarMenuItem key={item.href}>
-            <SidebarMenuButton
-              isActive={isActive}
-              tooltip={item.title}
-              size="lg"
-              className={cn(
-                "spring-transition h-10 rounded-xl px-2.5",
-                isActive
-                  ? "bg-gradient-to-r from-primary/15 to-chart-2/15 font-semibold text-foreground ring-1 ring-primary/45"
-                  : "hover:bg-muted/80",
-              )}
-              render={<SidebarLink href={item.href} />}
-            >
-              <div
-                className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-lg shadow-xs",
-                  item.gradientClass,
-                )}
-              >
-                <item.icon className="size-4" strokeWidth={2.25} />
-              </div>
-              <span className="truncate">{item.title}</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        );
-      })}
-    </SidebarMenu>
+function SidebarNavigation({ pathname }: { pathname: string }) {
+  return (
+    <nav aria-label="Email Tools">
+      <SidebarGroup className="py-0">
+        <SidebarNavList pathname={pathname} items={[HOME_ITEM]} label="Home" />
+      </SidebarGroup>
+      {sections.map(({ task, items }) => (
+        <SidebarGroup key={task} className="py-0.5">
+          <SidebarGroupLabel className="h-6 text-[11px] font-bold tracking-wider text-muted-foreground uppercase group-data-[collapsible=icon]:hidden">
+            {task}
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarNavList pathname={pathname} items={items} label={task} />
+          </SidebarGroupContent>
+        </SidebarGroup>
+      ))}
+    </nav>
   );
 }
 
-function ActiveSidebarNavList() {
+function ActiveSidebarNavigation() {
   const pathname = usePathname();
-  return <SidebarNavList pathname={pathname} />;
-}
-
-function ActiveSidebarResourcesList() {
-  const pathname = usePathname();
-  return <SidebarResourcesList pathname={pathname} />;
+  return <SidebarNavigation pathname={pathname} />;
 }
 
 export function AppSidebar() {
@@ -158,28 +149,10 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="px-1.5 py-2">
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] font-bold tracking-wider uppercase text-muted-foreground">
-            Toolkit
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <Suspense fallback={<SidebarNavList pathname="/" />}>
-              <ActiveSidebarNavList />
-            </Suspense>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] font-bold tracking-wider uppercase text-muted-foreground">
-            Resources
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <Suspense fallback={<SidebarResourcesList pathname="/" />}>
-              <ActiveSidebarResourcesList />
-            </Suspense>
-          </SidebarGroupContent>
-        </SidebarGroup>
+      <SidebarContent className="px-1.5 py-2 group-data-[collapsible=icon]:overflow-y-auto">
+        <Suspense fallback={<SidebarNavigation pathname="/" />}>
+          <ActiveSidebarNavigation />
+        </Suspense>
       </SidebarContent>
 
       <SidebarFooter className="gap-2.5 border-t border-sidebar-border/70 p-3 group-data-[collapsible=icon]:hidden">

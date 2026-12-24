@@ -15,9 +15,9 @@ import {
   RefreshCw,
   ShieldCheck,
   Trash2,
-  Wand,
 } from "lucide-react";
 
+import { WizardIcon } from "@/components/icons/wizard-icon";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
@@ -439,7 +439,7 @@ export function TempMailTool() {
                   {sendingTest ? (
                     <Loader2 className="size-3.5 animate-spin" />
                   ) : (
-                    <Wand className="size-3.5" />
+                    <WizardIcon className="size-3.5" />
                   )}
                   Send Sample OTP Email
                 </Button>
