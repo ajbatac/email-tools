@@ -4,6 +4,11 @@
 
 **Email Tools** (`tools.emailsig.website`) extends the parent **EMAILSIG.WEBSITE** brand aesthetic, pairing vibrant, engaging, utility-first interfaces built on `shadcn/ui` (`base-nova` style) and Tailwind CSS v4. The system pairs bold Inter typography, colorful gradient icon medallions, smooth spring micro-interactions, and an asymmetrical 12-column bento grid with clear status hierarchy.
 
+## Icon and punctuation rules
+
+- Use the shared `WizardIcon` for sample actions, feature highlights and other places that would use sparkle icons or emoji. Keep the five-point Favorites star for pinning tools.
+- Use commas in place of em dashes across interface text, accessibility labels, page titles, documentation and release notes.
+
 ## Typography
 
 - **Primary Sans (`--font-sans` / `--font-heading`)**: `Inter` (`next/font/google`, Latin subset), applied at root via `font-sans`.

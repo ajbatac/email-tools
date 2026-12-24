@@ -18,6 +18,14 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Project Architecture & Conventions
 
+### Icon and punctuation rules
+
+- Use the shared `WizardIcon` from `src/components/icons/wizard-icon.ts` wherever a sparkle icon or emoji would appear. Keep the standard five-point star for Favorites.
+- Use commas in place of em dashes in project copy, metadata, feeds, comments and documentation. This includes HTML entities and escaped forms. Preserve user input and imported messages verbatim.
+- Run `npm run lint -- --max-warnings=0` before committing. Check generated documentation for punctuation changes after running the development server.
+
+### Application
+
 - **Package & Runtime**: Email Tools `v0.2.2` running on Next.js `16.5.1` (`cacheComponents: true`, `partialPrefetching: true`, `reactCompiler: true`) with React `19.3.1`, TypeScript, Tailwind CSS v4 (`@tailwindcss/turbopack`), `next-themes` + 21-preset theme system (`src/config/themes.ts`, `src/lib/colorTheme.ts`, `src/hooks/useColorTheme.ts`, `src/components/theme-provider.tsx`, `src/components/ui/color-theme-selector.tsx`, `src/components/ui/theme-toggle.tsx`), and Cloudflare Workers deployment via `vinext` (`vite.config.ts` with `kvDataAdapter()`, `cloudflare.config.ts` binding `ASSETS`, `VINEXT_KV_CACHE`, `SPAM_REPORTS_KV`, `TEMP_MAIL_KV`, and domain `tools.emailsig.website`). Note: `vite.config.ts` compiles `src/app/` directly via `vinext`; never add a competing `src/pages/` directory.
 - **Canonical URL, META/OG, Discovery & Security Headers**: Defined in `src/lib/site-config.ts` (`CANONICAL_URL` defaults to `https://tools.emailsig.website`; `PARENT_SITE_URL`, `BRAND_LOGO_URL` / `OG_IMAGE_URL`, and parent favicons `FAVICON_URL`, `FAVICON_16_URL`, `FAVICON_32_URL`, `APPLE_ICON_URL`, `ANDROID_192_URL`, `ANDROID_512_URL` reuse `https://www.emailsig.website` assets; `buildPageMetadata()` emits page-specific `openGraph`, `twitter`, and `canonical` metadata). Global headers in `next.config.ts` apply strict `Content-Security-Policy` (permitting `'unsafe-eval'` and `ws: wss:` only in development when `NODE_ENV !== "production"`), `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`, and `Link: </llms.txt>; rel="describedby"`. Wired across `src/app/layout.tsx`, `src/app/manifest.ts`, `src/app/sitemap.ts`, `src/app/robots.ts`, `src/app/llms.txt/route.ts` (`src/lib/llms-txt.ts`), `src/app/changelog/page.tsx` + `src/app/changelog/rss/route.ts` + `src/app/rss.xml/route.ts` (`src/lib/changelog.ts`), `src/app/not-found.tsx`, all tool routes, resource routes (`docs`, `faq`), and legal routes (`terms`, `privacy`, `dmca`, `cookies`, `disclaimer`, `ugc-disclaimer`).
 - **Cache Components Rules**:

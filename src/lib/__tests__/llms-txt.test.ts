@@ -17,7 +17,7 @@ test("buildLlmsTxt conforms to the llmstxt.org v2.1 specification", () => {
     lines.includes("Base URL: https://tools.emailsig.website/"),
     "must normalize Base URL with a trailing slash",
   );
-  assert.ok(!output.includes("\u2014"), "must not contain em-dashes");
+  assert.doesNotMatch(output, /\u2014/, "must not contain em dashes");
 
   const requiredHeadings = [
     "## Tools",
