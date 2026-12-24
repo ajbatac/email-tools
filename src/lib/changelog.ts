@@ -19,6 +19,22 @@ const DEFAULT_SITE_URL = "https://tools.emailsig.website";
  */
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: "0.2.6",
+    date: "December 24, 2026",
+    isoDate: "2026-12-24T10:04:00-06:00",
+    title: "Try Every Tool With Sample Data",
+    sections: [
+      {
+        heading: "New Features",
+        items: [
+          "Choose Try demo on the homepage or any tool page to explore two examples without entering personal information.",
+          "Edit sample inputs in six tools and see the results on your device. Compare simulated reports in Email Validator and Spam Checker without sending an email.",
+          "Close the demo to clear your edits and return to your work.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.2.5",
     date: "December 24, 2026",
     isoDate: "2026-12-24T09:52:00-06:00",

@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { cn } from "cn";
 
+import { ToolDemo } from "@/components/tool-demo";
 import { ToolStatus } from "@/components/tool-status";
 import { ToolPrivacy } from "@/components/tool-privacy";
 import type { ToolPath } from "@/config/tool-privacy";
@@ -39,7 +40,10 @@ export function ToolHero({
               gradientClass,
             )}
           >
-            <Icon className="size-6 @xl/content:size-8 @3xl/content:size-10" strokeWidth={2} />
+            <Icon
+              className="size-6 @xl/content:size-8 @3xl/content:size-10"
+              strokeWidth={2}
+            />
           </div>
 
           <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
@@ -55,7 +59,15 @@ export function ToolHero({
           <p className="col-span-full max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground @xl/content:col-span-1 @xl/content:col-start-2 @xl/content:text-base">
             {description}
           </p>
-          {toolPath && <div className="col-span-full @xl/content:col-start-2"><ToolPrivacy path={toolPath} /><ToolStatus path={toolPath} /></div>}
+          {toolPath && (
+            <div className="col-span-full @xl/content:col-start-2">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <ToolPrivacy path={toolPath} />
+                <ToolDemo path={toolPath} />
+              </div>
+              <ToolStatus path={toolPath} />
+            </div>
+          )}
         </div>
 
         {extra && <div className="shrink-0">{extra}</div>}

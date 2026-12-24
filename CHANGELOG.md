@@ -5,6 +5,14 @@
 
 ---
 
+<h2>0.2.6 · December 24, 2026 · Populated tool demos</h2>
+
+<ul>
+<li>Backlog 09. <code>src/components/tool-search.tsx</code> and <code>src/components/tool-hero.tsx</code> expose the same <code>ToolDemo</code> trigger. The Base UI dialog in <code>src/components/tool-demo.tsx</code> loads its content on demand and isolates demo state from live tool inputs.</li>
+<li><code>src/config/tool-demos.ts</code> supplies two fictional examples per tool. Validator and Spam Checker use labeled simulated results. <code>src/components/demo-content.tsx</code> runs the existing generator, permutation, mailto, extraction, OTP and header logic locally. No API or storage calls are needed for demo content.</li>
+<li><code>src/lib/__tests__/tool-search.test.ts</code> checks tool coverage, reserved address domains and the boundary between simulated and computed results.</li>
+</ul>
+
 <h2>0.2.5 · December 24, 2026 · Service availability at task entry</h2>
 
 <ul>

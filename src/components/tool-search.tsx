@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { cn } from "cn";
 
+import { ToolDemo } from "@/components/tool-demo";
 import { ToolStatus } from "@/components/tool-status";
 import { ToolPrivacy } from "@/components/tool-privacy";
 import { FavoriteButton } from "@/components/favorite-tools";
@@ -148,9 +149,7 @@ export function ToolSearch() {
             </div>
 
             <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/60 pt-3 @xl/content:mt-6 @xl/content:pt-4">
-              <span className="text-xs font-semibold text-muted-foreground">
-                {tool.tagline}
-              </span>
+              <ToolDemo path={tool.href} />
               <span className="spring-transition inline-flex shrink-0 items-center gap-2 text-sm font-bold text-foreground">
                 <span>Open</span>
                 <span className="spring-transition flex size-8 items-center justify-center rounded-full bg-muted text-foreground group-hover:bg-primary group-hover:text-primary-foreground">

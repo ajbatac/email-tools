@@ -104,3 +104,35 @@ test("guided transfers are single use, replaceable and expire after one minute",
   t.mock.timers.tick(60_000);
   assert.equal(queue.take(), undefined);
 });
+
+const { demos } =
+  require("../../config/tool-demos.ts") as typeof import("../../config/tool-demos");
+
+test("every tool has two distinct demo options using only reserved domains", () => {
+  assert.deepEqual(
+    Object.keys(demos).sort(),
+    TOOL_ITEMS.map((tool) => tool.href).sort(),
+  );
+  for (const { examples } of Object.values(demos)) {
+    assert.equal(new Set(examples.map((item) => item.label)).size, 2);
+    for (const { input } of examples) {
+      assert.ok(input.trim());
+      for (const match of input.matchAll(/@([\w.-]+)/g)) {
+        assert.match(match[1], /^example\.(com|org)$/);
+      }
+    }
+  }
+});
+
+test("only server verification and spam scoring use simulated demo verdicts", () => {
+  for (const [path, { examples }] of Object.entries(demos)) {
+    const simulated = path === "/email-validator" || path === "/spam-checker";
+    for (const { result } of examples) {
+      assert.equal(
+        Boolean(result?.headline && result.lines.length),
+        simulated,
+        path,
+      );
+    }
+  }
+});
