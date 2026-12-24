@@ -1,10 +1,9 @@
 const LIMIT = 3;
 
 // Only exact registry IDs may enter history, including when reading old data.
-export function recentToolIds(
+export function savedToolIds(
   raw: string | null,
   allowed: readonly string[],
-  opened?: string,
 ) {
   let saved: unknown = [];
   if (raw) {
@@ -15,12 +14,18 @@ export function recentToolIds(
     }
   }
   const ids = new Set<string>();
-  if (opened && allowed.includes(opened)) ids.add(opened);
   if (Array.isArray(saved)) {
     for (const id of saved) {
       if (typeof id === "string" && allowed.includes(id)) ids.add(id);
-      if (ids.size === LIMIT) break;
     }
   }
   return [...ids];
+}
+
+export function recentToolIds(raw: string | null, allowed: readonly string[], opened?: string) {
+  const ids = savedToolIds(raw, allowed);
+  if (opened && allowed.includes(opened)) {
+    return [opened, ...ids.filter((id) => id !== opened)].slice(0, LIMIT);
+  }
+  return ids.slice(0, LIMIT);
 }

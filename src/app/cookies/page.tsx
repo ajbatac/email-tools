@@ -21,9 +21,10 @@ const SECTIONS = [
     title: "2. Strictly Functional Browser Storage",
     body: [
       "We use minimal local browser storage solely so the workspace functions as expected:",
+      "Favorites saves pinned tool identifiers in this browser until you unpin them or clear site data. Your pins are separate from recently used tools.",
       "The homepage remembers up to three recently opened tool identifiers in local storage. This list excludes inputs, query strings and report IDs. Select Clear beside Recently used on the homepage to remove the list.",
       "The sidebar component stores your collapsed/expanded preference in a local browser cookie named `sidebar_state`.",
-      "The \"Verify These\" handoff between Email Permutator and Email Validator passes the generated list strictly within your browser tab using `sessionStorage`.",
+      "The \"Verify These\" handoff between Email Permutator and Email Validator passes the generated list strictly within your browser tab using session storage or temporary memory.",
     ],
   },
   {

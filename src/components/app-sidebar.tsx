@@ -1,5 +1,7 @@
 "use client";
 
+import { ToolLabel } from "@/components/tool-privacy";
+
 import { Suspense, type ComponentProps } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -80,7 +82,7 @@ function SidebarNavList({
               >
                 <item.icon className="size-4" strokeWidth={2.25} />
               </div>
-              <span className="truncate">{item.title}</span>
+              <ToolLabel tool={item} />
             </SidebarMenuButton>
           </SidebarMenuItem>
         );

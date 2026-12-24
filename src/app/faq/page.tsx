@@ -92,7 +92,7 @@ const FAQ_ITEMS: FaqItem[] = [
     category: "Headers, Extractor & Permutator",
     question: "How does the 1-click \"Verify These\" button work in Email Permutator?",
     answer:
-      "Email Permutator writes the generated addresses (up to 150) to browser sessionStorage and navigates to /email-validator?batch=permutator, where the batch verifier immediately queues and evaluates each combination against DNS, MX, disposable lists, and role rules.",
+      "Verify These queues the generated addresses in this tab using session storage or temporary memory. Review the addresses in Email Validator. Only Verify All submits the queue for server checks.",
     relatedHref: "/email-permutator",
     relatedLabel: "Email Permutator",
   },

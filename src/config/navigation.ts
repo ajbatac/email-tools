@@ -1,3 +1,4 @@
+import type { ToolPath } from "./tool-privacy";
 import type { LucideIcon } from "lucide-react";
 import {
   AtSign,
@@ -50,7 +51,7 @@ export const HOME_ITEM: NavItem = {
   badgeText: "8 Tools",
 };
 
-export const TOOL_ITEMS: (NavItem & { task: ToolTask })[] = [
+export const TOOL_ITEMS: (NavItem & { task: ToolTask; href: ToolPath })[] = [
   {
     title: "Email Validator",
     href: "/email-validator",

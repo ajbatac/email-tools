@@ -5,6 +5,14 @@
 
 ---
 
+<h2>0.2.4 · December 23, 2026 · Favorites, guides and processing disclosures</h2>
+
+<ul>
+<li>05. <code>src/hooks/use-tool-list.ts</code> shares browser subscriptions and whitelist parsing across recent and favorite tools. <code>src/components/favorite-tools.tsx</code> saves only tool paths under <code>email-tools:favorites</code>.</li>
+<li>06. <code>src/components/tool-guides.tsx</code> connects Extractor to Validator and spam reports to Header Analyzer. <code>src/lib/tool-handoff.ts</code> clears pending data on read or after 60 seconds. The batch API and guide share <code>MAX_BATCH_SIZE = 150</code>. Filtered CSV export uses <code>src/lib/email-extractor/download.ts</code>.</li>
+<li>07. <code>src/config/tool-privacy.ts</code> supplies labels and retention details to navigation, cards and tool headers. Permutator falls back to tab memory when session storage fails. Header Analyzer filters private and reserved addresses before location requests.</li>
+</ul>
+
 <h2>0.2.3 · December 23, 2026 · Navigation and release checkpoint</h2>
 
 <p>This checkpoint documents the feature work shipped in <code>fb81e72</code> (v0.2.2) and updates release history and discovery. The public version comes from the release list. Package metadata remains at v0.2.2.</p>

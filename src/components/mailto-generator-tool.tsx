@@ -93,6 +93,7 @@ export function MailtoGeneratorTool() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
       <ToolHero
+        toolPath="/mailto-generator"
         title="Mailto Link Generator"
         description="Build properly percent-encoded mailto: URIs, HTML links, and inline-CSS buttons without manual URL-encoding bugs."
         icon={Link2}

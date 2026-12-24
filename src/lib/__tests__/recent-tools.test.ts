@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import test from "node:test";
 
 const require = createRequire(import.meta.url);
-const { recentToolIds } =
+const { recentToolIds, savedToolIds } =
   require("../recent-tools.ts") as typeof import("../recent-tools");
 const allowed = [
   "/email-validator",
@@ -55,4 +55,9 @@ test("missing and damaged history recover on a valid visit", () => {
       "/email-generator",
     ]);
   }
+});
+
+test("favorites preserve pin order beyond the recent limit and reject unknown paths", () => {
+  assert.deepEqual(savedToolIds(JSON.stringify([...allowed, allowed[1], "/docs", "/email-validator?email=private"]),allowed),allowed);
+  assert.deepEqual(savedToolIds("broken",allowed),[]);
 });

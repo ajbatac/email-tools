@@ -116,9 +116,12 @@ Reuse at each milestone. Record results on the phase or PR, including any checks
   - Verified locally with 52 passing tests, type checking, lint and both production builds. Checked task groups, homepage filtering, palette matches, active links and mobile navigation in Chrome from 320 to 1440 px.
 - [x] 04 **M** Keep recently opened tool IDs locally without retaining inputs.
   - Verified locally with 55 passing tests, type checking, lint and both builds. Chrome checks covered three unique tools, reloads, cross-tab updates and clearing, excluded report paths and query strings, blocked history storage and touch navigation at 320–1440 px.
-- [ ] 05 **M** Let users pin favorite tools.
-- [ ] 06 **H** Add guided shortcuts for list cleanup and spam diagnosis.
-- [ ] 07 **H** Label local processing, server lookups and temporary storage before opening a tool.
+- [x] 05 **M** Let users pin favorite tools.
+  - Chrome verified keyboard pinning, persistence after reload, cross-tab removal and independence from recent tools.
+- [x] 06 **H** Add guided shortcuts for list cleanup and spam diagnosis.
+  - Chrome checked both guides on desktop and at 320 px with synthetic API responses. Verified duplicate removal, the 151-address warning, explicit submission, filtered export and header transfer without a location request.
+- [x] 07 **H** Label local processing, server lookups and temporary storage before opening a tool.
+  - Verified all eight privacy disclosures at 320 and 1440 px. With session storage blocked, 47 generated addresses transferred without appearing in the URL. All 58 tests, strict lint, type checks and both builds passed.
 - [ ] 08 **M** Display outages and degraded capabilities where users start a task.
 - [ ] 09 **M** Offer populated demos that require no personal data.
 - [ ] 10 **L** Add searchable feature requests and voting.

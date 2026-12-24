@@ -21,6 +21,9 @@ import {
 
 import { WizardIcon } from "@/components/icons/wizard-icon";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { GuideStep } from "@/components/tool-guides";
+import { cleanedList, permutations, EMAIL_VALIDATOR_BATCH_KEY } from "@/lib/tool-handoff";
+import { downloadEmails } from "@/lib/email-extractor/download";
 import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -135,7 +138,6 @@ function CheckRow({
   );
 }
 
-export const EMAIL_VALIDATOR_BATCH_KEY = "email_validator_batch";
 
 interface BatchVerificationSummary {
   total: number;
@@ -147,6 +149,7 @@ interface BatchVerificationSummary {
 
 export function EmailValidatorTool() {
   const searchParams = useSearchParams();
+  const fromExtractor = searchParams.get("batch") === "extractor";
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -207,28 +210,34 @@ export function EmailValidatorTool() {
     };
   }, []);
 
-  // Load queued addresses passed from Email Permutator (?batch=permutator or ?emails=...)
+  // Consume the in-memory transfer once, after any development effect replay.
   useEffect(() => {
     const singleParam = searchParams.get("email")?.trim();
     const emailsParam = searchParams.get("emails")?.trim();
     const batchSource = searchParams.get("batch")?.trim();
 
+    let active = true;
     Promise.resolve().then(() => {
-      if (singleParam) {
+      if (!active) return;
+      if (singleParam && !fromExtractor) {
         setEmail(singleParam);
       }
 
       let nextQueue: string[] = [];
-      if (emailsParam) {
+      if (fromExtractor) {
+        const transferred = cleanedList.take();
+        if (!transferred) return;
+        nextQueue = transferred;
+      } else if (emailsParam) {
         nextQueue = emailsParam
           .split(",")
           .map((item) => item.trim())
           .filter(Boolean);
       } else if (batchSource === "permutator") {
         try {
-          const raw = window.sessionStorage.getItem(EMAIL_VALIDATOR_BATCH_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw) as unknown;
+          nextQueue = permutations.take() ?? [];
+          if (!nextQueue.length) {
+            const parsed: unknown = JSON.parse(window.sessionStorage.getItem(EMAIL_VALIDATOR_BATCH_KEY) ?? "[]");
             if (Array.isArray(parsed)) {
               nextQueue = parsed.filter(
                 (item): item is string =>
@@ -247,7 +256,8 @@ export function EmailValidatorTool() {
         setBatchSummary(null);
       }
     });
-  }, [searchParams]);
+    return () => { active = false; };
+  }, [searchParams, fromExtractor]);
 
   const renderTurnstileWidget = useCallback(() => {
     if (
@@ -381,6 +391,8 @@ export function EmailValidatorTool() {
     setBatchResults([]);
     setBatchSummary(null);
     setBatchError(null);
+    setBatchFilter("all");
+    if (fromExtractor) return;
     try {
       window.sessionStorage.removeItem(EMAIL_VALIDATOR_BATCH_KEY);
     } catch {
@@ -414,12 +426,19 @@ export function EmailValidatorTool() {
       )}
 
       <ToolHero
+        toolPath="/email-validator"
         title="Email Validator"
         description="Run instant syntax, typo, DNS/MX, disposable provider, role-based, and non-intrusive SMTP mailbox checks."
         icon={ShieldCheck}
         gradientClass="bg-gradient-to-br from-[#10B981] to-[#059669] text-white"
         badgeText="Single + Batch"
       />
+      {fromExtractor && (
+        <GuideStep guide="cleanup">
+          {queuedEmails.length ? "Review the batch below before choosing Verify All. This sends the listed addresses to the server. Filter the results to export only the addresses you want." : "No list is queued. Return to Email Extractor to start a new review."}
+          <a className="ml-2 underline" href="/email-extractor?guide=cleanup">Open Email Extractor</a>
+        </GuideStep>
+      )}
 
       <Card className="rounded-3xl border-border/80 shadow-sm">
         <CardHeader>
@@ -519,8 +538,8 @@ export function EmailValidatorTool() {
                   </CardTitle>
                 </div>
                 <CardDescription>
-                  Loaded from Email Permutator. Run verification across all
-                  queued corporate addresses in one pass.
+                  {fromExtractor ? "From Email Extractor. " : ""}
+                  Verify All sends the queued addresses to the server. Results are cached for up to 24 hours.
                 </CardDescription>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -545,6 +564,7 @@ export function EmailValidatorTool() {
                 <Button
                   type="button"
                   variant="outline"
+                  disabled={batchLoading}
                   onClick={handleClearBatch}
                 >
                   <Trash2 className="size-4" />
@@ -587,6 +607,9 @@ export function EmailValidatorTool() {
                   ))}
                 </div>
 
+                <Button variant="outline" disabled={!filteredBatchResults.length} onClick={() => downloadEmails(filteredBatchResults.map((result) => result.email), "filtered-emails.csv")}>
+                  Export addresses ({filteredBatchResults.length})
+                </Button>
                 <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
                   {filteredBatchResults.map((item) => {
                     const meta = STATUS_META[item.status];
@@ -626,8 +649,8 @@ export function EmailValidatorTool() {
                 </div>
               </>
             ) : (
-              <div className="flex flex-wrap gap-1.5">
-                {queuedEmails.slice(0, 12).map((addr) => (
+              <div className="flex max-h-64 flex-wrap gap-1.5 overflow-y-auto">
+                {queuedEmails.map((addr) => (
                   <Badge
                     key={addr}
                     variant="secondary"
@@ -636,11 +659,6 @@ export function EmailValidatorTool() {
                     {addr}
                   </Badge>
                 ))}
-                {queuedEmails.length > 12 && (
-                  <Badge variant="outline" className="text-[11px]">
-                    +{queuedEmails.length - 12} more
-                  </Badge>
-                )}
               </div>
             )}
           </CardContent>

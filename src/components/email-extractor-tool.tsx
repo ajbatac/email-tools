@@ -8,12 +8,11 @@ import {
   Download,
   FileUp,
   Filter,
-  Lock,
   Trash2,
 } from "lucide-react";
 
 import { WizardIcon } from "@/components/icons/wizard-icon";
-import { Badge } from "@/components/ui/badge";
+import { GuideStart, ReviewList } from "@/components/tool-guides";
 import { ToolHero } from "@/components/tool-hero";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +27,7 @@ import {
   extractAndFilterEmails,
   formatExtractedEmails,
 } from "@/lib/email-extractor/extractor";
+import { downloadEmails } from "@/lib/email-extractor/download";
 import type {
   DomainFilterMode,
   ExportDelimiterFormat,
@@ -111,33 +111,17 @@ export function EmailExtractorTool() {
     }
   }
 
-  function handleDownloadCsv() {
-    if (extraction.emails.length === 0) return;
-    const csv = formatExtractedEmails(extraction.emails, "csv");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "extracted-emails.csv";
-    anchor.click();
-    URL.revokeObjectURL(url);
-  }
-
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6">
       <ToolHero
+        toolPath="/email-extractor"
         title="Email Extractor"
         description="Harvest, clean, deduplicate, and filter email addresses from messy text, HTML, CSVs, or logs."
         icon={Filter}
         gradientClass="bg-gradient-to-br from-[#14B8A6] to-[#4F46E5] text-white"
         badgeText="FileReader"
-        extra={
-          <Badge variant="outline" className="gap-1.5 rounded-full bg-background/80 px-3 py-1">
-            <Lock className="size-3.5 text-[#10B981]" />
-            100% Client-Side (No Upload)
-          </Badge>
-        }
       />
+      <GuideStart guide="cleanup" />
 
       <div className="grid grid-cols-1 gap-4 @3xl/content:grid-cols-12 @3xl/content:gap-6">
         <div className="min-w-0 space-y-6 @3xl/content:col-span-8">
@@ -350,7 +334,7 @@ export function EmailExtractorTool() {
                     type="button"
                     size="sm"
                     disabled={extraction.emails.length === 0}
-                    onClick={handleDownloadCsv}
+                    onClick={() => downloadEmails(extraction.emails, "extracted-emails.csv")}
                   >
                     <Download className="size-3.5" />
                     Download CSV
@@ -370,6 +354,7 @@ export function EmailExtractorTool() {
                   {extraction.emails.join("\n")}
                 </pre>
               )}
+              <ReviewList emails={extraction.emails} />
             </CardContent>
           </Card>
         </div>

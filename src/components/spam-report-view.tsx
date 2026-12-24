@@ -21,6 +21,7 @@ import {
   XCircle,
 } from "lucide-react";
 
+import { ReviewHeaders } from "@/components/tool-guides";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -363,7 +364,7 @@ export function SpamReportView({
                 ) : (
                   <ChevronDown className="size-3.5" />
                 )}
-                Testing locally? Paste raw RFC 5322 (.eml) source instead
+                Paste raw email for server analysis
               </Button>
 
               {showRawEmlInput && (
@@ -587,6 +588,7 @@ export function SpamReportView({
               ))}
             </ul>
           )}
+          {report.rawHeaders && <ReviewHeaders headers={report.rawHeaders} />}
         </CardContent>
       </Card>
 

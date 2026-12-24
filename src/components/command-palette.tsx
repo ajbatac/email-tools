@@ -1,5 +1,6 @@
 "use client";
 
+import { ToolLabel } from "@/components/tool-privacy";
 import { Dialog } from "@base-ui/react/dialog";
 import { ArrowRight, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -184,7 +185,7 @@ function ToolPicker({
             className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium aria-selected:bg-muted aria-selected:font-semibold"
           >
             <tool.icon aria-hidden="true" className="size-5 shrink-0" />
-            {tool.title}
+            <ToolLabel tool={tool} />
             {index === position && (
               <ArrowRight aria-hidden="true" className="ml-auto size-4" />
             )}

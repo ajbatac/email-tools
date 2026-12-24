@@ -14,8 +14,9 @@ const SECTIONS = [
   {
     title: "1. Browser-Only Tools",
     body: [
+      "The favorites list stores only your pinned tool identifiers on this device until removed. Guided transfers of extracted addresses or report headers use temporary tab memory, cleared when read or after one minute.",
       "Recently used tools are stored only in this browser. The list contains up to three tool identifiers and excludes inputs and report details. You can clear it on the homepage.",
-      "Email Extractor, Mailto Link Generator, Email Permutator, and the core Email Header Analyzer parser execute locally inside your web browser. Pasted text, dropped files, and raw headers stay on your device unless you explicitly click an optional server-backed lookup (such as GeoIP/ASN enrichment or sending generated permutations to the Email Validator).",
+      "Email Extractor, Mailto Link Generator, Email Permutator, and the core Email Header Analyzer parser execute locally inside your web browser. Pasted text, dropped files, and raw headers stay on your device during these tasks. Optional location lookups send IP addresses, and Verify All sends the queued addresses to the server.",
     ],
   },
   {
@@ -31,7 +32,7 @@ const SECTIONS = [
   {
     title: "3. Third-Party Lookups",
     body: [
-      "When you trigger DNS/MX/PTR queries, RDAP domain checks (rdap.org), GeoIP lookups (ipwho.is), or Cloudflare Turnstile verification, only the queried domain, IP address, email check target, or verification token needed to answer the request is sent to those infrastructure providers.",
+      "When you trigger DNS/MX/PTR queries, RDAP domain checks (registry servers or rdap.org), GeoIP lookups (ipwho.is, freeipapi.com or get.geojs.io), or Cloudflare Turnstile verification, only the queried domain, IP address, email check target, or verification token needed to answer the request is sent to those infrastructure providers.",
       "The Ko-fi and Buy Me a Coffee support panels load from those providers only after you open them. Anything you do inside a panel, including a donation, is handled by the provider under its own privacy policy.",
     ],
   },

@@ -13,7 +13,8 @@ import { verifyTurnstileToken } from "@/lib/email-validator/turnstile";
 import type { EmailValidationResult } from "@/lib/email-validator/types";
 import { verifyEmailAddress } from "@/lib/email-validator/verify";
 
-const MAX_BATCH_SIZE = 150;
+import { MAX_BATCH_SIZE } from "@/lib/tool-handoff";
+
 const BATCH_CONCURRENCY = 5;
 
 async function verifySingleWithCache(

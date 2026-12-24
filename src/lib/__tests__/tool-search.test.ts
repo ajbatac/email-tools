@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const { TOOL_ITEMS, TOOL_GROUPS, searchTools, isNavItemActive } =
   require("../../config/navigation.ts") as typeof import("../../config/navigation");
 
-function matches(query: string) {
+function matches(query: string): string[] {
   return searchTools(query).map((tool) => tool.href);
 }
 
@@ -75,4 +75,32 @@ test("sidebar active state respects nested paths and route boundaries", () => {
   const spam = searchTools("spam")[0];
   assert.ok(isNavItemActive(spam, "/spam-checker/report/example"));
   assert.ok(!isNavItemActive(spam, "/spam-checker-other"));
+});
+
+test("every listed tool has processing and retention information", () => {
+  const { TOOL_PRIVACY } =
+    require("../../config/tool-privacy.ts") as typeof import("../../config/tool-privacy");
+  assert.deepEqual(
+    Object.keys(TOOL_PRIVACY).sort(),
+    TOOL_ITEMS.map((tool) => tool.href).sort(),
+  );
+  for (const { label, short, detail } of Object.values(TOOL_PRIVACY)) {
+    assert.ok(label && short && detail);
+  }
+  assert.match(TOOL_PRIVACY["/spam-checker"].detail, /7 days/);
+  assert.match(TOOL_PRIVACY["/temp-mail"].detail, /30 minutes/);
+});
+
+test("guided transfers are single use, replaceable and expire after one minute", (t) => {
+  const { createHandoff } =
+    require("../tool-handoff.ts") as typeof import("../tool-handoff");
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const queue = createHandoff<string>();
+  queue.put("first");
+  queue.put("second");
+  assert.equal(queue.take(), "second");
+  assert.equal(queue.take(), undefined);
+  queue.put("expired");
+  t.mock.timers.tick(60_000);
+  assert.equal(queue.take(), undefined);
 });

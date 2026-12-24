@@ -1,6 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { GuideStep } from "@/components/tool-guides";
+import { spamHeaders } from "@/lib/tool-handoff";
 import {
   AlertTriangle,
   ArrowRight,
@@ -31,7 +34,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ToolHero } from "@/components/tool-hero";
-import { analyzeEmailHeaders } from "@/lib/email-header-analyzer/parser";
+import { analyzeEmailHeaders, isPrivateOrReservedIp } from "@/lib/email-header-analyzer/parser";
 import type {
   AuthResultStatus,
   GeoIpLookupResult,
@@ -152,6 +155,21 @@ function formatDuration(seconds: number | null): string {
   return rem > 0 ? `${mins}m ${rem}s` : `${mins}m`;
 }
 
+function HeaderHandoff({onReceive}: {onReceive:(text:string)=>void}) {
+  const guided = useSearchParams().get("guide") === "headers";
+  useEffect(() => {
+    if (!guided) return;
+    let active = true;
+    queueMicrotask(() => {
+      if (active) onReceive(spamHeaders.take() ?? "");
+    });
+    return () => { active = false; };
+  }, [guided, onReceive]);
+
+  if (!guided) return null;
+  return <GuideStep guide="diagnose">Review the authentication results and longest delay below. If the transfer expired, paste your original headers to continue.</GuideStep>;
+}
+
 export function EmailHeaderAnalyzerTool() {
   const [rawInput, setRawInput] = useState(SAMPLE_ISSUE_HEADERS);
   const [showInstructions, setShowInstructions] = useState(false);
@@ -170,7 +188,7 @@ export function EmailHeaderAnalyzerTool() {
     for (const hop of analysis.hops) {
       if (hop.fromIp) ips.add(hop.fromIp);
     }
-    return Array.from(ips);
+    return Array.from(ips).filter((ip) => !isPrivateOrReservedIp(ip));
   }, [analysis]);
 
   async function handleLookupGeoIp() {
@@ -214,12 +232,15 @@ export function EmailHeaderAnalyzerTool() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
       <ToolHero
+        toolPath="/email-header-analyzer"
         title="Email Header Analyzer"
         description="Paste raw Gmail or Outlook headers to trace every server hop in chronological order, pinpoint transit delays, inspect SPF/DKIM/DMARC/ARC verdicts, and enrich hop IPs with GeoIP & ASN data."
         icon={FileSearch}
         gradientClass="bg-gradient-to-br from-[#0EA5E9] to-[#7C3AED] text-white"
         badgeText="Hop Timeline + GeoIP"
       />
+
+      <Suspense fallback={null}><HeaderHandoff onReceive={setRawInput} /></Suspense>
 
       {/* Raw Header Input Card */}
       <Card className="rounded-3xl border-border/80 shadow-sm">

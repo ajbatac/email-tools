@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { cn } from "cn";
 
+import { ToolPrivacy } from "@/components/tool-privacy";
+import { FavoriteButton } from "@/components/favorite-tools";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -99,9 +101,8 @@ export function ToolSearch() {
         )}
       >
         {results.map((tool) => (
-          <Link
+          <article
             key={tool.href}
-            href={tool.href}
             className={cn(
               "spring-transition group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-4 shadow-sm hover:-translate-y-1 hover:border-primary/60 hover:shadow-md @xl/content:p-6",
               !filtering &&
@@ -109,7 +110,7 @@ export function ToolSearch() {
             )}
           >
             <div className="space-y-4">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1">
                 <div
                   className={cn(
                     "spring-transition flex size-12 shrink-0 items-center justify-center rounded-2xl shadow-md group-hover:scale-108 group-hover:-rotate-3 @xl/content:size-16",
@@ -124,21 +125,23 @@ export function ToolSearch() {
                 <Badge
                   variant="outline"
                   className={cn(
-                    "border-transparent px-2.5 py-0.5 text-[11px] font-bold",
+                    "ml-auto border-transparent px-2.5 py-0.5 text-[11px] font-bold",
                     tool.softBgClass,
                   )}
                 >
                   {tool.badgeText}
                 </Badge>
+                <FavoriteButton tool={tool} />
               </div>
 
               <div className="space-y-1.5">
                 <h3 className="text-xl font-extrabold tracking-tight text-foreground">
-                  {tool.title}
+                  <Link href={tool.href} className="after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring">{tool.title}</Link>
                 </h3>
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   {tool.description}
                 </p>
+                <ToolPrivacy path={tool.href} />
               </div>
             </div>
 
@@ -153,7 +156,7 @@ export function ToolSearch() {
                 </span>
               </span>
             </div>
-          </Link>
+          </article>
         ))}
       </div>
     </>

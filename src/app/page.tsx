@@ -1,8 +1,11 @@
+import { TOOL_PRIVACY } from "@/config/tool-privacy";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "cn";
 
+import { FavoriteTools } from "@/components/favorite-tools";
 import { RecentTools } from "@/components/recent-tools";
+import { GuidedShortcuts } from "@/components/tool-guides";
 import { ToolSearch } from "@/components/tool-search";
 import { ColorThemeSelector } from "@/components/ui/color-theme-selector";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -63,7 +66,7 @@ export default function MainPage() {
                 <Link
                   key={tool.href}
                   href={tool.href}
-                  title={tool.title}
+                  title={`${tool.title} · ${TOOL_PRIVACY[tool.href].label}`}
                   className="group @container/tile flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-background/85 px-1 py-2.5 text-center text-foreground ring-1 ring-border/70 backdrop-blur-xs transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-foreground @xl/content:gap-2 @xl/content:p-4"
                 >
                   <div
@@ -77,6 +80,7 @@ export default function MainPage() {
                   <span className="w-min text-xs leading-tight font-bold text-balance text-foreground @min-[8rem]/tile:w-full">
                     {tool.title}
                   </span>
+                  <span className="mt-auto text-[11px] leading-tight font-medium whitespace-nowrap">{TOOL_PRIVACY[tool.href].short}</span>
                 </Link>
               ))}
             </div>
@@ -84,7 +88,9 @@ export default function MainPage() {
         </div>
       </div>
 
+      <FavoriteTools />
       <RecentTools />
+      <GuidedShortcuts />
 
       {/* Asymmetric Bento Tool Grid */}
       <div className="space-y-4">

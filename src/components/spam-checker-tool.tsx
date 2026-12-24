@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, MailCheck, MailPlus } from "lucide-react";
 
+import { GuideStart } from "@/components/tool-guides";
 import { ToolHero } from "@/components/tool-hero";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -57,12 +58,14 @@ export function SpamCheckerTool() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
       <ToolHero
+        toolPath="/spam-checker"
         title="Spam & Deliverability Checker"
         description="Send a real test email to a generated seed address and inspect a 0–10 scorecard across SPF, DKIM, DMARC, PTR, DNSBLs, content hygiene, and SpamAssassin."
         icon={MailCheck}
         gradientClass="bg-gradient-to-br from-[#7C3AED] to-[#5B21B6] text-white"
         badgeText="7-Day Report"
       />
+      <GuideStart guide="diagnose" />
 
       {error && (
         <Alert variant="destructive">

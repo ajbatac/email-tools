@@ -19,6 +19,29 @@ const DEFAULT_SITE_URL = "https://tools.emailsig.website";
  */
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: "0.2.4",
+    date: "December 23, 2026",
+    isoDate: "2026-12-23T22:30:00-06:00",
+    title: "Favorites, Guided Workflows and Privacy Labels",
+    sections: [
+      {
+        heading: "New Features",
+        items: [
+          "Star your favorite tools to keep them on the homepage in this browser, even when you clear recent tools.",
+          "Clean an email list, review unique addresses before verification and export the results you select.",
+          "Follow a spam report into Header Analyzer to trace delivery. Location checks are optional.",
+          "See what stays on your device, what goes to a server and how long temporary data is kept before opening a tool.",
+        ],
+      },
+      {
+        heading: "Security & Fixes",
+        items: [
+          "When browser storage is blocked, Email Permutator now passes the full list to Validator without putting addresses in the page link.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.2.3",
     date: "December 23, 2026",
     isoDate: "2026-12-23T18:48:00-06:00",

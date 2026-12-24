@@ -290,6 +290,7 @@ export function TempMailTool() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
       <ToolHero
+        toolPath="/temp-mail"
         title="Temporary Disposable Email"
         description="Zero-signup burner inbox that auto-destructs after 30 minutes, strips tracking pixels and scripts, and extracts OTP verification codes."
         icon={Clock}

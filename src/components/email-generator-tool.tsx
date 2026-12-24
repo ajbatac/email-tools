@@ -248,6 +248,7 @@ export function EmailGeneratorTool() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
       <ToolHero
+        toolPath="/email-generator"
         title="Business Email Name Generator"
         description="Generate clean, consistent email naming conventions across executive, departmental, and short formats, and check live brand domain availability."
         icon={AtSign}

@@ -13,7 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { EMAIL_VALIDATOR_BATCH_KEY } from "@/components/email-validator-tool";
+import { EMAIL_VALIDATOR_BATCH_KEY, permutations } from "@/lib/tool-handoff";
 import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -122,11 +122,10 @@ export function EmailPermutatorTool() {
         EMAIL_VALIDATOR_BATCH_KEY,
         JSON.stringify(emails),
       );
-      router.push("/email-validator?batch=permutator");
     } catch {
-      const compact = emails.slice(0, 35).join(",");
-      router.push(`/email-validator?emails=${encodeURIComponent(compact)}`);
+      permutations.put(emails);
     }
+    router.push("/email-validator?batch=permutator");
   }
 
   const allEmailStrings = visiblePermutations.map((item) => item.email);
@@ -134,6 +133,7 @@ export function EmailPermutatorTool() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
       <ToolHero
+        toolPath="/email-permutator"
         title="Email Permutator"
         description="Generate 30+ standard B2B corporate email permutations across up to 3 domains and send them straight to the Email Validator."
         icon={Shuffle}
