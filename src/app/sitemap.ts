@@ -81,6 +81,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.5,
     },
     {
+      lastModified: releaseUpdatedAt,
       url: `${CANONICAL_URL}/llms.txt`,
       changeFrequency: "weekly",
       priority: 0.5,

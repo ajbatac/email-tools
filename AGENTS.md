@@ -75,3 +75,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Add new releases to `CHANGELOG_RELEASES` in `src/lib/changelog.ts` in newest-first order. `LATEST_CHANGELOG_RELEASE` drives the footer version, changelog hero, RSS build date, and sitemap modification dates for the changelog and feeds.
 - Keep all earlier entries. Record implementation detail in `CHANGELOG.md` and use plain-language bullets in the public release data. The shared RSS generator renders every bullet from `/changelog` in both feed URLs. Verify the RSS self-link for each endpoint and the footer and subscription links during release checks.
 - For lookup changes, exercise primary-provider failures, successful fallback, and cache behavior. Header location lookups skip private addresses. Domain checks prefer a direct registry endpoint and keep the aggregator as a fallback. The canonical `/llms.txt` document links to both workflows.
+
+<h2>December 23, 2026 checkpoint · v0.2.3</h2>
+
+<ul>
+  <li>Register tools in <code>TOOL_ITEMS</code> in <code>src/config/navigation.ts</code> with one primary task and searchable phrases. The registry supplies <code>NAV_ITEMS</code> and <code>TOOL_GROUPS</code>. Reuse <code>searchTools</code> in both search surfaces.</li>
+  <li>Verify exact task names, combined searches, keyboard focus restoration and mobile sidebar navigation. Test recent tools with missing or blocked storage, duplicates, private report URLs and cross-tab clearing. Store only registered tool paths.</li>
+  <li>Use the newest public release for the footer and changelog version. Keep historical records intact. Check each RSS item against its version anchor, headings and every bullet in order. Verify both feed self links, the canonical sitemap and the guide after deployment.</li>
+</ul>

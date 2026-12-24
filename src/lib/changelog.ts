@@ -19,6 +19,29 @@ const DEFAULT_SITE_URL = "https://tools.emailsig.website";
  */
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: "0.2.3",
+    date: "December 23, 2026",
+    isoDate: "2026-12-23T18:48:00-06:00",
+    title: "Search Tips and Recent Tool Privacy",
+    sections: [
+      {
+        heading: "Improvements",
+        items: [
+          "The overview now explains how to find a tool by describing a task. Try “remove duplicates” to find Email Extractor.",
+          "You can narrow a search with a task filter. Choose All tools to widen the results without losing what you typed.",
+          "When you use the keyboard shortcut to find a tool, press Escape to return to your unfinished work.",
+        ],
+      },
+      {
+        heading: "Security & Fixes",
+        items: [
+          "The updated guide explains what stays in your recent list. It leaves out email addresses, message contents and private report links.",
+          "Choose Clear beside Recently used to remove the list from all open tabs in the same browser.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.2.2",
     date: "December 23, 2026",
     isoDate: "2026-12-23T18:40:00-06:00",

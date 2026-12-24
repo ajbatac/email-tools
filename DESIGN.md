@@ -132,3 +132,12 @@ The global shell (`src/components/app-shell.tsx`) is shared across every route, 
 - The footer release number and the changelog hero version come from the latest published release. The footer number and the Changelog resource link both open `/changelog`.
 - Keep the newest release at the top with its version, date, and Current Release badge. Use the existing themed section badges and semantic bullet lists for the details, with stable version anchors for direct links from the feeds.
 - The yellow **Subscribe to this feed** pill opens `/changelog/rss`. The feed mirrors the page’s release sections and bullets in full.
+
+<h2>December 23, 2026 · Tool discovery and release history</h2>
+
+<ul>
+  <li><strong>Homepage.</strong> Place Recently used above the filters only when history exists. Show up to three links, newest first, in one row on wide layouts and stacked on phones. Keep Clear beside the heading.</li>
+  <li><strong>Task filters.</strong> Pair All tools with Verify, Diagnose, Generate, Extract and Test. Use the same order in the sidebar. Lay out six controls in one row or two rows of three. Preserve the query when switching tasks and announce the result count.</li>
+  <li><strong>Tool finder.</strong> Keep a search icon in the compact header and show the platform shortcut when space allows. Highlight one result with a tinted row and arrow. Return focus on dismissal. Use the shared wizard hat for sample actions and New Features badges.</li>
+  <li><strong>Release history.</strong> Keep one Current Release marker on the newest card. Use readable section labels and real HTML lists. The footer version and Changelog link lead to the history, with one yellow Subscribe to this feed pill above the cards.</li>
+</ul>

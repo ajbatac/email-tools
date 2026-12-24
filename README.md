@@ -30,6 +30,12 @@
 
 ---
 
+<h2>December 23, 2026 · Find your next tool</h2>
+
+<p>Search all eight tools by name or describe a task such as “remove duplicates.” Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to switch tools from any page. The homepage remembers your last three tools on this device, and you can clear the list whenever you like.</p>
+
+<p><a href="https://tools.emailsig.website/changelog#v0.2.3">Read the v0.2.3 update</a> · <a href="https://tools.emailsig.website/changelog/rss">Subscribe to this feed</a></p>
+
 ## December 13, 2026 Update · v0.2.1
 
 Mail server location lookups can now use backup services, and domain availability checks reach registries directly when possible. [Read the release notes](https://tools.emailsig.website/changelog#v0.2.1) or [subscribe via RSS](https://tools.emailsig.website/changelog/rss).

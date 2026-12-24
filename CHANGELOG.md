@@ -5,6 +5,45 @@
 
 ---
 
+<h2>0.2.3 · December 23, 2026 · Navigation and release checkpoint</h2>
+
+<p>This checkpoint documents the feature work shipped in <code>fb81e72</code> (v0.2.2) and updates release history and discovery. The public version comes from the release list. Package metadata remains at v0.2.2.</p>
+
+<h3>Finding and opening tools</h3>
+
+<ul>
+  <li><code>src/config/navigation.ts</code> groups the eight registered tools under Verify, Diagnose, Generate, Extract and Test. <code>searchTools</code> intersects the active filter with word prefixes across titles, descriptions, labels and task terms. The exact-name branch keeps “Extract” from matching Temp Mail just because it extracts codes.</li>
+  <li><code>src/components/tool-search.tsx</code> and <code>src/components/command-palette.tsx</code> share the matcher. <code>src/components/site-header.tsx</code> exposes the palette from every page. Its dialog ignores repeated or composing shortcut events and leaves an open mobile sheet alone. Escape restores focus without changing the underlying form.</li>
+  <li><code>src/components/app-sidebar.tsx</code> shares one list renderer across tool groups and resources. The route check below keeps nested reports under Spam Checker without matching similarly named routes.</li>
+</ul>
+
+<pre><code>// src/config/navigation.ts
+if (group) return !task || group.task === task ? group.items : [];
+
+return pathname === item.href || pathname.startsWith(`${item.href}/`);</code></pre>
+
+<h3>Local history and presentation</h3>
+
+<ul>
+  <li><code>src/components/app-shell.tsx</code> mounts the route tracker inside Suspense. <code>src/components/recent-tools.tsx</code> only accepts registered tool paths. <code>src/lib/recent-tools.ts</code> deduplicates them newest first, caps the list at three and discards malformed data. The storage key is <code>email-tools:recent</code>. A same-tab event and the browser storage event keep tabs synchronized.</li>
+  <li><code>src/app/page.tsx</code> renders recent links above the task filters. <code>src/app/privacy/page.tsx</code> and <code>src/app/cookies/page.tsx</code> explain what is saved and how to clear it.</li>
+  <li><code>src/components/icons/wizard-icon.ts</code> supplies one icon for the header, changelog and five tools. The earlier cleanup replaced long dash separators with commas.</li>
+</ul>
+
+<pre><code>// src/components/recent-tools.tsx
+if (!allowed.includes(pathname)) return;
+const previous = readHistory();
+const next = JSON.stringify(recentToolIds(previous, allowed, pathname));
+if (previous !== next) writeHistory(next);</code></pre>
+
+<h3>Publishing and regression checks</h3>
+
+<ul>
+  <li><code>src/lib/changelog.ts</code> supplies <code>src/components/site-footer.tsx</code>, <code>src/app/changelog/page.tsx</code> and both RSS handlers. The description builder emits a complete HTML list for each section before XML escaping. Each feed has its own self link and shares version anchors with the page.</li>
+  <li><code>src/app/sitemap.ts</code> adds modification information for the discovery guide. <code>src/app/robots.ts</code> explicitly lists the sitemap and public help pages while preserving the API exclusion. <code>src/lib/llms-txt.ts</code> describes search, keyboard access and local history.</li>
+  <li>Regression coverage in <code>src/lib/__tests__/tool-search.test.ts</code> and <code>src/lib/__tests__/recent-tools.test.ts</code> includes task membership, route boundaries, invalid stored values and excluded private paths. The preceding release passed 55 tests, strict lint, type checking, both builds and production navigation checks.</li>
+</ul>
+
 ## [0.2.2] - 2026-12-23
 
 - Share the task registry and search rules in `src/config/navigation.ts` across the sidebar, homepage and keyboard palette. Keep report routes associated with their parent tool.
