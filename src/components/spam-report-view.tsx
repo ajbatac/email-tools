@@ -1,5 +1,7 @@
 "use client";
 
+import { serviceFetch } from "@/lib/service-monitor";
+
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -122,7 +124,7 @@ export function SpamReportView({
 
   const fetchReport = useCallback(async () => {
     try {
-      const response = await fetch(`/api/spam-checker/reports/${reportId}`);
+      const response = await serviceFetch("/spam-checker", `/api/spam-checker/reports/${reportId}`);
       if (!response.ok) {
         const data = (await response.json().catch(() => ({}))) as {
           error?: string;
@@ -145,7 +147,7 @@ export function SpamReportView({
     }
 
     let active = true;
-    fetch(`/api/spam-checker/reports/${reportId}`)
+    serviceFetch("/spam-checker", `/api/spam-checker/reports/${reportId}`)
       .then(async (response) => {
         if (!response.ok) {
           const data = (await response.json().catch(() => ({}))) as {
@@ -205,7 +207,7 @@ export function SpamReportView({
     setError(null);
 
     try {
-      const response = await fetch(`/api/spam-checker/reports/${reportId}`, {
+      const response = await serviceFetch("/spam-checker", `/api/spam-checker/reports/${reportId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rawEmail: rawEml }),

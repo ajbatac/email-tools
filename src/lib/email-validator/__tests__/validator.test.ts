@@ -21,7 +21,7 @@ const { checkIpRateLimit, extractClientIp } = require(
 ) as typeof RateLimitModule;
 const { pingSmtpMailbox } = require("../smtp.ts") as typeof import("../smtp");
 const { checkEmailSyntax } = require("../syntax.ts") as typeof SyntaxModule;
-const { verifyTurnstileToken } = require(
+const { getTurnstileConfigStatus, verifyTurnstileToken } = require(
   "../turnstile.ts",
 ) as typeof TurnstileModule;
 
@@ -135,23 +135,35 @@ test("IP rate limiter blocks after window limit and extracts forwarded IPs", () 
 test("verifyTurnstileToken fails closed when secret is set and token/hostnames missing", async () => {
   const prevSecret = process.env.TURNSTILE_SECRET;
   const prevHosts = process.env.TURNSTILE_HOSTNAMES;
+  const prevSite = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const prevEnforce = process.env.TURNSTILE_ENFORCE;
 
   try {
     delete process.env.TURNSTILE_SECRET;
     delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
     delete process.env.TURNSTILE_ENFORCE;
+    assert.equal(getTurnstileConfigStatus().ready, true);
     const unconfigured = await verifyTurnstileToken(undefined);
     assert.equal(unconfigured.ok, true);
     assert.equal(unconfigured.enforced, false);
 
     process.env.TURNSTILE_SECRET = "dummy-secret";
     process.env.TURNSTILE_HOSTNAMES = "localhost";
+    assert.equal(getTurnstileConfigStatus().ready, false);
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "public";
+    assert.deepEqual(getTurnstileConfigStatus(), { ready: true, configured: true, siteKey: "public" });
+    delete process.env.TURNSTILE_HOSTNAMES;
+    assert.equal(getTurnstileConfigStatus().ready, false);
     const missingToken = await verifyTurnstileToken("");
     assert.equal(missingToken.ok, false);
     assert.equal(missingToken.enforced, true);
   } finally {
     if (prevSecret === undefined) delete process.env.TURNSTILE_SECRET;
     else process.env.TURNSTILE_SECRET = prevSecret;
+    if (prevSite === undefined) delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+    else process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = prevSite;
+    if (prevEnforce === undefined) delete process.env.TURNSTILE_ENFORCE;
+    else process.env.TURNSTILE_ENFORCE = prevEnforce;
     if (prevHosts === undefined) delete process.env.TURNSTILE_HOSTNAMES;
     else process.env.TURNSTILE_HOSTNAMES = prevHosts;
   }

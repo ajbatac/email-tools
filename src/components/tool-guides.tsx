@@ -1,5 +1,6 @@
 "use client";
 
+import { ToolStatus } from "@/components/tool-status";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -12,6 +13,7 @@ const guides = {
     title: "Clean an email list",
     href: "/email-extractor?guide=cleanup",
     icon: ListFilter,
+    service: "/email-validator",
     intro:
       "Remove duplicates locally. Export a CSV or review addresses before a server check.",
     first:
@@ -21,37 +23,41 @@ const guides = {
     title: "Diagnose spam issues",
     href: "/spam-checker?guide=diagnose",
     icon: MailCheck,
+    service: "/spam-checker",
     intro:
       "Test a message, review the advice and trace its headers. Reports are stored for 7 days.",
     first:
       "Send a test message to the address below. Review the recommendations when it arrives, then open its headers to trace delivery.",
   },
-};
+} as const;
 
 export function GuidedShortcuts() {
   return (
     <section aria-label="Guided workflows" className="space-y-3">
       <h2 className="text-lg font-bold">Guided workflows</h2>
       <div className="grid gap-3 @2xl/content:grid-cols-2">
-        {Object.values(guides).map(({ title, href, icon: Icon, intro }) => (
-          <Link
-            key={href}
-            href={href}
-            className="group grid grid-cols-[auto_1fr_auto] items-start gap-3 rounded-2xl border bg-card p-4 transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Icon className="mt-0.5 size-5" aria-hidden="true" />
-            <span className="space-y-1">
-              <span className="block font-bold">{title}</span>
-              <span className="block text-sm text-muted-foreground">
-                {intro}
+        {Object.values(guides).map(
+          ({ title, href, icon: Icon, intro, service }) => (
+            <Link
+              key={href}
+              href={href}
+              className="group grid grid-cols-[auto_1fr_auto] items-start gap-3 rounded-2xl border bg-card p-4 transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Icon className="mt-0.5 size-5" aria-hidden="true" />
+              <span className="space-y-1">
+                <span className="block font-bold">{title}</span>
+                <span className="block text-sm text-muted-foreground">
+                  {intro}
+                </span>
+                <ToolStatus path={service} />
               </span>
-            </span>
-            <ArrowRight
-              aria-hidden="true"
-              className="mt-1 size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
-            />
-          </Link>
-        ))}
+              <ArrowRight
+                aria-hidden="true"
+                className="mt-1 size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+              />
+            </Link>
+          ),
+        )}
       </div>
     </section>
   );

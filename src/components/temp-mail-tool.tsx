@@ -1,5 +1,7 @@
 "use client";
 
+import { serviceFetch } from "@/lib/service-monitor";
+
 import { useEffect, useState } from "react";
 import {
   Check,
@@ -53,7 +55,7 @@ export function TempMailTool() {
   // Allocate initial 30-minute burner address on mount
   useEffect(() => {
     let active = true;
-    fetch("/api/temp-mail/inbox", { method: "POST" })
+    serviceFetch("/temp-mail", "/api/temp-mail/inbox", { method: "POST" })
       .then(async (res) => {
         const data = (await res.json()) as
           | {
@@ -134,7 +136,7 @@ export function TempMailTool() {
     if (!inbox || expired) return;
 
     const poll = () => {
-      fetch(`/api/temp-mail/inbox/${inbox.id}`)
+      serviceFetch("/temp-mail", `/api/temp-mail/inbox/${inbox.id}`)
         .then(async (res) => {
           if (res.status === 404) {
             setExpired(true);
@@ -181,12 +183,12 @@ export function TempMailTool() {
 
     try {
       if (inbox) {
-        await fetch(`/api/temp-mail/inbox/${inbox.id}`, {
+        await serviceFetch("/temp-mail", `/api/temp-mail/inbox/${inbox.id}`, {
           method: "DELETE",
         }).catch(() => undefined);
       }
 
-      const res = await fetch("/api/temp-mail/inbox", { method: "POST" });
+      const res = await serviceFetch("/temp-mail", "/api/temp-mail/inbox", { method: "POST" });
       const data = (await res.json()) as {
         id?: string;
         address?: string;
@@ -233,7 +235,7 @@ export function TempMailTool() {
   async function handleManualRefresh() {
     if (!inbox || expired) return;
     try {
-      const res = await fetch(`/api/temp-mail/inbox/${inbox.id}`);
+      const res = await serviceFetch("/temp-mail", `/api/temp-mail/inbox/${inbox.id}`);
       if (res.status === 404) {
         setExpired(true);
         return;
@@ -254,7 +256,7 @@ export function TempMailTool() {
     setSendingTest(true);
     setError(null);
     try {
-      const res = await fetch(`/api/temp-mail/inbox/${inbox.id}`, {
+      const res = await serviceFetch("/temp-mail", `/api/temp-mail/inbox/${inbox.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),

@@ -1,5 +1,7 @@
 "use client";
 
+import { reportLimited, serviceFetch } from "@/lib/service-monitor";
+
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { GuideStep } from "@/components/tool-guides";
@@ -196,7 +198,7 @@ export function EmailHeaderAnalyzerTool() {
     setGeoLoading(true);
     setGeoError(null);
     try {
-      const response = await fetch("/api/email-header-analyzer/geoip", {
+      const response = await serviceFetch("/email-header-analyzer", "/api/email-header-analyzer/geoip", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ips: uniqueIps }),
@@ -208,6 +210,7 @@ export function EmailHeaderAnalyzerTool() {
       if (!response.ok || !data.results) {
         throw new Error(data.error || "GeoIP lookup failed.");
       }
+      if (Object.values(data.results).some((result) => result.error)) reportLimited("/email-header-analyzer");
       setGeoMap((prev) => ({ ...prev, ...data.results }));
     } catch (err) {
       setGeoError(

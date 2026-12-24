@@ -1,6 +1,7 @@
 export const TURNSTILE_ACTION = "validate-email";
 
 export interface TurnstileConfigStatus {
+  ready: boolean;
   configured: boolean;
   siteKey: string | null;
 }
@@ -20,12 +21,28 @@ function getExpectedHostnames(): Set<string> {
   );
 }
 
-export function getTurnstileConfigStatus(): TurnstileConfigStatus {
+function readSettings() {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || null;
   const secret = process.env.TURNSTILE_SECRET?.trim() || null;
 
+  const configured = Boolean(siteKey && secret);
+  const enforced = Boolean(
+    siteKey || secret || process.env.TURNSTILE_ENFORCE === "true",
+  );
   return {
-    configured: Boolean(siteKey && secret),
+    siteKey,
+    secret,
+    configured,
+    enforced,
+    expectedHostnames: getExpectedHostnames(),
+  };
+}
+
+export function getTurnstileConfigStatus(): TurnstileConfigStatus {
+  const { siteKey, configured, enforced, expectedHostnames } = readSettings();
+  return {
+    ready: !enforced || (configured && expectedHostnames.size > 0),
+    configured,
     siteKey,
   };
 }
@@ -34,17 +51,8 @@ export async function verifyTurnstileToken(
   token: unknown,
   remoteip?: string,
 ): Promise<TurnstileVerifyOutcome> {
-  const secret = process.env.TURNSTILE_SECRET?.trim() || "";
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
-  const enforceFlag = process.env.TURNSTILE_ENFORCE === "true";
-
-  // Allow local evaluation before Turnstile keys are supplied manually.
-  // If any Turnstile key or strict flag is present, enforce fail-closed verification.
-  if (!secret && !siteKey && !enforceFlag) {
-    return { ok: true, enforced: false };
-  }
-
-  const expectedHostnames = getExpectedHostnames();
+  const { secret, enforced, expectedHostnames } = readSettings();
+  if (!enforced) return { ok: true, enforced: false };
 
   if (
     !secret ||

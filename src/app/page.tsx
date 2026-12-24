@@ -6,6 +6,7 @@ import { cn } from "cn";
 import { FavoriteTools } from "@/components/favorite-tools";
 import { RecentTools } from "@/components/recent-tools";
 import { GuidedShortcuts } from "@/components/tool-guides";
+import { ToolStatus } from "@/components/tool-status";
 import { ToolSearch } from "@/components/tool-search";
 import { ColorThemeSelector } from "@/components/ui/color-theme-selector";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -67,8 +68,9 @@ export default function MainPage() {
                   key={tool.href}
                   href={tool.href}
                   title={`${tool.title} · ${TOOL_PRIVACY[tool.href].label}`}
-                  className="group @container/tile flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-background/85 px-1 py-2.5 text-center text-foreground ring-1 ring-border/70 backdrop-blur-xs transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-foreground @xl/content:gap-2 @xl/content:p-4"
+                  className="group relative @container/tile flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-background/85 px-1 py-2.5 text-center text-foreground ring-1 ring-border/70 backdrop-blur-xs transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-foreground @xl/content:gap-2 @xl/content:p-4"
                 >
+                  <ToolStatus path={tool.href} compact />
                   <div
                     className={cn(
                       "flex size-10 shrink-0 items-center justify-center rounded-xl shadow-lg transition-shadow group-hover:shadow-xl @xl/content:size-14 @xl/content:rounded-2xl @5xl/content:size-16",

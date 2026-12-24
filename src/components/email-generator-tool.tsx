@@ -1,5 +1,7 @@
 "use client";
 
+import { reportLimited, serviceFetch } from "@/lib/service-monitor";
+
 import { type FormEvent, useMemo, useState } from "react";
 import {
   AtSign,
@@ -214,7 +216,7 @@ export function EmailGeneratorTool() {
     setDomainError(null);
 
     try {
-      const response = await fetch("/api/email-generator/domain", {
+      const response = await serviceFetch("/email-generator", "/api/email-generator/domain", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ domain: company }),
@@ -232,6 +234,7 @@ export function EmailGeneratorTool() {
         );
       }
 
+      if ("status" in payload && payload.status === "unknown") reportLimited("/email-generator");
       setDomainResult(payload as DomainCheckResult);
     } catch (err) {
       setDomainError(

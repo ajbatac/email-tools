@@ -122,7 +122,8 @@ Reuse at each milestone. Record results on the phase or PR, including any checks
   - Chrome checked both guides on desktop and at 320 px with synthetic API responses. Verified duplicate removal, the 151-address warning, explicit submission, filtered export and header transfer without a location request.
 - [x] 07 **H** Label local processing, server lookups and temporary storage before opening a tool.
   - Verified all eight privacy disclosures at 320 and 1440 px. With session storage blocked, 47 generated addresses transferred without appearing in the URL. All 58 tests, strict lint, type checks and both builds passed.
-- [ ] 08 **M** Display outages and degraded capabilities where users start a task.
+- [x] 08 **M** Display outages and degraded capabilities where users start a task.
+  - Verified with 62 passing tests and Chrome simulations of outages, offline recovery, unavailable status, failed setup and retry, server failures and request limits. Confirmed that direct visits to Extractor make no status request.
 - [ ] 09 **M** Offer populated demos that require no personal data.
 - [ ] 10 **L** Add searchable feature requests and voting.
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { cn } from "cn";
 
+import { ToolStatus } from "@/components/tool-status";
 import { ToolPrivacy } from "@/components/tool-privacy";
 import { FavoriteButton } from "@/components/favorite-tools";
 import { Badge } from "@/components/ui/badge";
@@ -142,6 +143,7 @@ export function ToolSearch() {
                   {tool.description}
                 </p>
                 <ToolPrivacy path={tool.href} />
+                <ToolStatus path={tool.href} />
               </div>
             </div>
 

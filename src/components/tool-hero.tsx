@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { cn } from "cn";
 
+import { ToolStatus } from "@/components/tool-status";
 import { ToolPrivacy } from "@/components/tool-privacy";
 import type { ToolPath } from "@/config/tool-privacy";
 import { Badge } from "@/components/ui/badge";
@@ -54,7 +55,7 @@ export function ToolHero({
           <p className="col-span-full max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground @xl/content:col-span-1 @xl/content:col-start-2 @xl/content:text-base">
             {description}
           </p>
-          {toolPath && <div className="col-span-full @xl/content:col-start-2"><ToolPrivacy path={toolPath} /></div>}
+          {toolPath && <div className="col-span-full @xl/content:col-start-2"><ToolPrivacy path={toolPath} /><ToolStatus path={toolPath} /></div>}
         </div>
 
         {extra && <div className="shrink-0">{extra}</div>}

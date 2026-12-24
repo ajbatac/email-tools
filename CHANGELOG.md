@@ -5,6 +5,14 @@
 
 ---
 
+<h2>0.2.5 · December 24, 2026 · Service availability at task entry</h2>
+
+<ul>
+<li>Backlog 08. <code>src/app/api/tool-status/route.ts</code> provides rate-limited, uncached status codes for five server-backed capabilities. <code>src/lib/tool-status.ts</code> combines configuration with optional operator overrides. Set <code>TOOL_OUTAGES</code> or <code>TOOL_LIMITATIONS</code> to comma-separated tool slugs from <code>.env.example</code>, then clear them after recovery. Outages take precedence. Notices are advisory.</li>
+<li><code>src/lib/service-monitor.ts</code> shares one visible-tab status check across subscribers, rechecks after reconnect and tracks request failures and rate limits in memory. <code>src/components/tool-status.tsx</code> renders warnings on homepage tiles, cards, guides and tool headers. Direct visits to local tools skip status requests. No synthetic email or provider probes run.</li>
+<li><code>src/lib/email-validator/turnstile.ts</code> shares enforcement settings between readiness and verification. <code>src/components/email-validator-tool.tsx</code> requires a successful configuration response before single or batch submissions. Setup retries preserve the input and pending queue.</li>
+</ul>
+
 <h2>0.2.4 · December 23, 2026 · Favorites, guides and processing disclosures</h2>
 
 <ul>

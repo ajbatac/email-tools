@@ -1,6 +1,14 @@
 "use client";
 
-import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { serviceFetch } from "@/lib/service-monitor";
+
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import Script from "next/script";
 import { useSearchParams } from "next/navigation";
 import {
@@ -22,7 +30,11 @@ import {
 import { WizardIcon } from "@/components/icons/wizard-icon";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { GuideStep } from "@/components/tool-guides";
-import { cleanedList, permutations, EMAIL_VALIDATOR_BATCH_KEY } from "@/lib/tool-handoff";
+import {
+  cleanedList,
+  permutations,
+  EMAIL_VALIDATOR_BATCH_KEY,
+} from "@/lib/tool-handoff";
 import { downloadEmails } from "@/lib/email-extractor/download";
 import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
@@ -35,7 +47,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { TURNSTILE_ACTION } from "@/lib/email-validator/turnstile";
+import {
+  TURNSTILE_ACTION,
+  type TurnstileConfigStatus,
+} from "@/lib/email-validator/turnstile";
 import type {
   EmailValidationResult,
   VerificationStatus,
@@ -65,6 +80,7 @@ declare global {
 
 interface TurnstileClientConfig {
   loaded: boolean;
+  failed?: boolean;
   configured: boolean;
   siteKey: string | null;
 }
@@ -138,7 +154,6 @@ function CheckRow({
   );
 }
 
-
 interface BatchVerificationSummary {
   total: number;
   valid: number;
@@ -179,36 +194,50 @@ export function EmailValidatorTool() {
   const turnstileContainerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<TurnstileWidgetId | null>(null);
 
+  const [attempt, setAttempt] = useState(0);
+  const [challengeFailed, setChallengeFailed] = useState(false);
   useEffect(() => {
-    let active = true;
-    fetch("/api/email-validator")
-      .then(
-        (res) =>
-          res.json() as Promise<{
-            turnstile?: { configured?: boolean; siteKey?: string | null };
-          }>,
-      )
-      .then((data) => {
-        if (!active) return;
-        setTurnstileConfig({
-          loaded: true,
-          configured: Boolean(data.turnstile?.configured),
-          siteKey: data.turnstile?.siteKey ?? null,
+    const controller = new AbortController();
+    async function loadConfig() {
+      try {
+        const response = await fetch("/api/email-validator", {
+          cache: "no-store",
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(10000),
+          ]),
         });
-      })
-      .catch(() => {
-        if (!active) return;
-        setTurnstileConfig({
-          loaded: true,
-          configured: false,
-          siteKey: null,
-        });
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
+        if (!response.ok) throw new Error();
+        const { turnstile } = (await response.json()) as {
+          turnstile: TurnstileConfigStatus;
+        };
+        if (
+          typeof turnstile?.configured !== "boolean" ||
+          turnstile.ready !== true ||
+          (turnstile.configured && !turnstile.siteKey)
+        )
+          throw new Error();
+        if (!controller.signal.aborted) {
+          setTurnstileConfig({
+            loaded: true,
+            configured: turnstile.configured,
+            siteKey: turnstile.siteKey ?? null,
+          });
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setTurnstileConfig({
+            loaded: false,
+            configured: false,
+            siteKey: null,
+            failed: true,
+          });
+        }
+      }
+    }
+    void loadConfig();
+    return () => controller.abort();
+  }, [attempt]);
 
   // Consume the in-memory transfer once, after any development effect replay.
   useEffect(() => {
@@ -237,7 +266,9 @@ export function EmailValidatorTool() {
         try {
           nextQueue = permutations.take() ?? [];
           if (!nextQueue.length) {
-            const parsed: unknown = JSON.parse(window.sessionStorage.getItem(EMAIL_VALIDATOR_BATCH_KEY) ?? "[]");
+            const parsed: unknown = JSON.parse(
+              window.sessionStorage.getItem(EMAIL_VALIDATOR_BATCH_KEY) ?? "[]",
+            );
             if (Array.isArray(parsed)) {
               nextQueue = parsed.filter(
                 (item): item is string =>
@@ -256,7 +287,9 @@ export function EmailValidatorTool() {
         setBatchSummary(null);
       }
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [searchParams, fromExtractor]);
 
   const renderTurnstileWidget = useCallback(() => {
@@ -275,9 +308,15 @@ export function EmailValidatorTool() {
       {
         sitekey: turnstileConfig.siteKey,
         action: TURNSTILE_ACTION,
-        callback: (token: string) => setTurnstileToken(token),
+        callback: (token: string) => {
+          setChallengeFailed(false);
+          setTurnstileToken(token);
+        },
         "expired-callback": () => setTurnstileToken(""),
-        "error-callback": () => setTurnstileToken(""),
+        "error-callback": () => {
+          setChallengeFailed(true);
+          setTurnstileToken("");
+        },
       },
     );
   }, [turnstileConfig.configured, turnstileConfig.siteKey]);
@@ -291,14 +330,18 @@ export function EmailValidatorTool() {
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/email-validator", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: targetEmail,
-          turnstileToken: turnstileToken || undefined,
-        }),
-      });
+      const response = await serviceFetch(
+        "/email-validator",
+        "/api/email-validator",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: targetEmail,
+            turnstileToken: turnstileToken || undefined,
+          }),
+        },
+      );
 
       const remainingHeader = response.headers.get("X-RateLimit-Remaining");
       if (remainingHeader !== null) {
@@ -307,8 +350,7 @@ export function EmailValidatorTool() {
       }
 
       const payload = (await response.json()) as
-        | EmailValidationResult
-        | { error?: string };
+        EmailValidationResult | { error?: string };
 
       if (!response.ok) {
         throw new Error(
@@ -334,24 +376,28 @@ export function EmailValidatorTool() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!email.trim()) return;
+    if (submitDisabled) return;
     await submitVerification(email.trim());
   }
 
   async function handleRunBatch() {
-    if (queuedEmails.length === 0) return;
+    if (!queuedEmails.length || batchLoading || !verificationReady) return;
     setBatchError(null);
     setBatchLoading(true);
 
     try {
-      const response = await fetch("/api/email-validator/batch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          emails: queuedEmails,
-          turnstileToken: turnstileToken || undefined,
-        }),
-      });
+      const response = await serviceFetch(
+        "/email-validator",
+        "/api/email-validator/batch",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            emails: queuedEmails,
+            turnstileToken: turnstileToken || undefined,
+          }),
+        },
+      );
 
       const remainingHeader = response.headers.get("X-RateLimit-Remaining");
       if (remainingHeader !== null) {
@@ -366,9 +412,7 @@ export function EmailValidatorTool() {
       };
 
       if (!response.ok || !payload.results || !payload.summary) {
-        throw new Error(
-          payload.error || "Batch verification request failed.",
-        );
+        throw new Error(payload.error || "Batch verification request failed.");
       }
 
       setBatchResults(payload.results);
@@ -406,11 +450,9 @@ export function EmailValidatorTool() {
       : batchResults.filter((item) => item.status === batchFilter);
 
   const requiresTurnstile = turnstileConfig.configured;
-  const submitDisabled =
-    isLoading ||
-    !email.trim() ||
-    !turnstileConfig.loaded ||
-    (requiresTurnstile && !turnstileToken);
+  const verificationReady =
+    turnstileConfig.loaded && (!requiresTurnstile || Boolean(turnstileToken));
+  const submitDisabled = isLoading || !email.trim() || !verificationReady;
 
   const statusMeta = result ? STATUS_META[result.status] : null;
   const StatusIcon = statusMeta?.icon ?? Mail;
@@ -422,6 +464,7 @@ export function EmailValidatorTool() {
           src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
           strategy="afterInteractive"
           onReady={renderTurnstileWidget}
+          onError={() => setChallengeFailed(true)}
         />
       )}
 
@@ -435,8 +478,12 @@ export function EmailValidatorTool() {
       />
       {fromExtractor && (
         <GuideStep guide="cleanup">
-          {queuedEmails.length ? "Review the batch below before choosing Verify All. This sends the listed addresses to the server. Filter the results to export only the addresses you want." : "No list is queued. Return to Email Extractor to start a new review."}
-          <a className="ml-2 underline" href="/email-extractor?guide=cleanup">Open Email Extractor</a>
+          {queuedEmails.length
+            ? "Review the batch below before choosing Verify All. This sends the listed addresses to the server. Filter the results to export only the addresses you want."
+            : "No list is queued. Return to Email Extractor to start a new review."}
+          <a className="ml-2 underline" href="/email-extractor?guide=cleanup">
+            Open Email Extractor
+          </a>
         </GuideStep>
       )}
 
@@ -477,36 +524,43 @@ export function EmailValidatorTool() {
               </Button>
             </div>
 
-            {turnstileConfig.configured ? (
+            {turnstileConfig.configured && (
               <div className="space-y-1.5">
                 <div ref={turnstileContainerRef} />
-                {!turnstileToken && (
+                {!turnstileToken && !challengeFailed && (
                   <p className="text-xs text-muted-foreground">
                     Complete the Cloudflare Turnstile check before submitting.
                   </p>
                 )}
               </div>
-            ) : (
-              turnstileConfig.loaded && (
-                <Alert>
-                  <ShieldAlert className="size-4" />
-                  <AlertTitle>Cloudflare Turnstile not configured</AlertTitle>
-                  <AlertDescription>
-                    Add{" "}
-                    <code className="font-mono text-xs">
-                      NEXT_PUBLIC_TURNSTILE_SITE_KEY
-                    </code>
-                    ,{" "}
-                    <code className="font-mono text-xs">TURNSTILE_SECRET</code>,
-                    and{" "}
-                    <code className="font-mono text-xs">
-                      TURNSTILE_HOSTNAMES
-                    </code>{" "}
-                    to <code className="font-mono text-xs">.env.local</code> to
-                    enable public CAPTCHA enforcement.
-                  </AlertDescription>
-                </Alert>
-              )
+            )}
+            {(turnstileConfig.failed || challengeFailed) && (
+              <Alert>
+                <ShieldAlert className="size-4" />
+                <AlertTitle>Verification is paused</AlertTitle>
+                <AlertDescription>
+                  {challengeFailed
+                    ? "The security check could not load. Check your connection and allow the challenge to run."
+                    : "The verification settings could not load. Retry without losing your list."}
+                  {turnstileConfig.failed && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setTurnstileConfig({
+                          loaded: false,
+                          configured: false,
+                          siteKey: null,
+                        });
+                        setAttempt((value) => value + 1);
+                      }}
+                    >
+                      Retry setup
+                    </Button>
+                  )}
+                </AlertDescription>
+              </Alert>
             )}
           </form>
 
@@ -539,17 +593,14 @@ export function EmailValidatorTool() {
                 </div>
                 <CardDescription>
                   {fromExtractor ? "From Email Extractor. " : ""}
-                  Verify All sends the queued addresses to the server. Results are cached for up to 24 hours.
+                  Verify All sends the queued addresses to the server. Results
+                  are cached for up to 24 hours.
                 </CardDescription>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
-                  disabled={
-                    batchLoading ||
-                    !turnstileConfig.loaded ||
-                    (requiresTurnstile && !turnstileToken)
-                  }
+                  disabled={batchLoading || !verificationReady}
                   onClick={() => void handleRunBatch()}
                 >
                   {batchLoading ? (
@@ -607,7 +658,16 @@ export function EmailValidatorTool() {
                   ))}
                 </div>
 
-                <Button variant="outline" disabled={!filteredBatchResults.length} onClick={() => downloadEmails(filteredBatchResults.map((result) => result.email), "filtered-emails.csv")}>
+                <Button
+                  variant="outline"
+                  disabled={!filteredBatchResults.length}
+                  onClick={() =>
+                    downloadEmails(
+                      filteredBatchResults.map((result) => result.email),
+                      "filtered-emails.csv",
+                    )
+                  }
+                >
                   Export addresses ({filteredBatchResults.length})
                 </Button>
                 <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
@@ -623,7 +683,10 @@ export function EmailValidatorTool() {
                             <span className="truncate font-mono text-sm font-medium">
                               {item.email}
                             </span>
-                            <Badge variant="outline" className={meta.badgeClass}>
+                            <Badge
+                              variant="outline"
+                              className={meta.badgeClass}
+                            >
                               {meta.label}
                             </Badge>
                           </div>
@@ -709,7 +772,7 @@ export function EmailValidatorTool() {
                     type="button"
                     size="sm"
                     variant="outline"
-                    disabled={isLoading || (requiresTurnstile && !turnstileToken)}
+                    disabled={isLoading || !verificationReady}
                     onClick={() => {
                       const next = result.suggestion!;
                       setEmail(next);

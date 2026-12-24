@@ -1,5 +1,7 @@
 "use client";
 
+import { serviceFetch } from "@/lib/service-monitor";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, MailCheck, MailPlus } from "lucide-react";
 
@@ -28,7 +30,7 @@ export function SpamCheckerTool() {
     setCreating(true);
     setError(null);
     try {
-      const response = await fetch("/api/spam-checker/seed", {
+      const response = await serviceFetch("/spam-checker", "/api/spam-checker/seed", {
         method: "POST",
       });
       const data = (await response.json()) as SeedResponse | { error?: string };

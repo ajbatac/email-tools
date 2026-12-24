@@ -19,6 +19,27 @@ const DEFAULT_SITE_URL = "https://tools.emailsig.website";
  */
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: "0.2.5",
+    date: "December 24, 2026",
+    isoDate: "2026-12-24T09:52:00-06:00",
+    title: "Service Notices Before You Start",
+    sections: [
+      {
+        heading: "New Features",
+        items: [
+          "The homepage and tool pages flag known outages, limited checks and connection problems before you start.",
+          "Notices explain what still works. For example, you can keep analyzing email headers when location lookups are unavailable.",
+        ],
+      },
+      {
+        heading: "Security & Fixes",
+        items: [
+          "If Email Validator cannot load its verification settings, you can retry without losing your address or queued list.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.2.4",
     date: "December 23, 2026",
     isoDate: "2026-12-23T22:30:00-06:00",
