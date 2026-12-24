@@ -9,6 +9,7 @@ import {
   FileText,
   Filter,
   HelpCircle,
+  Lightbulb,
   Home,
   Link2,
   MailCheck,
@@ -206,6 +207,16 @@ export function searchTools(query: string, task?: ToolTask) {
 }
 
 export const RESOURCE_ITEMS: NavItem[] = [
+  {
+    title: "Feature requests",
+    href: "/requests",
+    icon: Lightbulb,
+    description: "Search community ideas, vote and suggest features.",
+    tagline: "Help choose what comes next",
+    gradientClass: "bg-gradient-to-br from-amber-400 to-orange-600 text-white",
+    softBgClass: "bg-amber-500/10 text-amber-800 dark:text-amber-300",
+    badgeText: "Vote",
+  },
   {
     title: "Documentation",
     href: "/docs",

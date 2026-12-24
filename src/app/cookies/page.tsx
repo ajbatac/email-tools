@@ -21,6 +21,7 @@ const SECTIONS = [
     title: "2. Strictly Functional Browser Storage",
     body: [
       "We use minimal local browser storage solely so the workspace functions as expected:",
+      "The feature board saves a random key in local storage when you first vote or submit an idea. Clearing it removes your access to your pending ideas and the ability to undo earlier votes.",
       "Favorites saves pinned tool identifiers in this browser until you unpin them or clear site data. Your pins are separate from recently used tools.",
       "The homepage remembers up to three recently opened tool identifiers in local storage. This list excludes inputs, query strings and report IDs. Select Clear beside Recently used on the homepage to remove the list.",
       "The sidebar component stores your collapsed/expanded preference in a local browser cookie named `sidebar_state`.",

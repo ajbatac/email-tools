@@ -16,6 +16,14 @@ export const metadata = buildPageMetadata({
 
 const FAQ_ITEMS: FaqItem[] = [
   {
+    id: "feature-requests",
+    category: "General & Privacy",
+    question: "How can I request a feature or change my vote?",
+    answer: "Search the feature board for an existing idea. Select its vote button to support it, then select it again to undo your vote. If you cannot find a match, submit a suggestion for review. Keep using the same browser to see pending ideas and manage your votes.",
+    relatedHref: "/requests",
+    relatedLabel: "Feature requests",
+  },
+  {
     id: "free-and-open-source",
     category: "General & Privacy",
     question: "Is Email Tools completely free and open source?",

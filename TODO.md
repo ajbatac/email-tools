@@ -126,7 +126,8 @@ Reuse at each milestone. Record results on the phase or PR, including any checks
   - Verified with 62 passing tests and Chrome simulations of outages, offline recovery, unavailable status, failed setup and retry, server failures and request limits. Confirmed that direct visits to Extractor make no status request.
 - [x] 09 **M** Offer populated demos that require no personal data.
   - Verified 16 examples across all eight homepage cards at 320 px and all eight tool pages in desktop dark mode. Checked keyboard dismissal and focus restoration, reset, draft preservation and no tool API calls from homepage demos. Live tool startup responses were simulated. All 64 tests, strict lint, type checking and both production builds passed.
-- [ ] 10 **L** Add searchable feature requests and voting.
+- [x] 10 **L** Add searchable feature requests and voting.
+  - Verified with 67 tests, strict lint, type checking and both production builds. Chrome and local database checks covered search, vote persistence, repeated and simultaneous votes, undo, pending submission privacy, blocked storage, recovery and 320 px layouts.
 
 ### Email Validator
 

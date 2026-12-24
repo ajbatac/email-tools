@@ -19,6 +19,22 @@ const DEFAULT_SITE_URL = "https://tools.emailsig.website";
  */
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: "0.2.7",
+    date: "December 24, 2026",
+    isoDate: "2026-12-24T11:09:00-06:00",
+    title: "Vote on Feature Requests",
+    sections: [
+      {
+        heading: "New Features",
+        items: [
+          "Search feature ideas by title or description and sort them by popularity or newest first.",
+          "Vote without signing up. Choose My votes to find the ideas you support and select a vote again to remove it.",
+          "Suggest an idea for review and see it in the same browser while it awaits approval.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.2.6",
     date: "December 24, 2026",
     isoDate: "2026-12-24T10:04:00-06:00",

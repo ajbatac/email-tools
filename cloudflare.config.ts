@@ -13,6 +13,7 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      FEATURE_BOARD: bindings.d1({ id: "203aaad2-ecb5-4238-973c-c30a632e3958" }),
       VINEXT_KV_CACHE: bindings.kv(),
       SPAM_REPORTS_KV: bindings.kv(),
       TEMP_MAIL_KV: bindings.kv(),

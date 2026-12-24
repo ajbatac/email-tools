@@ -5,6 +5,14 @@
 
 ---
 
+<h2>0.2.7 · December 24, 2026 · Community feature board</h2>
+
+<ul>
+<li>Backlog 10. <code>src/app/requests/page.tsx</code> and <code>src/components/feature-board.tsx</code> provide local text search, ordering, personal filtering, reversible votes and a moderated proposal form. Entry points include the homepage, Resources and FAQ.</li>
+<li><code>src/app/api/requests/route.ts</code> limits requests by IP, hashes the random browser key and sends private, uncached responses. <code>src/lib/requests/board.ts</code> shares validation and filtering. <code>src/lib/requests/store.ts</code> restricts unpublished rows to their author and inserts votes only for published ideas.</li>
+<li><code>migrations/0001_feature_requests.sql</code> seeds six open backlog ideas and enforces <code>PRIMARY KEY (request_id, voter)</code>. The <code>FEATURE_BOARD</code> binding in <code>cloudflare.config.ts</code> connects D1. Review instructions are in <code>AGENTS.md</code>. Next development uses temporary SQLite. Database tests are in <code>src/lib/__tests__/requests.test.mjs</code>.</li>
+</ul>
+
 <h2>0.2.6 · December 24, 2026 · Populated tool demos</h2>
 
 <ul>

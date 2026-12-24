@@ -60,6 +60,7 @@ export function buildLlmsTxt(
     "",
     "## Documentation & Reference",
     "",
+    "- [Feature requests](requests): Search published ideas, vote or submit a suggestion for review without signing up.",
     "Technical manuals, architecture specs, REST payloads, and operator answers.",
     "",
     "- [Full Developer Documentation](docs): Complete operator reference covering architecture, all 8 tools, REST API contracts, environment variables, Cloudflare Workers, Docker SpamAssassin, and test commands.",

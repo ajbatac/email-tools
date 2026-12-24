@@ -42,6 +42,13 @@ const SECTIONS = [
       "Email Tools requires no user account, creates no user profiles, and never sells, rents, or monetizes submitted addresses or test emails. Anyone wishing strict data residency can self-host the MIT repository on their own Cloudflare account or server.",
     ],
   },
+  {
+    title: "5. Feature Requests",
+    body: [
+      "Search terms stay in your browser. When you vote or suggest an idea, the board uses a random browser key. The server stores its hash with votes and suggestions to recognize repeat visits. The board receives no inputs from other tools.",
+      "Suggestions are visible to the submitting browser and reviewers until approved. Approved titles and descriptions and total vote counts are public. Omit contact details and private information. Requests remain until removed, and votes remain until withdrawn or the request is removed.",
+    ],
+  },
 ];
 
 export default function PrivacyPage() {

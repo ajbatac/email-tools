@@ -91,3 +91,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   <li>Verify exact task names, combined searches, keyboard focus restoration and mobile sidebar navigation. Test recent tools with missing or blocked storage, duplicates, private report URLs and cross-tab clearing. Store only registered tool paths.</li>
   <li>Use the newest public release for the footer and changelog version. Keep historical records intact. Check each RSS item against its version anchor, headings and every bullet in order. Verify both feed self links, the canonical sitemap and the guide after deployment.</li>
 </ul>
+
+## Feature requests
+
+- The board at `/requests` uses the `FEATURE_BOARD` D1 binding in Cloudflare and a temporary in-memory SQLite database in Next.js development. Apply `migrations/0001_feature_requests.sql` before first use. Keep personal responses uncached and pending submissions private.
+- To moderate, open the `email-tools-requests` database in the Cloudflare D1 console. Run `SELECT id, title, details, created_at FROM feature_requests WHERE published = 0 ORDER BY id`. Check for personal data, links, abuse and duplicates. To publish one approved row, replace the placeholder in `UPDATE feature_requests SET published = 1 WHERE id = <reviewed_id> AND published = 0`. No public API can publish requests.

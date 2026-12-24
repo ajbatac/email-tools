@@ -58,6 +58,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${CANONICAL_URL}/requests`,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
       url: `${CANONICAL_URL}/faq`,
       changeFrequency: "weekly",
       priority: 0.8,

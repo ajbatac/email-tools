@@ -112,6 +112,10 @@ export default function MainPage() {
         </div>
 
         <ToolSearch />
+        <Link href="/requests" className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border bg-card p-4 text-sm font-semibold hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring">
+          Suggest a feature or vote on ideas
+          <ArrowUpRight aria-hidden="true" className="size-5 shrink-0" />
+        </Link>
       </div>
     </section>
   );
