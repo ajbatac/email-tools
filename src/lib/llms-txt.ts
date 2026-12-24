@@ -49,7 +49,7 @@ export function buildLlmsTxt(
     "",
     "Core user-facing email utilities organized by workflow.",
     "",
-    "- [Email Validator](email-validator): Single and Bulk (paste up to 150 unique addresses) email verification covering RFC syntax, domain typo suggestions, live DNS MX lookup, disposable provider filtering, role-account flagging, optional SMTP RCPT TO ping, 24h caching, and Cloudflare Turnstile.",
+    "- [Email Validator](email-validator): Single and Bulk (paste or preview CSV, TSV and XLSX columns locally, verify up to 150 unique addresses) email verification covering RFC syntax, domain typo suggestions, live DNS MX lookup, disposable provider filtering, role-account flagging, optional SMTP RCPT TO ping, 24h caching, and Cloudflare Turnstile.",
     "- [Spam & Deliverability Checker](spam-checker): Unique `check-<id>` seed address generator paired with inbound email parsing, SPF/DKIM/DMARC/PTR authentication audits, DNSBL checks (Spamhaus, Barracuda, SpamCop, CBL, SORBS), content hygiene analysis, containerized SpamAssassin scoring, and 7-day shareable `/spam-checker/report/[id]` URLs.",
     "- [Business Email Name Generator](email-generator): Structured corporate email convention generator grouped into Personal Executive, Departmental/Alias, and Short/Creative styles with live DNS + RDAP domain availability checks and Markdown/CSV team policy export.",
     "- [Temporary Disposable Email](temp-mail): Zero-signup 30-minute burner inbox (`adjective.nounNN@domain`) with 5-second polling, automated HTML script/pixel sanitization, dangerous attachment blocking, and 1-click 4-8 digit OTP code extraction.",

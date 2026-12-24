@@ -51,6 +51,7 @@ const TOOL_SPECS = [
       "Disposable & Role Filtering: Cross-references the disposable-email-domains blocklist (including subdomains) and shared group prefixes (info@, support@, sales@, admin@, including +tag subaddressing).",
       "SMTP Mailbox Ping: Executes a non-intrusive EHLO -> MAIL FROM -> RCPT TO handshake plus a randomized catch-all check when outbound TCP port 25 is available, or delegates via SMTP_PROBE_URL. Gracefully degrades to Unknown when port 25 is blocked.",
       "Single and Bulk tabs: Check one address or paste a list separated by spaces, commas, semicolons or new lines. Bulk shows duplicate counts and accepts up to 150 unique entries. Verify All submits the list. Both modes use a 24-hour result cache, per-IP rate limits and optional Cloudflare Turnstile verification.",
+      "In Bulk, choose Import file for a UTF-8 CSV, TSV or Excel (.xlsx) workbook up to 5 MB. Select a visible sheet and a column with one address per cell. Review the header setting, skipped rows and duplicates before adding new addresses. Formula cells are skipped. Split lists above 150 unique addresses before verifying.",
     ],
   },
   {

@@ -261,3 +261,88 @@ test("batch limits apply after deduplication without dropping excess entries", (
     assert.deepEqual(prepareBatch(list).emails, list);
   }
 });
+
+const { readSpreadsheet } =
+  require("../spreadsheet.ts") as typeof import("../spreadsheet");
+const { columnName, previewColumn, suggestColumn } =
+  require("../import-preview.ts") as typeof import("../import-preview");
+
+test("quoted CSV detects the email header and preserves column boundaries", async () => {
+  const [sheet] = await readSpreadsheet(
+    new File(
+      [
+        '\uFEFFName,"Work email",Backup\r\n"Last, First",a@example.com,other@example.org\r\n"Two\nlines",A@example.com,\r\nNo email,,',
+      ],
+      "contacts.CSV",
+    ),
+  );
+  assert.deepEqual(suggestColumn(sheet), { column: 1, header: true });
+  const preview = previewColumn(sheet, 1, true);
+  assert.deepEqual(preview, {
+    emails: ["a@example.com", "A@example.com"],
+    skipped: 1,
+  });
+  assert.deepEqual(
+    prepareBatch(["a@example.com", ...preview.emails]).duplicates,
+    2,
+  );
+  assert.deepEqual(previewColumn(sheet, 2, true).emails, ["other@example.org"]);
+});
+
+test("headerless TSV, semicolon CSV and a single column retain the first address", async () => {
+  for (const [name, text, column] of [
+    ["contacts.tsv", "Lee\tfirst@example.org\nPat\tsecond@example.org", 1],
+    ["contacts.csv", "Lee;first@example.org\nPat;second@example.org", 1],
+    ["contacts.csv", "first@example.org\nsecond@example.org", 0],
+  ] as const) {
+    const [sheet] = await readSpreadsheet(new File([text], name));
+    assert.deepEqual(suggestColumn(sheet), { column, header: false });
+    assert.deepEqual(previewColumn(sheet, column, false).emails, [
+      "first@example.org",
+      "second@example.org",
+    ]);
+    assert.deepEqual(previewColumn(sheet, column, true).emails, [
+      "second@example.org",
+    ]);
+  }
+});
+
+test("import only takes one address per cell and does not copy formulas or other columns", () => {
+  const sheet = {
+    name: "sample",
+    rows: [
+      ["Email"],
+      ["=formula@example.com"],
+      ["two@example.org one@example.org"],
+      ["Name <name@example.com>"],
+      ["mailto:team@example.com"],
+      ["user+tag@example.org"],
+      ["", "ignore@example.com"],
+    ],
+  };
+  assert.deepEqual(previewColumn(sheet, 0, true), {
+    emails: ["user+tag@example.org"],
+    skipped: 5,
+  });
+  assert.deepEqual([0, 25, 26, 51, 52, 255].map(columnName), [
+    "A",
+    "Z",
+    "AA",
+    "AZ",
+    "BA",
+    "IV",
+  ]);
+});
+
+test("unreadable, oversized, unsupported and malformed files fail before import", async () => {
+  for (const [name, content, pattern] of [
+    ["a.csv", "", /empty/],
+    ["a.csv", "  \n  ", /No readable/],
+    ["a.xls", "binary", /older/],
+    ["a.xlsx", "not a workbook", /workbook/],
+    ["a.csv", 'email,name\n"bad,unclosed', /quotation/],
+    ["a.csv", "a".repeat(5 * 1024 * 1024 + 1), /5 MB/],
+    ["a.csv", "a@example.org\n".repeat(10001), /too large/],
+  ] as const)
+    await assert.rejects(readSpreadsheet(new File([content], name)), pattern);
+});

@@ -42,6 +42,14 @@ const FAQ_ITEMS: FaqItem[] = [
     relatedLabel: "Privacy Policy",
   },
   {
+    id: "validator-import",
+    category: "Email Validator",
+    question: "Can I check a spreadsheet without uploading the whole file?",
+    answer: "Yes. Choose Bulk, then Import file. Your browser reads CSV, TSV and Excel (.xlsx) files up to 5 MB. Pick the worksheet and email column, confirm whether the first row contains headings and review the preview. Adding addresses keeps your existing draft. Only Verify All sends the list for checking.",
+    relatedHref: "/email-validator",
+    relatedLabel: "Email Validator",
+  },
+  {
     id: "validator-bulk",
     category: "Email Validator",
     question: "Can I paste a list directly into Email Validator?",

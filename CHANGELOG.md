@@ -5,6 +5,14 @@
 
 ---
 
+<h2>0.2.9 · December 24, 2026 · Bulk file import</h2>
+
+<ul>
+  <li><code>src/components/email-validator-tool.tsx</code> and <code>src/components/validator-import.tsx</code> append confirmed additions through the existing draft update. <code>prepareBatch([...existing, ...emails])</code> preserves first casing and removes duplicates across the draft and preview. Verification still requires an explicit action and caps batches at 150 unique entries.</li>
+  <li><code>src/lib/email-validator/spreadsheet.ts</code> loads on demand. Papa Parse reads quoted UTF-8 CSV and TSV rows. fflate and DOMParser read selected workbook XML, shared and inline strings, skipping formulas and hidden sheets. Limits include 5 MB input, 16 MiB expanded XML, 10,000 rows per sheet, 256 columns and 100,000 cells.</li>
+  <li><code>src/lib/email-validator/import-preview.ts</code> suggests a column and header setting and filters individual cells. <code>src/lib/email-validator/__tests__/validator.test.ts</code> covers parsing, selection, malformed input and limits. Browser checks include sparse worksheets, switching columns, cancellation and the outgoing batch payload.</li>
+</ul>
+
 <h2>0.2.8 · December 24, 2026 · Direct bulk validation</h2>
 
 <ul>

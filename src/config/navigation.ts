@@ -58,7 +58,7 @@ export const TOOL_ITEMS: (NavItem & { task: ToolTask; href: ToolPath })[] = [
     href: "/email-validator",
     task: "Verify",
     searchTerms:
-      "validate verify email addresses check mailbox exists bulk list typos bounce",
+      "validate verify email addresses check mailbox exists bulk list typos bounce import csv tsv xlsx excel spreadsheet column",
     icon: ShieldCheck,
     description:
       "Instant single & batch email checks with syntax, typo detection, MX lookup, disposable filtering, and SMTP probing.",

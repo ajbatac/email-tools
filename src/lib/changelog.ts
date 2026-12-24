@@ -19,6 +19,22 @@ const DEFAULT_SITE_URL = "https://tools.emailsig.website";
  */
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: "0.2.9",
+    date: "December 24, 2026",
+    isoDate: "2026-12-24T15:43:00-06:00",
+    title: "Preview Spreadsheet Addresses Before Checking Them",
+    sections: [
+      {
+        heading: "New Features",
+        items: [
+          "Import a column from a CSV, tab-separated file or Excel workbook in Email Validator’s Bulk tab.",
+          "Choose a worksheet and column, adjust the header setting and see how many addresses are new, repeated or skipped.",
+          "Add new addresses to your existing list without uploading your file. Choose Verify All when you’re ready to send the addresses for checking.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.2.8",
     date: "December 24, 2026",
     isoDate: "2026-12-24T11:16:00-06:00",

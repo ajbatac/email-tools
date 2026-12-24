@@ -3,7 +3,7 @@ export const TOOL_PRIVACY = {
     label: "Server check",
     short: "Server",
     detail:
-      "Verification sends addresses to the server for domain and mailbox checks. Results are cached for up to 24 hours.",
+      "Imported files stay in your browser. Verification sends addresses to the server for domain and mailbox checks. Results are cached for up to 24 hours.",
   },
   "/spam-checker": {
     label: "Stored for 7 days",

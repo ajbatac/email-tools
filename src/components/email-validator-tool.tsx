@@ -38,6 +38,7 @@ import {
   EMAIL_VALIDATOR_BATCH_KEY,
 } from "@/lib/tool-handoff";
 import { downloadEmails } from "@/lib/email-extractor/download";
+import { ValidatorImport } from "@/components/validator-import";
 import { ToolHero } from "@/components/tool-hero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -581,12 +582,22 @@ export function EmailValidatorTool() {
                 />
               </Tabs.Panel>
               <Tabs.Panel value="bulk" className="space-y-3">
-                <label
-                  htmlFor="bulk-emails"
-                  className="block text-lg font-bold"
-                >
-                  Email addresses
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor="bulk-emails" className="text-lg font-bold">
+                    Email addresses
+                  </label>
+                  <ValidatorImport
+                    existing={queuedEmails}
+                    disabled={batchLoading}
+                    onAdd={(emails) =>
+                      updateBatch(
+                        [bulkText.trimEnd(), ...emails]
+                          .filter(Boolean)
+                          .join("\n"),
+                      )
+                    }
+                  />
+                </div>
                 <p id="bulk-help" className="text-sm text-muted-foreground">
                   Paste up to {MAX_BATCH_SIZE} unique addresses. Separate them
                   with new lines, commas, semicolons or spaces.

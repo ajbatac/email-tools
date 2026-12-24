@@ -133,7 +133,8 @@ Reuse at each milestone. Record results on the phase or PR, including any checks
 
 - [x] 11 **C** Add Single and Bulk tabs with direct list entry in Validator.
   - Chrome checks covered keyboard switching, 320 px layout, draft retention, tool transfers, explicit verification, retry, inspection, filtered export and clearing. Local API checks used synthetic malformed addresses to exercise the full batch boundaries without external mail lookups.
-- [ ] 12 **H** Import CSV and spreadsheet columns with a preview.
+- [x] 12 **H** Import CSV and spreadsheet columns with a preview.
+  - Bulk accepts CSV, TSV and XLSX, with local worksheet, column and header selection. Tested draft preservation, duplicate and skipped counts, and explicit submission in Chrome.
 - [ ] 13 **H** Export addresses, verdicts, reasons, suggestions and timestamps.
 - [ ] 14 **H** Export a clean list filtered by user-selected verdicts.
 - [ ] 15 **H** Explain the evidence and confidence behind each verdict.
