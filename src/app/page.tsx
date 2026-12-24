@@ -58,27 +58,23 @@ export default function MainPage() {
               </div>
             </div>
 
-            {/* Playful big colorful icon playground */}
-            <div className="grid grid-cols-3 gap-2 @xl/content:gap-3 @4xl/content:col-span-5">
-              {TOOL_ITEMS.slice(0, 6).map((tool, index) => (
+            <div className="grid auto-rows-fr grid-cols-3 gap-2 @xl/content:gap-3 @4xl/content:col-span-5">
+              {TOOL_ITEMS.slice(0, 6).map((tool) => (
                 <Link
                   key={tool.href}
                   href={tool.href}
                   title={tool.title}
-                  className={cn(
-                    "spring-transition group flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-background/85 px-1 py-2.5 text-center text-foreground ring-1 ring-border/70 backdrop-blur-xs hover:-translate-y-1.5 hover:bg-background @xl/content:gap-2 @xl/content:p-4",
-                    index % 2 === 1 && "@4xl/content:translate-y-2",
-                  )}
+                  className="group @container/tile flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-background/85 px-1 py-2.5 text-center text-foreground ring-1 ring-border/70 backdrop-blur-xs transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-foreground @xl/content:gap-2 @xl/content:p-4"
                 >
                   <div
                     className={cn(
-                      "spring-transition flex size-10 items-center justify-center rounded-xl shadow-lg group-hover:scale-110 group-hover:rotate-3 @xl/content:size-14 @xl/content:rounded-2xl @5xl/content:size-16",
+                      "flex size-10 shrink-0 items-center justify-center rounded-xl shadow-lg transition-shadow group-hover:shadow-xl @xl/content:size-14 @xl/content:rounded-2xl @5xl/content:size-16",
                       tool.gradientClass,
                     )}
                   >
                     <tool.icon className="size-5 @xl/content:size-7 @5xl/content:size-8" strokeWidth={2.2} />
                   </div>
-                  <span className="text-xs leading-tight font-bold text-balance text-foreground">
+                  <span className="w-min text-xs leading-tight font-bold text-balance text-foreground @min-[8rem]/tile:w-full">
                     {tool.title}
                   </span>
                 </Link>
