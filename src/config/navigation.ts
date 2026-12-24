@@ -65,7 +65,7 @@ export const TOOL_ITEMS: (NavItem & { task: ToolTask; href: ToolPath })[] = [
     tagline: "Real-Time Verification",
     gradientClass: "bg-gradient-to-br from-[#10B981] to-[#059669] text-white",
     softBgClass: "bg-emerald-500/12 text-emerald-800 dark:text-emerald-300",
-    badgeText: "Single + Batch",
+    badgeText: "Single + Bulk",
   },
   {
     title: "Spam Checker",

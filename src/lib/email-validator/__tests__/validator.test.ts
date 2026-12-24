@@ -10,20 +10,16 @@ import type * as TurnstileModule from "../turnstile";
 import type { EmailValidationResult } from "../types";
 
 const require = createRequire(import.meta.url);
-const { getCachedValidationResult, setCachedValidationResult } = require(
-  "../cache.ts",
-) as typeof CacheModule;
-const { checkDisposableDomain, checkRoleBasedLocalPart } = require(
-  "../disposable-and-role.ts",
-) as typeof DisposableAndRoleModule;
-const { checkIpRateLimit, extractClientIp } = require(
-  "../rate-limit.ts",
-) as typeof RateLimitModule;
+const { getCachedValidationResult, setCachedValidationResult } =
+  require("../cache.ts") as typeof CacheModule;
+const { checkDisposableDomain, checkRoleBasedLocalPart } =
+  require("../disposable-and-role.ts") as typeof DisposableAndRoleModule;
+const { checkIpRateLimit, extractClientIp } =
+  require("../rate-limit.ts") as typeof RateLimitModule;
 const { pingSmtpMailbox } = require("../smtp.ts") as typeof import("../smtp");
 const { checkEmailSyntax } = require("../syntax.ts") as typeof SyntaxModule;
-const { getTurnstileConfigStatus, verifyTurnstileToken } = require(
-  "../turnstile.ts",
-) as typeof TurnstileModule;
+const { getTurnstileConfigStatus, verifyTurnstileToken } =
+  require("../turnstile.ts") as typeof TurnstileModule;
 
 test("checkEmailSyntax validates RFC syntax and catches domain typos", () => {
   const valid = checkEmailSyntax("  Alice.Smith+work@Gmail.COM ");
@@ -151,7 +147,11 @@ test("verifyTurnstileToken fails closed when secret is set and token/hostnames m
     process.env.TURNSTILE_HOSTNAMES = "localhost";
     assert.equal(getTurnstileConfigStatus().ready, false);
     process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "public";
-    assert.deepEqual(getTurnstileConfigStatus(), { ready: true, configured: true, siteKey: "public" });
+    assert.deepEqual(getTurnstileConfigStatus(), {
+      ready: true,
+      configured: true,
+      siteKey: "public",
+    });
     delete process.env.TURNSTILE_HOSTNAMES;
     assert.equal(getTurnstileConfigStatus().ready, false);
     const missingToken = await verifyTurnstileToken("");
@@ -160,7 +160,8 @@ test("verifyTurnstileToken fails closed when secret is set and token/hostnames m
   } finally {
     if (prevSecret === undefined) delete process.env.TURNSTILE_SECRET;
     else process.env.TURNSTILE_SECRET = prevSecret;
-    if (prevSite === undefined) delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+    if (prevSite === undefined)
+      delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
     else process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = prevSite;
     if (prevEnforce === undefined) delete process.env.TURNSTILE_ENFORCE;
     else process.env.TURNSTILE_ENFORCE = prevEnforce;
@@ -179,7 +180,10 @@ test("pingSmtpMailbox delegates to SMTP_PROBE_URL when configured", async () => 
     process.env.SMTP_PROBE_SECRET = "probe-secret";
 
     let capturedAuth: string | null = null;
-    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = (async (
+      _input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
       const headers = new Headers(init?.headers);
       capturedAuth = headers.get("authorization");
       return new Response(
@@ -209,5 +213,51 @@ test("pingSmtpMailbox delegates to SMTP_PROBE_URL when configured", async () => 
     else process.env.SMTP_PROBE_URL = prevUrl;
     if (prevSecret === undefined) delete process.env.SMTP_PROBE_SECRET;
     else process.env.SMTP_PROBE_SECRET = prevSecret;
+  }
+});
+
+const { parseBatch, prepareBatch } =
+  require("../batch.ts") as typeof import("../batch");
+
+test("direct list entry handles mixed separators, repeats and invalid entries", () => {
+  assert.deepEqual(parseBatch(" ;\n , \t"), {
+    emails: [],
+    duplicates: 0,
+    limitError: null,
+  });
+  const pasted = parseBatch(
+    "A@example.com,a@example.com; b@example.org\r\nb@example.org\tbroken",
+  );
+  assert.deepEqual(pasted, {
+    emails: ["A@example.com", "b@example.org", "broken"],
+    duplicates: 2,
+    limitError: null,
+  });
+  assert.deepEqual(
+    prepareBatch([
+      null,
+      " A@example.com ",
+      "a@example.com",
+      "",
+      "b@example.org",
+      "b@example.org",
+      0,
+      "broken",
+    ]),
+    pasted,
+  );
+});
+
+test("batch limits apply after deduplication without dropping excess entries", () => {
+  for (const count of [149, 150, 151]) {
+    const list = Array.from(
+      { length: count },
+      (_, i) => `user${i}@example.com`,
+    );
+    const batch = parseBatch([...list, list[0].toUpperCase()].join("\n"));
+    assert.deepEqual(batch.emails, list);
+    assert.equal(batch.duplicates, 1);
+    assert.equal(Boolean(batch.limitError), count > 150);
+    assert.deepEqual(prepareBatch(list).emails, list);
   }
 });

@@ -5,6 +5,14 @@
 
 ---
 
+<h2>0.2.8 · December 24, 2026 · Direct bulk validation</h2>
+
+<ul>
+<li>Backlog 11 and 18. <code>src/components/email-validator-tool.tsx</code> provides controlled Base UI tabs, editable drafts, explicit submission, individual inspection and a shared verification challenge. Existing Extractor and Permutator transfers open Bulk. Editing clears stale filters and results.</li>
+<li><code>src/lib/email-validator/batch.ts</code> shares <code>MAX_BATCH_SIZE = 150</code> and case-insensitive deduplication with <code>src/components/tool-guides.tsx</code> and <code>src/app/api/email-validator/batch/route.ts</code>. The endpoint returns HTTP 400 for oversized batches before starting verification. The previous early exit could silently drop excess entries.</li>
+<li><code>src/lib/email-validator/__tests__/validator.test.ts</code> covers mixed delimiters, empty and malformed entries, duplicates and 149, 150 and 151 unique inputs.</li>
+</ul>
+
 <h2>0.2.7 · December 24, 2026 · Community feature board</h2>
 
 <ul>

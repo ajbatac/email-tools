@@ -50,7 +50,7 @@ const TOOL_SPECS = [
       "DNS & MX Lookup: Queries live MX records using node:dns resolveMx (backed by DoH inside Cloudflare Workers) with A/AAAA fallback when domains omit explicit MX records.",
       "Disposable & Role Filtering: Cross-references the disposable-email-domains blocklist (including subdomains) and shared group prefixes (info@, support@, sales@, admin@, including +tag subaddressing).",
       "SMTP Mailbox Ping: Executes a non-intrusive EHLO -> MAIL FROM -> RCPT TO handshake plus a randomized catch-all check when outbound TCP port 25 is available, or delegates via SMTP_PROBE_URL. Gracefully degrades to Unknown when port 25 is blocked.",
-      "Abuse & Batch Queue: 24-hour verification result cache, per-IP sliding-window rate limiter, optional Cloudflare Turnstile verification, and single-pass batch verification up to 150 addresses via ?batch=permutator.",
+      "Single and Bulk tabs: Check one address or paste a list separated by spaces, commas, semicolons or new lines. Bulk shows duplicate counts and accepts up to 150 unique entries. Verify All submits the list. Both modes use a 24-hour result cache, per-IP rate limits and optional Cloudflare Turnstile verification.",
     ],
   },
   {
@@ -146,7 +146,7 @@ const API_ENDPOINTS = [
     method: "POST",
     path: "/api/email-validator/batch",
     body: '{ "emails": ["..."], "turnstileToken?": "..." }',
-    notes: "Verifies up to 150 unique addresses for the Email Permutator handoff.",
+    notes: "Verifies up to 150 unique addresses from direct entry, Extractor or Permutator. Larger batches return HTTP 400 without processing a partial list.",
   },
   {
     method: "POST",

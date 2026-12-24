@@ -1,5 +1,7 @@
 "use client";
 
+import { Tabs } from "@base-ui/react/tabs";
+import { MAX_BATCH_SIZE, parseBatch } from "@/lib/email-validator/batch";
 import { serviceFetch } from "@/lib/service-monitor";
 
 import {
@@ -63,6 +65,7 @@ type TurnstileApi = {
     options: {
       sitekey: string;
       action: string;
+      size: "compact" | "normal";
       callback: (token: string) => void;
       "expired-callback"?: () => void;
       "error-callback"?: () => void;
@@ -164,16 +167,34 @@ interface BatchVerificationSummary {
 
 export function EmailValidatorTool() {
   const searchParams = useSearchParams();
-  const fromExtractor = searchParams.get("batch") === "extractor";
+  const source = searchParams.get("batch");
+  const fromExtractor = source === "extractor";
+  const fromPermutator = source === "permutator";
+  const singleParam = searchParams.get("email")?.trim();
+  const emailsParam = searchParams.get("emails")?.trim();
+  const [bulk, setBulk] = useState(
+    Boolean(fromExtractor || fromPermutator || emailsParam),
+  );
+  const detailsRef = useRef<HTMLDivElement>(null);
+  const bulkInput = useRef<HTMLTextAreaElement>(null);
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<EmailValidationResult | null>(null);
-  const [rateLimitRemaining, setRateLimitRemaining] = useState<number | null>(
+  const [singleResult, setResult] = useState<EmailValidationResult | null>(
     null,
   );
+  const [inspected, setInspected] = useState<EmailValidationResult | null>(
+    null,
+  );
+  const result = bulk ? inspected : singleResult;
+  const [remaining, setRemaining] = useState<{
+    single?: number;
+    bulk?: number;
+  }>({});
+  const rateLimitRemaining = remaining[bulk ? "bulk" : "single"];
 
-  const [queuedEmails, setQueuedEmails] = useState<string[]>([]);
+  const [bulkText, setBulkText] = useState("");
+  const { emails: queuedEmails, duplicates, limitError } = parseBatch(bulkText);
   const [batchLoading, setBatchLoading] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
   const [batchResults, setBatchResults] = useState<EmailValidationResult[]>([]);
@@ -241,10 +262,6 @@ export function EmailValidatorTool() {
 
   // Consume the in-memory transfer once, after any development effect replay.
   useEffect(() => {
-    const singleParam = searchParams.get("email")?.trim();
-    const emailsParam = searchParams.get("emails")?.trim();
-    const batchSource = searchParams.get("batch")?.trim();
-
     let active = true;
     Promise.resolve().then(() => {
       if (!active) return;
@@ -262,7 +279,7 @@ export function EmailValidatorTool() {
           .split(",")
           .map((item) => item.trim())
           .filter(Boolean);
-      } else if (batchSource === "permutator") {
+      } else if (fromPermutator) {
         try {
           nextQueue = permutations.take() ?? [];
           if (!nextQueue.length) {
@@ -282,15 +299,14 @@ export function EmailValidatorTool() {
       }
 
       if (nextQueue.length > 0) {
-        setQueuedEmails(nextQueue);
-        setBatchResults([]);
-        setBatchSummary(null);
+        setBulk(true);
+        updateBatch(nextQueue.join("\n"));
       }
     });
     return () => {
       active = false;
     };
-  }, [searchParams, fromExtractor]);
+  }, [emailsParam, singleParam, fromExtractor, fromPermutator]);
 
   const renderTurnstileWidget = useCallback(() => {
     if (
@@ -308,6 +324,10 @@ export function EmailValidatorTool() {
       {
         sitekey: turnstileConfig.siteKey,
         action: TURNSTILE_ACTION,
+        size:
+          turnstileContainerRef.current.clientWidth < 300
+            ? "compact"
+            : "normal",
         callback: (token: string) => {
           setChallengeFailed(false);
           setTurnstileToken(token);
@@ -324,6 +344,20 @@ export function EmailValidatorTool() {
   useEffect(() => {
     renderTurnstileWidget();
   }, [renderTurnstileWidget]);
+
+  function recordRemaining(response: Response, mode: "single" | "bulk") {
+    const count = response.headers.get("X-RateLimit-Remaining");
+    if (count !== null && Number.isFinite(Number(count))) {
+      setRemaining((previous) => ({ ...previous, [mode]: Number(count) }));
+    }
+  }
+
+  function resetChallenge() {
+    if (widgetIdRef.current !== null && window.turnstile) {
+      window.turnstile.reset(widgetIdRef.current);
+      setTurnstileToken("");
+    }
+  }
 
   async function submitVerification(targetEmail: string) {
     setError(null);
@@ -343,11 +377,7 @@ export function EmailValidatorTool() {
         },
       );
 
-      const remainingHeader = response.headers.get("X-RateLimit-Remaining");
-      if (remainingHeader !== null) {
-        const parsed = Number.parseInt(remainingHeader, 10);
-        if (!Number.isNaN(parsed)) setRateLimitRemaining(parsed);
-      }
+      recordRemaining(response, "single");
 
       const payload = (await response.json()) as
         EmailValidationResult | { error?: string };
@@ -367,21 +397,23 @@ export function EmailValidatorTool() {
       );
     } finally {
       setIsLoading(false);
-      if (widgetIdRef.current !== null && window.turnstile) {
-        window.turnstile.reset(widgetIdRef.current);
-        setTurnstileToken("");
-      }
+      resetChallenge();
     }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (bulk) return handleRunBatch();
     if (submitDisabled) return;
     await submitVerification(email.trim());
   }
 
   async function handleRunBatch() {
-    if (!queuedEmails.length || batchLoading || !verificationReady) return;
+    if (batchDisabled) return;
+    setInspected(null);
+    setBatchFilter("all");
+    setBatchSummary(null);
+    setBatchResults([]);
     setBatchError(null);
     setBatchLoading(true);
 
@@ -399,11 +431,7 @@ export function EmailValidatorTool() {
         },
       );
 
-      const remainingHeader = response.headers.get("X-RateLimit-Remaining");
-      if (remainingHeader !== null) {
-        const parsed = Number.parseInt(remainingHeader, 10);
-        if (!Number.isNaN(parsed)) setRateLimitRemaining(parsed);
-      }
+      recordRemaining(response, "bulk");
 
       const payload = (await response.json()) as {
         results?: EmailValidationResult[];
@@ -415,6 +443,14 @@ export function EmailValidatorTool() {
         throw new Error(payload.error || "Batch verification request failed.");
       }
 
+      if (
+        payload.results.length !== queuedEmails.length ||
+        payload.summary.total !== queuedEmails.length
+      ) {
+        throw new Error(
+          "The server returned an incomplete batch. Your list is still here. Please retry.",
+        );
+      }
       setBatchResults(payload.results);
       setBatchSummary(payload.summary);
     } catch (err) {
@@ -423,20 +459,23 @@ export function EmailValidatorTool() {
       );
     } finally {
       setBatchLoading(false);
-      if (widgetIdRef.current !== null && window.turnstile) {
-        window.turnstile.reset(widgetIdRef.current);
-        setTurnstileToken("");
-      }
+      resetChallenge();
     }
   }
 
-  function handleClearBatch() {
-    setQueuedEmails([]);
+  function updateBatch(text: string) {
+    setBulkText(text);
     setBatchResults([]);
     setBatchSummary(null);
     setBatchError(null);
+    setInspected(null);
     setBatchFilter("all");
-    if (fromExtractor) return;
+  }
+
+  function handleClearBatch() {
+    updateBatch("");
+    bulkInput.current?.focus();
+    if (!fromPermutator) return;
     try {
       window.sessionStorage.removeItem(EMAIL_VALIDATOR_BATCH_KEY);
     } catch {
@@ -451,8 +490,13 @@ export function EmailValidatorTool() {
 
   const requiresTurnstile = turnstileConfig.configured;
   const verificationReady =
-    turnstileConfig.loaded && (!requiresTurnstile || Boolean(turnstileToken));
-  const submitDisabled = isLoading || !email.trim() || !verificationReady;
+    !isLoading &&
+    !batchLoading &&
+    turnstileConfig.loaded &&
+    (!requiresTurnstile || Boolean(turnstileToken));
+  const batchDisabled =
+    !verificationReady || !queuedEmails.length || Boolean(limitError);
+  const submitDisabled = !email.trim() || !verificationReady;
 
   const statusMeta = result ? STATUS_META[result.status] : null;
   const StatusIcon = statusMeta?.icon ?? Mail;
@@ -474,13 +518,13 @@ export function EmailValidatorTool() {
         description="Run instant syntax, typo, DNS/MX, disposable provider, role-based, and non-intrusive SMTP mailbox checks."
         icon={ShieldCheck}
         gradientClass="bg-gradient-to-br from-[#10B981] to-[#059669] text-white"
-        badgeText="Single + Batch"
+        badgeText="Single + Bulk"
       />
-      {fromExtractor && (
+      {bulk && fromExtractor && (
         <GuideStep guide="cleanup">
           {queuedEmails.length
             ? "Review the batch below before choosing Verify All. This sends the listed addresses to the server. Filter the results to export only the addresses you want."
-            : "No list is queued. Return to Email Extractor to start a new review."}
+            : "No list is queued. Paste addresses below or return to Email Extractor."}
           <a className="ml-2 underline" href="/email-extractor?guide=cleanup">
             Open Email Extractor
           </a>
@@ -488,248 +532,309 @@ export function EmailValidatorTool() {
       )}
 
       <Card className="rounded-3xl border-border/80 shadow-sm">
-        <CardHeader>
-          <CardTitle>Single-Email Verification</CardTitle>
-          <CardDescription>
-            Results are cached for 24 hours to minimize repeated lookups. IP
-            rate-limiting protects server reputation.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <label htmlFor="email-input" className="sr-only">
-                Email address
-              </label>
-              <Input
-                id="email-input"
-                type="text"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="name@company.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={isLoading}
-                className="flex-1"
-              />
-              <Button type="submit" disabled={submitDisabled}>
-                {isLoading ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    Verifying...
-                  </>
-                ) : (
-                  "Verify Email"
-                )}
-              </Button>
-            </div>
-
-            {turnstileConfig.configured && (
-              <div className="space-y-1.5">
-                <div ref={turnstileContainerRef} />
-                {!turnstileToken && !challengeFailed && (
-                  <p className="text-xs text-muted-foreground">
-                    Complete the Cloudflare Turnstile check before submitting.
-                  </p>
-                )}
-              </div>
-            )}
-            {(turnstileConfig.failed || challengeFailed) && (
-              <Alert>
-                <ShieldAlert className="size-4" />
-                <AlertTitle>Verification is paused</AlertTitle>
-                <AlertDescription>
-                  {challengeFailed
-                    ? "The security check could not load. Check your connection and allow the challenge to run."
-                    : "The verification settings could not load. Retry without losing your list."}
-                  {turnstileConfig.failed && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        setTurnstileConfig({
-                          loaded: false,
-                          configured: false,
-                          siteKey: null,
-                        });
-                        setAttempt((value) => value + 1);
-                      }}
-                    >
-                      Retry setup
-                    </Button>
-                  )}
-                </AlertDescription>
-              </Alert>
-            )}
-          </form>
-
-          {rateLimitRemaining !== null && (
-            <p className="text-xs text-muted-foreground">
-              Remaining requests in current window: {rateLimitRemaining}
-            </p>
-          )}
-
-          {error && (
-            <Alert variant="destructive">
-              <XCircle className="size-4" />
-              <AlertTitle>Verification Error</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-        </CardContent>
-      </Card>
-
-      {queuedEmails.length > 0 && (
-        <Card>
-          <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <ListChecks className="size-4 text-primary" />
-                  <CardTitle>
-                    Batch Verification Queue ({queuedEmails.length})
-                  </CardTitle>
-                </div>
-                <CardDescription>
-                  {fromExtractor ? "From Email Extractor. " : ""}
-                  Verify All sends the queued addresses to the server. Results
-                  are cached for up to 24 hours.
-                </CardDescription>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  disabled={batchLoading || !verificationReady}
-                  onClick={() => void handleRunBatch()}
+        <CardContent>
+          <Tabs.Root
+            className="space-y-4"
+            value={bulk ? "bulk" : "single"}
+            onValueChange={(mode) => setBulk(mode === "bulk")}
+          >
+            <Tabs.List
+              activateOnFocus
+              aria-label="Verification mode"
+              className="mb-5 grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1 sm:max-w-sm"
+            >
+              {(["single", "bulk"] as const).map((mode) => (
+                <Tabs.Tab
+                  key={mode}
+                  value={mode}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm"
                 >
-                  {batchLoading ? (
+                  {mode === "single" ? (
+                    <Mail className="size-4" />
+                  ) : (
+                    <ListChecks className="size-4" />
+                  )}
+                  {mode === "single" ? "Single" : "Bulk"}
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <Tabs.Panel value="single" className="space-y-3">
+                <h2 className="text-lg font-bold">Verify an email address</h2>
+                <label htmlFor="email-input" className="sr-only">
+                  Email address
+                </label>
+                <Input
+                  id="email-input"
+                  type="text"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="name@company.com"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setResult(null);
+                    setError(null);
+                  }}
+                  disabled={isLoading}
+                  className="h-12 rounded-xl text-base"
+                />
+              </Tabs.Panel>
+              <Tabs.Panel value="bulk" className="space-y-3">
+                <label
+                  htmlFor="bulk-emails"
+                  className="block text-lg font-bold"
+                >
+                  Email addresses
+                </label>
+                <p id="bulk-help" className="text-sm text-muted-foreground">
+                  Paste up to {MAX_BATCH_SIZE} unique addresses. Separate them
+                  with new lines, commas, semicolons or spaces.
+                </p>
+                <textarea
+                  ref={bulkInput}
+                  id="bulk-emails"
+                  rows={6}
+                  value={bulkText}
+                  onChange={(event) => updateBatch(event.target.value)}
+                  placeholder={"alex@example.com\nsam@example.org"}
+                  aria-describedby="bulk-help bulk-count"
+                  aria-invalid={Boolean(limitError)}
+                  disabled={batchLoading}
+                  spellCheck={false}
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  className="block w-full resize-y rounded-xl border bg-background p-3 font-mono text-base leading-relaxed focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 aria-invalid:border-destructive sm:text-sm"
+                />
+                <div
+                  id="bulk-count"
+                  role="status"
+                  className="space-y-1 text-sm"
+                >
+                  <p className="flex flex-wrap justify-between gap-1 tabular-nums">
+                    <strong>
+                      {queuedEmails.length} / {MAX_BATCH_SIZE} unique
+                    </strong>
+                    <span className="text-muted-foreground">
+                      {duplicates}{" "}
+                      {duplicates === 1 ? "duplicate" : "duplicates"} skipped
+                    </span>
+                  </p>
+                  {limitError && (
+                    <p className="font-medium text-destructive">{limitError}</p>
+                  )}
+                </div>
+              </Tabs.Panel>
+              <p className="text-sm text-muted-foreground">
+                {bulk
+                  ? "Verify All sends only the unique entries"
+                  : "Verify Email sends this address"}{" "}
+                to the server. Results are cached for up to 24 hours.
+              </p>
+              {turnstileConfig.configured && (
+                <div className="space-y-1.5">
+                  <div ref={turnstileContainerRef} />
+                  {!turnstileToken && !challengeFailed && (
+                    <p className="text-xs text-muted-foreground">
+                      Complete the Cloudflare Turnstile check before submitting.
+                    </p>
+                  )}
+                </div>
+              )}
+              {(turnstileConfig.failed || challengeFailed) && (
+                <Alert>
+                  <ShieldAlert className="size-4" />
+                  <AlertTitle>Verification is paused</AlertTitle>
+                  <AlertDescription>
+                    {challengeFailed
+                      ? "The security check could not load. Check your connection and allow the challenge to run."
+                      : "The verification settings could not load. Retry without losing your list."}
+                    {turnstileConfig.failed && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setTurnstileConfig({
+                            loaded: false,
+                            configured: false,
+                            siteKey: null,
+                          });
+                          setAttempt((value) => value + 1);
+                        }}
+                      >
+                        Retry setup
+                      </Button>
+                    )}
+                  </AlertDescription>
+                </Alert>
+              )}
+              {bulk ? (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="submit"
+                    className="h-11"
+                    disabled={batchDisabled}
+                  >
+                    {batchLoading ? (
+                      <>
+                        <Loader2 className="size-4 animate-spin" />
+                        Verifying {queuedEmails.length}...
+                      </>
+                    ) : queuedEmails.length ? (
+                      `Verify All (${queuedEmails.length})`
+                    ) : (
+                      "Verify All"
+                    )}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11"
+                    disabled={batchLoading || !bulkText}
+                    onClick={handleClearBatch}
+                  >
+                    <Trash2 className="size-4" />
+                    Clear
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  type="submit"
+                  className="h-11"
+                  disabled={submitDisabled}
+                >
+                  {isLoading ? (
                     <>
                       <Loader2 className="size-4 animate-spin" />
-                      Verifying {queuedEmails.length}...
+                      Verifying...
                     </>
                   ) : (
-                    `Verify All (${queuedEmails.length})`
+                    "Verify Email"
                   )}
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={batchLoading}
-                  onClick={handleClearBatch}
-                >
-                  <Trash2 className="size-4" />
-                  Clear
-                </Button>
-              </div>
-            </div>
-          </CardHeader>
+              )}
+            </form>
 
-          <CardContent className="space-y-4">
-            {batchError && (
+            {rateLimitRemaining !== undefined && (
+              <p className="text-xs text-muted-foreground">
+                Remaining requests in current window: {rateLimitRemaining}
+              </p>
+            )}
+
+            {!bulk && error && (
+              <Alert variant="destructive">
+                <XCircle className="size-4" />
+                <AlertTitle>Verification Error</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+            {bulk && batchError && (
               <Alert variant="destructive">
                 <XCircle className="size-4" />
                 <AlertTitle>Batch Verification Error</AlertTitle>
                 <AlertDescription>{batchError}</AlertDescription>
               </Alert>
             )}
+          </Tabs.Root>
+        </CardContent>
+      </Card>
 
-            {batchSummary ? (
-              <>
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      ["all", `All (${batchSummary.total})`],
-                      ["valid", `Valid (${batchSummary.valid})`],
-                      ["risky", `Risky (${batchSummary.risky})`],
-                      ["unknown", `Unknown (${batchSummary.unknown})`],
-                      ["invalid", `Invalid (${batchSummary.invalid})`],
-                    ] as const
-                  ).map(([key, label]) => (
+      {bulk && batchSummary && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Bulk results</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  ["all", `All (${batchSummary.total})`],
+                  ["valid", `Valid (${batchSummary.valid})`],
+                  ["risky", `Risky (${batchSummary.risky})`],
+                  ["unknown", `Unknown (${batchSummary.unknown})`],
+                  ["invalid", `Invalid (${batchSummary.invalid})`],
+                ] as const
+              ).map(([key, label]) => (
+                <Button
+                  key={key}
+                  type="button"
+                  size="sm"
+                  aria-pressed={batchFilter === key}
+                  variant={batchFilter === key ? "default" : "outline"}
+                  onClick={() => {
+                    setBatchFilter(key);
+                    setInspected(null);
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+
+            <Button
+              variant="outline"
+              disabled={!filteredBatchResults.length}
+              onClick={() =>
+                downloadEmails(
+                  filteredBatchResults.map((result) => result.email),
+                  "filtered-emails.csv",
+                )
+              }
+            >
+              Export addresses ({filteredBatchResults.length})
+            </Button>
+            <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
+              {filteredBatchResults.map((item) => {
+                const meta = STATUS_META[item.status];
+                return (
+                  <div
+                    key={item.email}
+                    className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="break-all font-mono text-sm font-medium">
+                          {item.email}
+                        </span>
+                        <Badge variant="outline" className={meta.badgeClass}>
+                          {meta.label}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {item.summary}
+                      </p>
+                    </div>
                     <Button
-                      key={key}
                       type="button"
                       size="sm"
-                      variant={batchFilter === key ? "default" : "outline"}
-                      onClick={() => setBatchFilter(key)}
+                      variant="outline"
+                      className="shrink-0"
+                      onClick={() => {
+                        setInspected(item);
+                        requestAnimationFrame(() => {
+                          detailsRef.current?.focus({ preventScroll: true });
+                          detailsRef.current?.scrollIntoView({
+                            block: "start",
+                          });
+                        });
+                      }}
                     >
-                      {label}
+                      Inspect
                     </Button>
-                  ))}
-                </div>
-
-                <Button
-                  variant="outline"
-                  disabled={!filteredBatchResults.length}
-                  onClick={() =>
-                    downloadEmails(
-                      filteredBatchResults.map((result) => result.email),
-                      "filtered-emails.csv",
-                    )
-                  }
-                >
-                  Export addresses ({filteredBatchResults.length})
-                </Button>
-                <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
-                  {filteredBatchResults.map((item) => {
-                    const meta = STATUS_META[item.status];
-                    return (
-                      <div
-                        key={item.email}
-                        className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="truncate font-mono text-sm font-medium">
-                              {item.email}
-                            </span>
-                            <Badge
-                              variant="outline"
-                              className={meta.badgeClass}
-                            >
-                              {meta.label}
-                            </Badge>
-                          </div>
-                          <p className="text-xs text-muted-foreground">
-                            {item.summary}
-                          </p>
-                        </div>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          className="shrink-0"
-                          onClick={() => {
-                            setEmail(item.email);
-                            setResult(item);
-                          }}
-                        >
-                          Inspect
-                        </Button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
-            ) : (
-              <div className="flex max-h-64 flex-wrap gap-1.5 overflow-y-auto">
-                {queuedEmails.map((addr) => (
-                  <Badge
-                    key={addr}
-                    variant="secondary"
-                    className="font-mono text-[11px]"
-                  >
-                    {addr}
-                  </Badge>
-                ))}
-              </div>
-            )}
+                  </div>
+                );
+              })}
+            </div>
           </CardContent>
         </Card>
       )}
-
       {result && statusMeta && (
-        <Card>
+        <Card
+          ref={detailsRef}
+          tabIndex={-1}
+          className="scroll-mt-24 focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
@@ -768,21 +873,25 @@ export function EmailValidatorTool() {
                     </strong>
                     ?
                   </span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={isLoading || !verificationReady}
-                    onClick={() => {
-                      const next = result.suggestion!;
-                      setEmail(next);
-                      if (!requiresTurnstile || turnstileToken) {
-                        void submitVerification(next);
-                      }
-                    }}
-                  >
-                    Use {result.suggestion}
-                  </Button>
+                  {bulk ? (
+                    <span>Review the suggestion before editing your list.</span>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={!verificationReady}
+                      onClick={() => {
+                        const next = result.suggestion!;
+                        setEmail(next);
+                        if (!requiresTurnstile || turnstileToken) {
+                          void submitVerification(next);
+                        }
+                      }}
+                    >
+                      Use {result.suggestion}
+                    </Button>
+                  )}
                 </AlertDescription>
               </Alert>
             )}

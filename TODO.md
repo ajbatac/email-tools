@@ -25,7 +25,7 @@ Backlog IDs 15, 26, 31–32, 34, 51–52, 72, 174, 185, 200 and 212.
 - [ ] **Reputation scoring.** In `src/lib/spam-checker/{blacklist,scorecard}.ts`, test missing IP, all errors, partial results and confirmed listings. Exclude unavailable checks from possible points and report coverage.
 - [ ] **Authentication evidence.** In `auth-audit.ts`, test published DKIM key only, receiver-reported pass and reported failure. Keep DNS configuration distinct from signature verification.
 - [ ] **Private handoff.** Disable session storage in a browser test and transfer more than 35 candidates. Confirm no addresses enter URLs and none disappear silently.
-- [ ] **Batch limits.** Exercise 149, 150 and 151 unique addresses plus duplicates in `src/app/api/email-validator/batch/route.ts`. Reject excess explicitly or show how many remain.
+- [x] **Batch limits.** Exercise 149, 150 and 151 unique addresses plus duplicates in `src/app/api/email-validator/batch/route.ts`. Reject excess explicitly or show how many remain.
 - [ ] **Processing disclosures.** Correct the raw email submission wording. Align Privacy, Cookies, Docs and FAQ with actual RDAP and GeoIP fallbacks, theme storage, session transfer, DNS behavior and retention.
 - [ ] **Initial HTML.** Render the Validator heading outside its loading boundary. Confirm one main heading and one brand suffix in the 404 title.
 - [ ] **Release consistency.** Reconcile package v0.2.0 with public v0.2.1 or document independent versioning. Check package lock, README and AGENTS guidance.
@@ -131,14 +131,16 @@ Reuse at each milestone. Record results on the phase or PR, including any checks
 
 ### Email Validator
 
-- [ ] 11 **C** Add Single and Bulk tabs with direct list entry in Validator.
+- [x] 11 **C** Add Single and Bulk tabs with direct list entry in Validator.
+  - Chrome checks covered keyboard switching, 320 px layout, draft retention, tool transfers, explicit verification, retry, inspection, filtered export and clearing. Local API checks used synthetic malformed addresses to exercise the full batch boundaries without external mail lookups.
 - [ ] 12 **H** Import CSV and spreadsheet columns with a preview.
 - [ ] 13 **H** Export addresses, verdicts, reasons, suggestions and timestamps.
 - [ ] 14 **H** Export a clean list filtered by user-selected verdicts.
 - [ ] 15 **H** Explain the evidence and confidence behind each verdict.
 - [ ] 16 **H** Retry only unknown and temporary failures.
 - [ ] 17 **H** Show completed and remaining counts and allow cancellation.
-- [ ] 18 **H** Detect and count duplicates before requesting verification.
+- [x] 18 **H** Detect and count duplicates before requesting verification.
+  - Verified case-insensitive counts before submission and first-seen order in the request payload. The API rejects more than 150 unique entries without truncating the batch.
 - [ ] 19 **H** Require individual approval for suggested bulk typo corrections.
 - [ ] 20 **M** Group verification results by provider, domain and failure reason.
 - [ ] 21 **M** Let users configure acceptance rules for disposable, role and catch-all addresses.

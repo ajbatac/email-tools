@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, ListFilter, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cleanedList, MAX_BATCH_SIZE, spamHeaders } from "@/lib/tool-handoff";
+import { MAX_BATCH_SIZE, prepareBatch } from "@/lib/email-validator/batch";
+import { cleanedList, spamHeaders } from "@/lib/tool-handoff";
 
 const guides = {
   cleanup: {
@@ -104,13 +105,7 @@ export function GuideStart({ guide }: { guide: Guide }) {
 
 export function ReviewList({ emails }: { emails: string[] }) {
   const router = useRouter();
-  const seen = new Set<string>();
-  const unique = emails.filter((email) => {
-    const key = email.toLowerCase();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  const { emails: unique } = prepareBatch(emails);
   if (!unique.length) return null;
   return (
     <div className="mt-4 space-y-2 text-sm">

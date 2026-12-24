@@ -1,5 +1,4 @@
 export const EMAIL_VALIDATOR_BATCH_KEY = "email_validator_batch";
-export const MAX_BATCH_SIZE = 150;
 
 // Created once per browser tab. Never serialize the payload into URLs or storage.
 export function createHandoff<T>() {

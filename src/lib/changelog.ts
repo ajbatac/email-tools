@@ -19,6 +19,28 @@ const DEFAULT_SITE_URL = "https://tools.emailsig.website";
  */
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: "0.2.8",
+    date: "December 24, 2026",
+    isoDate: "2026-12-24T11:16:00-06:00",
+    title: "Paste a List Into Email Validator",
+    sections: [
+      {
+        heading: "New Features",
+        items: [
+          "Switch between Single and Bulk without losing your drafts. Paste a list directly or bring addresses from Email Extractor or Email Permutator.",
+          "See how many unique entries and duplicates you have before you choose Verify All.",
+          "Inspect individual results without replacing the address in the Single tab.",
+        ],
+      },
+      {
+        heading: "Security & Fixes",
+        items: [
+          "Lists over 150 unique addresses now show how many to remove. No entries are silently dropped.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.2.7",
     date: "December 24, 2026",
     isoDate: "2026-12-24T11:09:00-06:00",

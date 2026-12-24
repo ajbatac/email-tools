@@ -42,6 +42,14 @@ const FAQ_ITEMS: FaqItem[] = [
     relatedLabel: "Privacy Policy",
   },
   {
+    id: "validator-bulk",
+    category: "Email Validator",
+    question: "Can I paste a list directly into Email Validator?",
+    answer: "Yes. Select Bulk and paste addresses separated by commas, semicolons, spaces or new lines. Repeated entries count once, even if capitalization differs. Review the count and choose Verify All to submit. Split lists containing more than 150 unique addresses into smaller groups.",
+    relatedHref: "/email-validator",
+    relatedLabel: "Email Validator",
+  },
+  {
     id: "validator-unknown",
     category: "Email Validator",
     question: "Why do valid email addresses sometimes return Unknown for SMTP?",
