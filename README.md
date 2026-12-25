@@ -30,6 +30,20 @@
 
 ---
 
+<h2>December 24, 2026 · Check a spreadsheet and download a report</h2>
+
+<p>Open <a href="https://tools.emailsig.website/email-validator">Email Validator</a> to check one address or choose <strong>Bulk</strong> to work through a list.</p>
+
+<ol>
+  <li><strong>Preview your list.</strong> Paste addresses or import a CSV, TSV or Excel (.xlsx) file up to 5 MB. Choose the worksheet and email column, then review duplicates and skipped rows.</li>
+  <li><strong>Check up to 150 unique addresses at a time.</strong> Your file stays in your browser. Choose <strong>Verify All</strong> to send the addresses in your draft for checking.</li>
+  <li><strong>Download your results.</strong> Filter by verdict or keep all results. Export just the addresses or get a CSV report with each address, verdict, reason, suggested correction and original check time in UTC.</li>
+</ol>
+
+<p>You can also pin favorite tools, try all eight tools with sample data, and follow guides for cleaning lists or investigating spam. Privacy labels explain where your data goes, and service notices flag interruptions before you start.</p>
+
+<p><a href="https://tools.emailsig.website/requests">Suggest a feature or vote on ideas</a> · <a href="https://tools.emailsig.website/changelog#v0.2.10">Read the v0.2.10 release notes</a></p>
+
 <h2>December 23, 2026 · Find your next tool</h2>
 
 <p>Search all eight tools by name or describe a task such as “remove duplicates.” Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to switch tools from any page. The homepage remembers your last three tools on this device, and you can clear the list whenever you like.</p>
