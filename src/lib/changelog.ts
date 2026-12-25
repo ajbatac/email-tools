@@ -19,6 +19,21 @@ const DEFAULT_SITE_URL = "https://tools.emailsig.website";
  */
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: "0.2.10",
+    date: "December 24, 2026",
+    isoDate: "2026-12-24T18:09:00-06:00",
+    title: "Download a Detailed Email Verification Report",
+    sections: [
+      {
+        heading: "New Features",
+        items: [
+          "Save a spreadsheet with each address, its verdict, the reason, any suggested correction and the original check time in UTC.",
+          "Download all results or filter by verdict first. You can still export just the addresses.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.2.9",
     date: "December 24, 2026",
     isoDate: "2026-12-24T15:43:00-06:00",

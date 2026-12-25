@@ -5,6 +5,14 @@
 
 ---
 
+<h2>0.2.10 · December 24, 2026 · Bulk verification report</h2>
+
+<ul>
+  <li><code>src/components/email-validator-tool.tsx</code> passes <code>filteredBatchResults</code> to both exports and disables them for empty filters. The report runs locally without another verification request.</li>
+  <li><code>src/lib/email-validator/report.ts</code> maps the existing email, status, summary, suggestion and checkedAt values to five CSV columns. Papa Parse quotes multiline fields and escapes formula prefixes. Cached rows retain their original UTC timestamps.</li>
+  <li><code>src/lib/download-csv.ts</code> shares Blob download and URL cleanup with <code>src/lib/email-extractor/download.ts</code>. Round-trip and formula handling tests live in <code>src/lib/email-validator/__tests__/validator.test.ts</code>.</li>
+</ul>
+
 <h2>0.2.9 · December 24, 2026 · Bulk file import</h2>
 
 <ul>

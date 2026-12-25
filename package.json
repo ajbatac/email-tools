@@ -1,6 +1,6 @@
 {
   "name": "email-tools",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "description": "Open-source email utilities workspace featuring real-time single-email verification with syntax, DNS/MX, disposable, role-based, and SMTP mailbox checks.",
   "license": "MIT",
   "private": true,

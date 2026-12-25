@@ -37,6 +37,8 @@ import {
   permutations,
   EMAIL_VALIDATOR_BATCH_KEY,
 } from "@/lib/tool-handoff";
+import { downloadCsv } from "@/lib/download-csv";
+import { formatValidationReport } from "@/lib/email-validator/report";
 import { downloadEmails } from "@/lib/email-extractor/download";
 import { ValidatorImport } from "@/components/validator-import";
 import { ToolHero } from "@/components/tool-hero";
@@ -783,18 +785,40 @@ export function EmailValidatorTool() {
               ))}
             </div>
 
-            <Button
-              variant="outline"
-              disabled={!filteredBatchResults.length}
-              onClick={() =>
-                downloadEmails(
-                  filteredBatchResults.map((result) => result.email),
-                  "filtered-emails.csv",
-                )
-              }
-            >
-              Export addresses ({filteredBatchResults.length})
-            </Button>
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  disabled={!filteredBatchResults.length}
+                  onClick={() =>
+                    downloadCsv(
+                      formatValidationReport(filteredBatchResults),
+                      "email-validation-report.csv",
+                    )
+                  }
+                >
+                  Export report ({filteredBatchResults.length})
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!filteredBatchResults.length}
+                  onClick={() =>
+                    downloadEmails(
+                      filteredBatchResults.map((result) => result.email),
+                      "filtered-emails.csv",
+                    )
+                  }
+                >
+                  Export addresses ({filteredBatchResults.length})
+                </Button>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Both CSVs use the current filter. The report includes each
+                address, verdict, reason, suggested correction and original
+                check time (UTC).
+              </p>
+            </div>
             <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
               {filteredBatchResults.map((item) => {
                 const meta = STATUS_META[item.status];

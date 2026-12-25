@@ -346,3 +346,50 @@ test("unreadable, oversized, unsupported and malformed files fail before import"
   ] as const)
     await assert.rejects(readSpreadsheet(new File([content], name)), pattern);
 });
+
+const { formatValidationReport } =
+  require("../report.ts") as typeof import("../report");
+
+test("validation report preserves filtered order, original timestamps and CSV fields", () => {
+  const Papa = require("papaparse") as typeof import("papaparse");
+  const first = {
+    email: "jane@gamil.com",
+    status: "risky" as const,
+    summary: 'Domain "gamil.com", possible typo.\nCheck again.',
+    suggestion: "jane@gmail.com",
+    checkedAt: "2026-12-23T21:15:00.123Z",
+    cached: true,
+  };
+  const second = {
+    email: "user@example.org",
+    status: "unknown" as const,
+    summary: "Mailbox unavailable",
+    suggestion: null,
+    checkedAt: "2026-12-24T10:00:00.000Z",
+  };
+  const report = Papa.parse(formatValidationReport([first, second]));
+  assert.deepEqual(report.errors, []);
+  assert.deepEqual(report.data, [
+    ["email", "verdict", "reason", "suggestion", "checked_at_utc"],
+    [first.email, "risky", first.summary, first.suggestion, first.checkedAt],
+    [second.email, "unknown", second.summary, "", second.checkedAt],
+  ]);
+});
+
+test("validation report protects spreadsheet cells with formula prefixes", () => {
+  const Papa = require("papaparse") as typeof import("papaparse");
+  for (const prefix of ["=", "+", "-", "@", "\t", "\r", "  ="]) {
+    const value = prefix + "test@example.org";
+    const csv = formatValidationReport([{
+      email: value,
+      status: "invalid",
+      summary: value,
+      suggestion: value,
+      checkedAt: "2026-12-24T00:00:00Z",
+    }]);
+    const safe = "'" + value;
+    assert.deepEqual(Papa.parse(csv).data[1], [
+      safe, "invalid", safe, safe, "2026-12-24T00:00:00Z",
+    ]);
+  }
+});
